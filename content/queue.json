@@ -362,8 +362,10 @@
       "category": "startup",
       "keyword": "스터디카페 창업",
       "angle": "상권과 이용 시간대, 좌석 유형 비율, 냉난방과 환기, 무인 설비를 정하는 순서. 수익 예측은 단정하지 않고 판단 기준만. 인허가·소방은 별도 확인",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "study-cafe-startup-before-seat-count",
+      "publishedAt": "2026-11-29T10:00:00+09:00"
     },
     {
       "id": "q34",
