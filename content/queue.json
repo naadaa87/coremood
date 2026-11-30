@@ -373,8 +373,10 @@
       "category": "business",
       "keyword": "모텔 리모델링 범위",
       "angle": "객실 상태를 등급으로 나눠 범위를 정하는 법, 영업을 이어 가는 순차 공사, 업종 전환을 검토할 때 용도 변경은 별도 확인. 기존 글 motel-remodeling-guide 와 겹치지 않게 ‘범위 판단’에 집중",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "motel-remodeling-scope-full-vs-partial",
+      "publishedAt": "2026-11-30T10:00:00+09:00"
     },
     {
       "id": "q35",
