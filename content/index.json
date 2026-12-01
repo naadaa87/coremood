@@ -1,6 +1,36 @@
 {
- "updated": "2026-11-30T01:00:00.000Z",
+ "updated": "2026-12-01T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "furniture-styling-after-construction-order",
+   "title": "가구 스타일링, 공사가 끝난 뒤 분위기를 완성하는 순서",
+   "date": "2026-12-01T10:00:00+09:00",
+   "updated": "",
+   "category": "branding",
+   "keyword": "가구 스타일링",
+   "tags": [
+    "가구 스타일링",
+    "톤앤매너",
+    "카페",
+    "파티룸",
+    "오피스"
+   ],
+   "description": "공사가 끝난 매장에 가구, 조명 기구, 패브릭, 소품을 어떤 순서로 들여야 분위기가 흩어지지 않는지, 스타일링 예산을 공사비와 따로 잡아야 하는 이유는 무엇인지 판단할 수 있습니다.",
+   "cover": "/assets/img/p-showroom-w.webp",
+   "coverAlt": "트래버틴과 웜 미니멀 톤으로 꾸민 리빙 쇼룸",
+   "og": "/assets/img/og/furniture-styling-after-construction-order.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3448,
+   "status": "live",
+   "file": "content/posts/furniture-styling-after-construction-order.md",
+   "fq": [
+    "가구 스타일링은 공사가 끝나고 언제 시작하나요?",
+    "기존 가구를 그대로 쓰면서 분위기만 바꿀 수 있나요?",
+    "스타일링만 따로 맡길 수 있나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "motel-remodeling-scope-full-vs-partial",
    "title": "모텔 리모델링 범위, 전체와 부분 사이에서 판단하는 기준",
@@ -950,7 +980,7 @@
    "slug": "office-interior-guide",
    "title": "사무실 인테리어, 직원이 머무르고 싶은 사무실의 조건",
    "date": "2026-10-26T08:50:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-01T10:00:00+09:00",
    "category": "business",
    "keyword": "사무실 인테리어",
    "tags": [
@@ -964,11 +994,15 @@
    "coverAlt": "밝은 뉴트럴 톤과 식물을 배치한 오피스 라운지 스타일 디렉션",
    "og": "/assets/img/og/office-interior-guide.jpg",
    "draft": false,
-   "minutes": 6,
-   "chars": 3048,
+   "minutes": 7,
+   "chars": 3406,
    "status": "live",
    "file": "content/posts/office-interior-guide.md",
-   "fq": [],
+   "fq": [
+    "사무실 좌석 수는 현재 인원 기준으로 잡나요?",
+    "유리 회의실에서 소리가 울리면 어떻게 하나요?",
+    "사무실 이전 일정은 무엇부터 정하나요?"
+   ],
    "sum": 3
   },
   {
