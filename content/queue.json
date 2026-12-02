@@ -395,8 +395,10 @@
       "category": "interior",
       "keyword": "사무실 인테리어 비용",
       "angle": "파티션과 전기·통신, 냉난방, 회의실 수, 원상복구 조건이 금액을 움직이는 구조. 금액은 견적 안내 기준(오피스 계수)만. 태그 앞쪽에 사무실 인테리어, 인테리어 비용",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "office-interior-cost-before-price-per-pyeong",
+      "publishedAt": "2026-12-02T10:00:00+09:00"
     },
     {
       "id": "q37",
