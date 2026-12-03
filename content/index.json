@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-02T01:00:00.000Z",
+ "updated": "2026-12-03T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "stay-booking-channel-info-consistency",
+   "title": "숙박 예약 채널 관리, 사진과 요금보다 먼저 맞출 정보",
+   "date": "2026-12-03T10:00:00+09:00",
+   "updated": "",
+   "category": "marketing",
+   "keyword": "숙박 예약 채널",
+   "tags": [
+    "숙박",
+    "예약 채널",
+    "모텔",
+    "스테이"
+   ],
+   "description": "숙박 예약 채널을 여러 곳 함께 쓸 때 객실 이름, 인원과 침대 구성, 편의 시설, 이용 규정이 채널마다 어긋나면 어떤 일이 생기는지와 정보를 한 장의 기준표로 맞추는 순서를 정리했습니다.",
+   "cover": "/assets/img/p-stay-w.webp",
+   "coverAlt": "뉴트럴 톤 벽과 우드 슬랫으로 마감한 부티크 스테이 객실",
+   "og": "/assets/img/og/stay-booking-channel-info-consistency.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3348,
+   "status": "live",
+   "file": "content/posts/stay-booking-channel-info-consistency.md",
+   "fq": [
+    "숙박 예약 채널은 몇 곳을 쓰는 게 좋나요?",
+    "채널마다 요금을 다르게 해도 되나요?",
+    "채널 정보를 한 번에 관리하는 프로그램을 쓰면 어긋남이 사라지나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "office-interior-cost-before-price-per-pyeong",
    "title": "사무실 인테리어 비용, 평당 단가보다 먼저 볼 항목",
@@ -957,7 +986,7 @@
    "slug": "menu-board-design-guide",
    "title": "메뉴판 디자인, 주문이 빨라지는 메뉴판의 조건",
    "date": "2026-10-28T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-03T10:00:00+09:00",
    "category": "branding",
    "keyword": "메뉴판 디자인",
    "tags": [
@@ -973,10 +1002,14 @@
    "og": "/assets/img/og/menu-board-design-guide.jpg",
    "draft": false,
    "minutes": 7,
-   "chars": 3206,
+   "chars": 3558,
    "status": "live",
    "file": "content/posts/menu-board-design-guide.md",
-   "fq": [],
+   "fq": [
+    "카페 메뉴판에는 메뉴를 몇 개까지 올리는 게 좋나요?",
+    "디지털 메뉴보드와 인쇄 메뉴판 중 어느 쪽이 나은가요?",
+    "메뉴판 글자 크기는 어떻게 정하나요?"
+   ],
    "sum": 3
   },
   {

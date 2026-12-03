@@ -406,8 +406,10 @@
       "category": "marketing",
       "keyword": "숙박 예약 채널",
       "angle": "채널마다 객실 정보와 규정이 어긋날 때 생기는 일, 객실 이름과 편의 시설 표기 통일, 사진 순서. 특정 플랫폼 기능은 확인된 일반 원칙만. 태그 앞쪽에 숙박, 예약 채널",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "stay-booking-channel-info-consistency",
+      "publishedAt": "2026-12-03T10:00:00+09:00"
     },
     {
       "id": "q38",
