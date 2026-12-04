@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-03T01:00:00.000Z",
+ "updated": "2026-12-04T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "interior-contract-clauses-checklist",
+   "title": "인테리어 계약서, 도장 찍기 전에 확인할 조항과 첨부 문서",
+   "date": "2026-12-04T10:00:00+09:00",
+   "updated": "",
+   "category": "startup",
+   "keyword": "인테리어 계약서",
+   "tags": [
+    "인테리어 계약서",
+    "인테리어 견적",
+    "상가 인테리어",
+    "창업"
+   ],
+   "description": "인테리어 계약서에서 공사 범위표와 첨부 도면, 포함·불포함 항목, 대금 지급 일정, 변경 공사 처리, 하자 보수 기간을 어디서 어떻게 확인하는지 정리했습니다. 서명 전에 물어볼 질문까지 담았습니다.",
+   "cover": "/assets/img/m-core.webp",
+   "coverAlt": "건축 자재 샘플과 도면을 펼쳐 둔 작업 테이블",
+   "og": "/assets/img/og/interior-contract-clauses-checklist.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3574,
+   "status": "live",
+   "file": "content/posts/interior-contract-clauses-checklist.md",
+   "fq": [
+    "인테리어 계약서는 업체가 준 양식을 그대로 써도 되나요?",
+    "계약서에 없는 내용을 공사 중에 요청하면 어떻게 되나요?",
+    "상담할 때 구두로 들은 약속도 효력이 있나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "stay-booking-channel-info-consistency",
    "title": "숙박 예약 채널 관리, 사진과 요금보다 먼저 맞출 정보",
@@ -960,7 +989,7 @@
    "slug": "naver-place-photo-order",
    "title": "네이버 플레이스 사진, 대표 사진 순서를 정하는 기준",
    "date": "2026-10-29T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-04T10:00:00+09:00",
    "category": "marketing",
    "keyword": "네이버 플레이스 사진",
    "tags": [
@@ -975,11 +1004,15 @@
    "coverAlt": "매장 마케팅과 운영 연계 작업 장면",
    "og": "/assets/img/og/naver-place-photo-order.jpg",
    "draft": false,
-   "minutes": 6,
-   "chars": 2804,
+   "minutes": 7,
+   "chars": 3165,
    "status": "live",
    "file": "content/posts/naver-place-photo-order.md",
-   "fq": [],
+   "fq": [
+    "네이버 플레이스 첫 사진은 외관과 내부 중 무엇이 좋나요?",
+    "대표 사진 순서는 얼마나 자주 바꿔야 하나요?",
+    "미용실 시술 전후 사진을 대표 사진 앞쪽에 둬도 되나요?"
+   ],
    "sum": 3
   },
   {

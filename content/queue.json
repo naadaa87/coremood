@@ -417,8 +417,10 @@
       "category": "startup",
       "keyword": "인테리어 계약서",
       "angle": "공사 범위표, 포함·불포함 항목, 대금 지급 일정, 변경 공사 처리, 하자 보수 기간을 계약서에서 찾는 법. 법률 판단은 단정하지 않고 확인 항목으로. 태그 앞쪽에 인테리어 계약서, 인테리어 견적",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "interior-contract-clauses-checklist",
+      "publishedAt": "2026-12-04T10:00:00+09:00"
     },
     {
       "id": "q39",
