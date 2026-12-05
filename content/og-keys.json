@@ -63,5 +63,6 @@
  "furniture-styling-after-construction-order": "가구 스타일링, 공사가 끝난 뒤 분위기를 완성하는 순서|branding|/assets/img/p-showroom-w.webp",
  "office-interior-cost-before-price-per-pyeong": "사무실 인테리어 비용, 평당 단가보다 먼저 볼 항목|interior|/assets/img/p-meeting-w.webp",
  "stay-booking-channel-info-consistency": "숙박 예약 채널 관리, 사진과 요금보다 먼저 맞출 정보|marketing|/assets/img/p-stay-w.webp",
- "interior-contract-clauses-checklist": "인테리어 계약서, 도장 찍기 전에 확인할 조항과 첨부 문서|startup|/assets/img/m-core.webp"
+ "interior-contract-clauses-checklist": "인테리어 계약서, 도장 찍기 전에 확인할 조항과 첨부 문서|startup|/assets/img/m-core.webp",
+ "office-restoration-scope-before-move-out": "사무실 원상복구, 퇴거 전에 범위를 줄이는 협의 순서|business|/assets/img/p-boardroom-w.webp"
 }

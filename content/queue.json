@@ -428,8 +428,10 @@
       "category": "business",
       "keyword": "사무실 원상복구",
       "angle": "계약서의 원상복구 문구 확인, 입주 당시 기록, 임대인과 범위를 협의하는 순서, 다음 임차인 승계 가능성. 비용은 단정하지 않기. 태그 앞쪽에 사무실 원상복구, 사무실 이전",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "office-restoration-scope-before-move-out",
+      "publishedAt": "2026-12-05T10:00:00+09:00"
     },
     {
       "id": "q40",

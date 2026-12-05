@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-04T01:00:00.000Z",
+ "updated": "2026-12-05T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "office-restoration-scope-before-move-out",
+   "title": "사무실 원상복구, 퇴거 전에 범위를 줄이는 협의 순서",
+   "date": "2026-12-05T10:00:00+09:00",
+   "updated": "",
+   "category": "business",
+   "keyword": "사무실 원상복구",
+   "tags": [
+    "사무실 원상복구",
+    "사무실 이전",
+    "오피스",
+    "원상복구"
+   ],
+   "description": "사무실 원상복구 범위는 계약서 문구, 입주 당시 기록, 임대인과의 협의 순서에 따라 달라집니다. 퇴거 전에 철거할 것과 남길 것을 나누는 기준과 다음 임차인 승계를 문서로 정리하는 방법을 담았습니다.",
+   "cover": "/assets/img/p-boardroom-w.webp",
+   "coverAlt": "다크 오크 테이블과 간접 조명으로 꾸민 임원 회의실",
+   "og": "/assets/img/og/office-restoration-scope-before-move-out.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3304,
+   "status": "live",
+   "file": "content/posts/office-restoration-scope-before-move-out.md",
+   "fq": [
+    "사무실 원상복구는 퇴거 몇 달 전부터 준비해야 하나요?",
+    "입주할 때 사진이 하나도 없으면 어떻게 하나요?",
+    "새 사무실로 가져갈 시스템 파티션도 원상복구 항목에 들어가나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "interior-contract-clauses-checklist",
    "title": "인테리어 계약서, 도장 찍기 전에 확인할 조항과 첨부 문서",
@@ -907,7 +936,7 @@
    "slug": "cafe-interior-cost-20-pyeong",
    "title": "카페 인테리어 비용, 20평 기준으로 돈이 드는 곳",
    "date": "2026-11-01T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-05T10:00:00+09:00",
    "category": "interior",
    "keyword": "카페 인테리어 비용",
    "tags": [
@@ -921,11 +950,15 @@
    "coverAlt": "스톤 바닥과 브론즈 톤 조명이 어우러진 라운지형 카페 스타일 디렉션",
    "og": "/assets/img/og/cafe-interior-cost-20-pyeong.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3421,
+   "minutes": 8,
+   "chars": 3781,
    "status": "live",
    "file": "content/posts/cafe-interior-cost-20-pyeong.md",
-   "fq": [],
+   "fq": [
+    "20평 카페 인테리어 비용은 얼마부터 잡아야 하나요?",
+    "예산이 모자라면 사양을 한 단계 내리는 게 나을까요?",
+    "노출 천장으로 하면 공사비가 줄어드나요?"
+   ],
    "sum": 3
   },
   {
