@@ -1,6 +1,36 @@
 {
- "updated": "2026-12-05T01:00:00.000Z",
+ "updated": "2026-12-06T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "tone-and-manner-color-material-voice",
+   "title": "톤앤매너 정하는 법, 색과 소재와 말투를 한 줄로 묶기",
+   "date": "2026-12-06T10:00:00+09:00",
+   "updated": "",
+   "category": "branding",
+   "keyword": "톤앤매너",
+   "tags": [
+    "톤앤매너",
+    "공간 브랜딩",
+    "카페",
+    "미용실",
+    "오피스"
+   ],
+   "description": "매장 톤앤매너를 형용사 몇 개가 아니라 판단 기준 한 줄로 정하고, 메인 컬러와 포인트 컬러, 마감재, 가구, 사인 문구와 말투까지 같은 기준으로 맞추는 순서를 정리했습니다.",
+   "cover": "/assets/img/m-mood.webp",
+   "coverAlt": "햇살이 드는 테이블 위에 놓인 뉴트럴 톤 소재 샘플 보드",
+   "og": "/assets/img/og/tone-and-manner-color-material-voice.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3669,
+   "status": "live",
+   "file": "content/posts/tone-and-manner-color-material-voice.md",
+   "fq": [
+    "톤앤매너와 컨셉은 어떻게 다른가요?",
+    "이미 운영 중인 매장도 톤앤매너를 다시 정할 수 있나요?",
+    "프랜차이즈나 2호점이라면 톤앤매너를 어디까지 맞춰야 하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "office-restoration-scope-before-move-out",
    "title": "사무실 원상복구, 퇴거 전에 범위를 줄이는 협의 순서",
@@ -881,7 +911,7 @@
    "slug": "store-photo-shot-list",
    "title": "매장 사진 촬영 가이드, 오픈 전 찍어야 할 컷 목록",
    "date": "2026-11-03T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-06T10:00:00+09:00",
    "category": "marketing",
    "keyword": "매장 사진 촬영",
    "tags": [
@@ -897,10 +927,14 @@
    "og": "/assets/img/og/store-photo-shot-list.jpg",
    "draft": false,
    "minutes": 7,
-   "chars": 3222,
+   "chars": 3588,
    "status": "live",
    "file": "content/posts/store-photo-shot-list.md",
-   "fq": [],
+   "fq": [
+    "매장 사진은 낮과 밤 중 언제 찍는 것이 좋나요?",
+    "화장실이나 콘센트 같은 편의 시설도 사진으로 남겨야 하나요?",
+    "직원이 나온 사진을 홍보에 써도 되나요?"
+   ],
    "sum": 3
   },
   {

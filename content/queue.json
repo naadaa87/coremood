@@ -439,8 +439,10 @@
       "category": "branding",
       "keyword": "톤앤매너",
       "angle": "메인 컬러와 포인트 컬러, 마감재와 가구 스타일, 사인과 말투까지 하나의 기준으로 맞추는 순서. 무드보드 글(moodboard-guide)과 매장 컬러 글(store-brand-color-guide)에 연결. 태그 앞쪽에 톤앤매너, 공간 브랜딩",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "tone-and-manner-color-material-voice",
+      "publishedAt": "2026-12-06T10:00:00+09:00"
     },
     {
       "id": "q41",
