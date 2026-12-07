@@ -1318,12 +1318,12 @@
       else if (key === "team") {
         var person = function (id, name, alt, extra) { return Object.assign({ "@context": "https://schema.org", "@type": "Person", "@id": abs(meta.path) + "#" + id, name: name, alternateName: alt, worksFor: orgRef(), url: abs(meta.path) + "#" + id }, extra); };
         ld.push({ "@context": "https://schema.org", "@type": "AboutPage", "@id": abs(meta.path) + "#page", url: abs(meta.path), name: meta.title, description: meta.description, inLanguage: "ko-KR",
-          isPartOf: { "@id": SITE.url + "/#site" }, about: { "@id": SITE.url + "/#org" }, mentions: [{ "@id": abs(meta.path) + "#choi" }, { "@id": abs(meta.path) + "#kim" }] });
-        ld.push(person("choi", "최시준", ["Choi Sijun"], { jobTitle: "대표", alumniOf: { "@type": "CollegeOrUniversity", name: "중앙대학교" },
-          knowsAbout: ["상업공간 기획", "공간 비즈니스", "파티룸 창업", "무인 매장 운영", "공실 개발", "마스터리스", "상가 입지 분석", "인테리어 견적"] }));
+          isPartOf: { "@id": SITE.url + "/#site" }, about: { "@id": SITE.url + "/#org" }, mentions: [{ "@id": abs(meta.path) + "#kim" }, { "@id": abs(meta.path) + "#choi" }] });
         ld.push(person("kim", "김준형", ["Kim Joonhyoung", "金俊亨"], { image: abs("/assets/img/director/kim-joonhyoung.webp"),
           alumniOf: [{ "@type": "CollegeOrUniversity", name: "대구대학교" }, { "@type": "CollegeOrUniversity", name: "홍익대학교 산업미술대학원" }],
           knowsAbout: ["상업공간 브랜딩", "BI 매뉴얼", "매장 표준화", "VMD", "호텔 인테리어", "플래그십 스토어", "전시 부스 디자인", "테마파크 기획", "중국 매장 설계"] }));
+        ld.push(person("choi", "최시준", ["Choi Sijun"], { jobTitle: "대표", image: abs("/assets/img/team/choi-sijun.webp"), sameAs: ["https://choisijun.com"], alumniOf: { "@type": "CollegeOrUniversity", name: "중앙대학교" },
+          knowsAbout: ["공간 기획", "공간 브랜딩", "홍보 마케팅", "예약형 공간 운영", "파티룸 창업", "무인 매장 운영", "공실 개발", "상업공간 기획"] }));
       }
       else if (key === "contact") ld.push(page("ContactPage"), orgLd());
       else if (key === "services") {
