@@ -449,7 +449,7 @@
       '      <div class="ftr__brand">\n        <a href="/" class="logo" style="font-size:1.3rem"><span class="logo__mark">코어무드<span class="dot">.</span></span></a>\n' +
       '        <p class="small" style="margin-top:1.4em;max-width:34ch">컨셉과 무드에서 출발해 브랜드, 공간, 콘텐츠까지 하나의 결로 연결하는 공간 비즈니스 스튜디오입니다. ' + SITE.record + "를 다뤄 왔습니다.</p>\n" +
       '        <address class="ftr__addr" style="margin-top:1.4em">' + SITE.address + '<br><a href="' + SITE.telLink + '">' + SITE.tel + '</a><br><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></address>\n      </div>\n" +
-      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/team">디자인본부장</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
+      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/team">팀 소개</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
       '      <div>\n        <span class="ftr__t">Industries</span>\n        <ul class="ftr__list">' + inds + "</ul>\n      </div>\n" +
       '      <div>\n        <span class="ftr__t">Journal</span>\n        <ul class="ftr__list"><li><a href="/journal/">전체 글</a></li>' + cats + '<li><a href="/journal/#topics">주제별 글 모음</a></li><li><a href="/glossary">용어 사전</a></li><li><a href="/search">검색</a></li><li><a href="/feed.xml">RSS</a></li></ul>\n      </div>\n    </div>\n' +
       (channelList().length ? '    <div class="ftr__ch"><span class="ftr__t">Channels</span>' + channelList().map(function (c) { return '<a href="' + attr(c.url) + '" target="_blank" rel="noopener me">' + c.name + "</a>"; }).join("") + "</div>\n" : "") +
@@ -1316,12 +1316,14 @@
       ld = [crumbLd([["홈", "/"], [meta.name, meta.path]])];
       if (key === "about") ld.push(page("AboutPage"), orgLd());
       else if (key === "team") {
-        ld.push({ "@context": "https://schema.org", "@type": "ProfilePage", "@id": abs(meta.path) + "#page", url: abs(meta.path), name: meta.title, description: meta.description, inLanguage: "ko-KR",
-          isPartOf: { "@id": SITE.url + "/#site" }, mainEntity: { "@id": abs(meta.path) + "#kim-joonhyoung" } });
-        ld.push({ "@context": "https://schema.org", "@type": "Person", "@id": abs(meta.path) + "#kim-joonhyoung", name: "김준형", alternateName: ["Kim Joonhyoung", "金俊亨"],
-          jobTitle: "디자인본부장 (Design Director)", worksFor: orgRef(), image: abs("/assets/img/director/kim-joonhyoung.webp"), url: abs(meta.path),
+        var person = function (id, name, alt, extra) { return Object.assign({ "@context": "https://schema.org", "@type": "Person", "@id": abs(meta.path) + "#" + id, name: name, alternateName: alt, worksFor: orgRef(), url: abs(meta.path) + "#" + id }, extra); };
+        ld.push({ "@context": "https://schema.org", "@type": "AboutPage", "@id": abs(meta.path) + "#page", url: abs(meta.path), name: meta.title, description: meta.description, inLanguage: "ko-KR",
+          isPartOf: { "@id": SITE.url + "/#site" }, about: { "@id": SITE.url + "/#org" }, mentions: [{ "@id": abs(meta.path) + "#choi" }, { "@id": abs(meta.path) + "#kim" }] });
+        ld.push(person("choi", "최시준", ["Choi Sijun"], { jobTitle: "대표", alumniOf: { "@type": "CollegeOrUniversity", name: "중앙대학교" },
+          knowsAbout: ["상업공간 기획", "공간 비즈니스", "파티룸 창업", "무인 매장 운영", "공실 개발", "마스터리스", "상가 입지 분석", "인테리어 견적"] }));
+        ld.push(person("kim", "김준형", ["Kim Joonhyoung", "金俊亨"], { image: abs("/assets/img/director/kim-joonhyoung.webp"),
           alumniOf: [{ "@type": "CollegeOrUniversity", name: "대구대학교" }, { "@type": "CollegeOrUniversity", name: "홍익대학교 산업미술대학원" }],
-          knowsAbout: ["상업공간 브랜딩", "BI 매뉴얼", "매장 표준화", "VMD", "호텔 인테리어", "플래그십 스토어", "전시 부스 디자인", "테마파크 기획", "중국 매장 설계"] });
+          knowsAbout: ["상업공간 브랜딩", "BI 매뉴얼", "매장 표준화", "VMD", "호텔 인테리어", "플래그십 스토어", "전시 부스 디자인", "테마파크 기획", "중국 매장 설계"] }));
       }
       else if (key === "contact") ld.push(page("ContactPage"), orgLd());
       else if (key === "services") {

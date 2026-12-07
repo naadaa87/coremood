@@ -1107,3 +1107,13 @@ table{border-collapse:collapse;width:100%}
 @media(max-width:1080px){.g4.dbring{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.g4.dbring{grid-template-columns:1fr}.dtiles{gap:6px}.dcat{flex-wrap:wrap}.dhome__who img{width:76px;height:101px}.dsum{grid-template-columns:repeat(2,1fr)}.dsum>div:nth-child(3){padding-left:0;border-left:0}}
 @media(max-width:900px){.grid.dstack{grid-template-columns:1fr}}
+.dduo{display:grid;grid-template-columns:1fr;gap:10px}
+.dduo a{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;background:var(--sand)}
+.dduo img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.dduo a:hover img{transform:scale(1.04)}
+.dduo span{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 10px;font-size:.78rem;color:#fff;background:linear-gradient(transparent,rgba(26,24,21,.72))}
+.dtiles a.dtiles__go{cursor:pointer}
+.dkim{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)}
+.dkim .dportrait img{max-width:420px}
+#choi .dcat,#kim .dcat{margin-top:clamp(52px,6vw,84px)}
+@media(max-width:900px){.dkim .dportrait img{max-width:300px}}
