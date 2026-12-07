@@ -6,7 +6,7 @@
   "use strict";
 
   /* ---------- site constants ---------- */
-  var ASSET_V = "20261126"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
+  var ASSET_V = "20261207"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
   var SITE = {
     url: "https://coremood.kr",
     name: "코어무드",
@@ -65,6 +65,7 @@
 
   var NAV = [
     ["about", "/about", "브랜드", "About"],
+    ["team", "/team", "팀", "Team"],
     ["services", "/services", "서비스", "Services"],
     ["industries", "/industries/", "업종별", "Industries"],
     ["portfolio", "/portfolio", "프로젝트", "Projects"],
@@ -448,7 +449,7 @@
       '      <div class="ftr__brand">\n        <a href="/" class="logo" style="font-size:1.3rem"><span class="logo__mark">코어무드<span class="dot">.</span></span></a>\n' +
       '        <p class="small" style="margin-top:1.4em;max-width:34ch">컨셉과 무드에서 출발해 브랜드, 공간, 콘텐츠까지 하나의 결로 연결하는 공간 비즈니스 스튜디오입니다. ' + SITE.record + "를 다뤄 왔습니다.</p>\n" +
       '        <address class="ftr__addr" style="margin-top:1.4em">' + SITE.address + '<br><a href="' + SITE.telLink + '">' + SITE.tel + '</a><br><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></address>\n      </div>\n" +
-      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
+      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/team">디자인본부장</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
       '      <div>\n        <span class="ftr__t">Industries</span>\n        <ul class="ftr__list">' + inds + "</ul>\n      </div>\n" +
       '      <div>\n        <span class="ftr__t">Journal</span>\n        <ul class="ftr__list"><li><a href="/journal/">전체 글</a></li>' + cats + '<li><a href="/journal/#topics">주제별 글 모음</a></li><li><a href="/glossary">용어 사전</a></li><li><a href="/search">검색</a></li><li><a href="/feed.xml">RSS</a></li></ul>\n      </div>\n    </div>\n' +
       (channelList().length ? '    <div class="ftr__ch"><span class="ftr__t">Channels</span>' + channelList().map(function (c) { return '<a href="' + attr(c.url) + '" target="_blank" rel="noopener me">' + c.name + "</a>"; }).join("") + "</div>\n" : "") +
@@ -1105,7 +1106,7 @@
 
   /* ---------- sitemap / feed / json ---------- */
   var STATIC_PAGES = [
-    ["/", "1.0", "weekly"], ["/about", "0.8", "monthly"], ["/services", "0.9", "monthly"], ["/industries/", "0.9", "weekly"],
+    ["/", "1.0", "weekly"], ["/about", "0.8", "monthly"], ["/team", "0.8", "monthly"], ["/services", "0.9", "monthly"], ["/industries/", "0.9", "weekly"],
     ["/portfolio", "0.9", "monthly"], ["/process", "0.8", "monthly"], ["/estimate", "0.8", "monthly"], ["/faq", "0.7", "monthly"],
     ["/glossary", "0.6", "monthly"], ["/contact", "0.8", "monthly"], ["/join", "0.4", "monthly"], ["/journal/", "0.9", "daily"]
   ];
@@ -1241,7 +1242,7 @@
   function renderLlms(ctx) {
     var posts = sortPosts(ctx.posts || []), pg = DATA.pages || {}, st = archiveStats(ctx);
     var out = llmsHead();
-    out += "## 주요 페이지\n\n" + ["about", "services", "portfolio", "process", "estimate", "contact"].filter(function (k) { return pg[k]; }).map(function (k) { return llmsLink(pg[k].name, pg[k].path, pg[k].description); }).join("\n") +
+    out += "## 주요 페이지\n\n" + ["about", "team", "services", "portfolio", "process", "estimate", "contact"].filter(function (k) { return pg[k]; }).map(function (k) { return llmsLink(pg[k].name, pg[k].path, pg[k].description); }).join("\n") +
       "\n" + llmsLink("자주 묻는 질문", "/faq", "상담, 견적과 비용, 설계와 브랜딩, 시공과 일정, 계약과 대금, 사후관리에 대한 문답 " + (DATA.faq || []).length + "개") +
       "\n" + llmsLink("용어 사전", "/glossary", "상가 인테리어 견적서와 도면, 임대차 계약에서 자주 쓰는 용어 풀이") + "\n\n";
     out += "## 서비스\n\n" + SERVICES.map(function (x) { return llmsLink(x[0], "/services#" + x[2], x[1]); }).join("\n") +
@@ -1314,6 +1315,14 @@
     else if (!meta.noindex) {
       ld = [crumbLd([["홈", "/"], [meta.name, meta.path]])];
       if (key === "about") ld.push(page("AboutPage"), orgLd());
+      else if (key === "team") {
+        ld.push({ "@context": "https://schema.org", "@type": "ProfilePage", "@id": abs(meta.path) + "#page", url: abs(meta.path), name: meta.title, description: meta.description, inLanguage: "ko-KR",
+          isPartOf: { "@id": SITE.url + "/#site" }, mainEntity: { "@id": abs(meta.path) + "#kim-joonhyoung" } });
+        ld.push({ "@context": "https://schema.org", "@type": "Person", "@id": abs(meta.path) + "#kim-joonhyoung", name: "김준형", alternateName: ["Kim Joonhyoung", "金俊亨"],
+          jobTitle: "디자인본부장 (Design Director)", worksFor: orgRef(), image: abs("/assets/img/director/kim-joonhyoung.webp"), url: abs(meta.path),
+          alumniOf: [{ "@type": "CollegeOrUniversity", name: "대구대학교" }, { "@type": "CollegeOrUniversity", name: "홍익대학교 산업미술대학원" }],
+          knowsAbout: ["상업공간 브랜딩", "BI 매뉴얼", "매장 표준화", "VMD", "호텔 인테리어", "플래그십 스토어", "전시 부스 디자인", "테마파크 기획", "중국 매장 설계"] });
+      }
       else if (key === "contact") ld.push(page("ContactPage"), orgLd());
       else if (key === "services") {
         ld.push({ "@context": "https://schema.org", "@type": "ItemList", name: "코어무드 서비스", numberOfItems: SERVICES.length,
@@ -1340,7 +1349,7 @@
   function latestBlock(posts) {
     var list = sortPosts(posts || []).slice(0, 3);
     if (!list.length) return "";
-    return '<section class="sec sec--sand">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">09</span>\n  <div class="shead__body">\n    <span class="shead__en">Journal</span>\n' +
+    return '<section class="sec sec--sand">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">10</span>\n  <div class="shead__body">\n    <span class="shead__en">Journal</span>\n' +
       '    <h2 class="h2 shead__t">매일 아침, 현장의 기준을<br>한 편씩 정리합니다<span class="dot">.</span></h2>\n' +
       '    <p class="lead shead__d">브랜딩, 인테리어, 마케팅, 창업. 견적서를 받기 전과 계약서에 도장을 찍기 전에 읽어 두시면 좋은 글들입니다.</p>\n  </div>\n</div>\n' +
       '    <div class="jgrid">' + list.map(function (p) { return card(p); }).join("") + "</div>\n" +
@@ -1348,7 +1357,7 @@
       '    <div class="btns" style="margin-top:2.6em;gap:1.8em"><a href="/journal/" class="tlink">저널 전체 보기<span aria-hidden="true">→</span></a><a href="/faq" class="tlink">자주 묻는 질문<span aria-hidden="true">→</span></a><a href="/glossary" class="tlink">용어 사전<span aria-hidden="true">→</span></a></div>\n  </div>\n</section>';
   }
   function industriesBlock() {
-    return '<section class="sec">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">08</span>\n  <div class="shead__body">\n    <span class="shead__en">Industries</span>\n' +
+    return '<section class="sec">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">09</span>\n  <div class="shead__body">\n    <span class="shead__en">Industries</span>\n' +
       '    <h2 class="h2 shead__t">업종마다 먼저 봐야 할 것이<br>따로 있습니다<span class="dot">.</span></h2>\n' +
       '    <p class="lead shead__d">카페는 주문과 픽업의 흐름이, 미용실은 샴푸대 배관이, 숙박은 객실 회전과 방음이 먼저입니다. 업종별로 정리한 설계 기준과 비용 구조를 확인해 보세요.</p>\n  </div>\n</div>\n' +
       '    <div class="ilinks ilinks--home">' + INDUSTRIES.map(function (x) {

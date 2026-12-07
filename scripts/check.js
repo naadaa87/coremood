@@ -25,7 +25,7 @@ function listMd(dir) {
 
 // 유효한 내부 경로
 function knownRoutes() {
-  const set = new Set(["/", "/about", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
+  const set = new Set(["/", "/about", "/team", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
   // 주제 허브: 글이 TOPIC_MIN 편 이상 묶여 실제로 만들어지는 주제만
   const metas = listMd("content/posts").map((f) => { const d = CM.parseFront(fs.readFileSync(f, "utf8")); return CM.postMeta(path.basename(f, ".md"), d.data, d.body); }).filter((m) => !m.draft);
   CM.liveTopics({ posts: metas }).forEach((o) => set.add(CM.topicUrl(o.t)));

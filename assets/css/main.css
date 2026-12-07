@@ -1077,3 +1077,33 @@ table{border-collapse:collapse;width:100%}
 }
 @media print{.hdr__s,.sform,.shints,.gls__s{display:none}}
 #glance .cinfo__v a{color:var(--olive-deep);border-bottom:1px solid var(--line-2)}
+
+/* ---------- 디자인본부장 (팀 페이지 · 프로젝트 Director's Works · 홈 · 브랜드 소개) ---------- */
+.dsum{margin-bottom:clamp(8px,1vw,14px)}
+.dcat{display:flex;align-items:baseline;gap:14px;margin:clamp(44px,5vw,70px) 0 clamp(20px,2.2vw,28px);padding-top:18px;border-top:1px solid var(--line-2)}
+.dcat__en{font-family:var(--ff-en);font-size:.86rem;letter-spacing:.16em;text-transform:uppercase;color:var(--olive)}
+.dcat__n{margin-left:auto;font-size:.76rem;color:var(--taupe)}
+.dgrid .ccard__d{-webkit-line-clamp:4}
+.dcard .ccard__fig{cursor:zoom-in}
+.dcard__z{position:absolute;right:12px;bottom:12px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:rgba(246,243,238,.9);color:var(--ink);font-size:1.1rem;line-height:1;opacity:0;transform:translateY(4px);transition:opacity .3s var(--ease),transform .3s var(--ease)}
+.dcard:hover .dcard__z,.dcard:focus-visible .dcard__z{opacity:1;transform:none}
+.dnote{margin-top:clamp(36px,4vw,52px);max-width:92ch;line-height:1.8}
+.dportrait img{width:100%;filter:grayscale(1)}
+.dclients{display:flex;flex-wrap:wrap;gap:8px}
+.dcareer td{vertical-align:top}
+.dcareer__y{white-space:nowrap;color:var(--olive-deep);font-weight:600}
+.dbring .card__m{color:var(--olive-deep)}
+.dtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.dtiles a{position:relative;display:block;aspect-ratio:3/2;overflow:hidden;background:var(--sand);cursor:zoom-in}
+.dtiles img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.dtiles a:hover img{transform:scale(1.045)}
+.dtiles span{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;font-size:.74rem;letter-spacing:-.01em;color:#fff;background:linear-gradient(transparent,rgba(26,24,21,.72))}
+.dhome__who{display:flex;align-items:center;gap:20px;margin-bottom:1.6em}
+.dhome__who img{width:96px;height:128px;object-fit:cover;filter:grayscale(1);flex:none}
+.dhome__who strong{display:block;font-size:1.25rem;letter-spacing:-.03em;margin:.35em 0 .2em}
+.dlist{list-style:none;padding:0;margin:0;border-top:1px solid var(--line-2)}
+.dlist li{padding:12px 0 12px 18px;border-bottom:1px solid var(--line);font-size:.92rem;line-height:1.6;letter-spacing:-.02em;position:relative}
+.dlist li::before{content:"";position:absolute;left:2px;top:1.15em;width:6px;height:6px;border-radius:50%;background:var(--bronze)}
+@media(max-width:1080px){.g4.dbring{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.g4.dbring{grid-template-columns:1fr}.dtiles{gap:6px}.dcat{flex-wrap:wrap}.dhome__who img{width:76px;height:101px}.dsum{grid-template-columns:repeat(2,1fr)}.dsum>div:nth-child(3){padding-left:0;border-left:0}}
+@media(max-width:900px){.grid.dstack{grid-template-columns:1fr}}
