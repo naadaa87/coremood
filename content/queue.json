@@ -450,8 +450,10 @@
       "category": "interior",
       "keyword": "스테이 인테리어",
       "angle": "목록 첫 사진이 되는 장면을 먼저 정하고 침실·욕실·야외 순으로 예산을 나누는 법, 청소 동선, 가구 스타일링. 인허가·소방은 별도 확인. 태그 앞쪽에 스테이, 숙박",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "stay-interior-booking-scene",
+      "publishedAt": "2026-12-07T10:00:00+09:00"
     },
     {
       "id": "q42",
