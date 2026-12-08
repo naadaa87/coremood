@@ -461,8 +461,10 @@
       "category": "marketing",
       "keyword": "미용실 인스타그램",
       "angle": "거울 앞 조명과 배경이 사진을 정하는 이유, 프로필과 예약 링크, 올리는 주기. 팔로워 수 같은 숫자 약속 금지. 태그 앞쪽에 미용실, 인스타그램",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "salon-instagram-photo-to-booking",
+      "publishedAt": "2026-12-08T10:00:00+09:00"
     },
     {
       "id": "q43",

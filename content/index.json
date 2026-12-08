@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-07T13:39:10.742Z",
+ "updated": "2026-12-08T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "salon-instagram-photo-to-booking",
+   "title": "미용실 인스타그램, 시술 사진을 예약으로 잇는 법",
+   "date": "2026-12-08T10:00:00+09:00",
+   "updated": "",
+   "category": "marketing",
+   "keyword": "미용실 인스타그램",
+   "tags": [
+    "미용실",
+    "인스타그램",
+    "SNS 마케팅",
+    "헤어샵"
+   ],
+   "description": "미용실 인스타그램에서 시술 사진이 예약으로 이어지려면 거울 앞 조명과 배경, 매번 같은 촬영 자리, 예약까지 짧은 프로필 동선이 갖춰져야 합니다. 공간 쪽에서 미리 정해 둘 것과 운영에서 지킬 것을 나눠 정리했습니다.",
+   "cover": "/assets/img/ba-salon-after.webp",
+   "coverAlt": "유리 파티션으로 나뉜 시술실 사이로 우드 톤 복도와 원형 대기 테이블이 보이는 미용실",
+   "og": "/assets/img/og/salon-instagram-photo-to-booking.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3401,
+   "status": "live",
+   "file": "content/posts/salon-instagram-photo-to-booking.md",
+   "fq": [
+    "미용실 인스타그램 사진은 휴대폰으로 찍어도 괜찮나요?",
+    "매장 계정과 디자이너 개인 계정 중 무엇을 먼저 만들어야 하나요?",
+    "이미 오픈한 미용실도 촬영 자리를 따로 만들 수 있나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "stay-interior-booking-scene",
    "title": "스테이 인테리어, 독채 숙소에서 예약을 만드는 장면 정하기",
@@ -889,7 +918,7 @@
    "slug": "unmanned-study-cafe-complaint-design",
    "title": "무인 스터디카페 운영, 민원을 줄이는 공간 설계",
    "date": "2026-11-05T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-08T10:00:00+09:00",
    "category": "business",
    "keyword": "무인 스터디카페",
    "tags": [
@@ -903,11 +932,15 @@
    "coverAlt": "창가를 따라 칸막이 좌석과 펜던트 조명이 줄지어 놓인 스터디카페",
    "og": "/assets/img/og/unmanned-study-cafe-complaint-design.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3371,
+   "minutes": 8,
+   "chars": 3786,
    "status": "live",
    "file": "content/posts/unmanned-study-cafe-complaint-design.md",
-   "fq": [],
+   "fq": [
+    "무인 스터디카페에서 가장 자주 들어오는 민원은 무엇인가요?",
+    "무인 스터디카페에서 에어컨이 춥다는 민원과 덥다는 민원이 같이 들어오면 어떻게 하나요?",
+    "무인 스터디카페 자리를 계약하기 전에 건물에서 무엇을 확인해야 하나요?"
+   ],
    "sum": 3
   },
   {
