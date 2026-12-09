@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-08T01:00:00.000Z",
+ "updated": "2026-12-09T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "salon-startup-order-before-lease",
+   "title": "미용실 창업 순서, 자리 계약 전에 먼저 정해 둘 것",
+   "date": "2026-12-09T10:00:00+09:00",
+   "updated": "",
+   "category": "startup",
+   "keyword": "미용실 창업",
+   "tags": [
+    "미용실 창업",
+    "미용실",
+    "창업 준비",
+    "샴푸대"
+   ],
+   "description": "미용실 창업은 자리보다 시술 메뉴와 좌석 수가 먼저입니다. 그 숫자가 샴푸대, 급탕, 전기 조건을 정하고, 그 조건표로 후보 자리를 고르는 순서를 정리했습니다.",
+   "cover": "/assets/img/ba-salon-before.webp",
+   "coverAlt": "기둥과 천장 배관이 드러난 미용실 시공 전 빈 공간",
+   "og": "/assets/img/og/salon-startup-order-before-lease.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3566,
+   "status": "live",
+   "file": "content/posts/salon-startup-order-before-lease.md",
+   "fq": [
+    "미용실 창업할 때 1층이 아니어도 괜찮을까요?",
+    "1인 미용실도 이 순서를 다 거쳐야 하나요?",
+    "미용실 인테리어 비용은 처음에 어떻게 가늠하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "salon-instagram-photo-to-booking",
    "title": "미용실 인스타그램, 시술 사진을 예약으로 잇는 법",
@@ -892,7 +921,7 @@
    "slug": "commercial-hvac-selection-layout",
    "title": "상가 냉난방기 선택과 배치, 공사 전에 정해야 할 것",
    "date": "2026-11-06T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-09T10:00:00+09:00",
    "category": "interior",
    "keyword": "상가 냉난방기",
    "tags": [
@@ -907,11 +936,15 @@
    "coverAlt": "인테리어 시공 현장",
    "og": "/assets/img/og/commercial-hvac-selection-layout.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3349,
+   "minutes": 8,
+   "chars": 3748,
    "status": "live",
    "file": "content/posts/commercial-hvac-selection-layout.md",
-   "fq": [],
+   "fq": [
+    "작은 상가에는 천장형과 스탠드형 중 어느 쪽이 맞나요?",
+    "전 임차인이 쓰던 냉난방기를 그대로 써도 될까요?",
+    "냉난방기 용량은 평수만 알려 주면 정해지나요?"
+   ],
    "sum": 3
   },
   {

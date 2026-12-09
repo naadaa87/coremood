@@ -472,8 +472,10 @@
       "category": "startup",
       "keyword": "미용실 창업",
       "angle": "시술 메뉴와 좌석 수가 설비 조건을 정하는 순서, 후보 자리에서 배수구와 분전반을 보는 법, 일정. 전기 증설과 영업 신고는 별도 확인. 태그 앞쪽에 미용실 창업, 미용실",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "salon-startup-order-before-lease",
+      "publishedAt": "2026-12-09T10:00:00+09:00"
     },
     {
       "id": "q44",
