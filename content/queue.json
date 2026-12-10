@@ -483,8 +483,10 @@
       "category": "business",
       "keyword": "팝업스토어 인테리어",
       "angle": "철거와 원상복구를 전제로 한 구조, 조립식 집기, 사진에 남는 장면 하나, 운영 동선. 태그 앞쪽에 팝업스토어, 리테일",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "popup-store-interior-short-term-structure",
+      "publishedAt": "2026-12-10T10:00:00+09:00"
     },
     {
       "id": "q45",
