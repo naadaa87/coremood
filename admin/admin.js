@@ -1,17 +1,17 @@
 /* ==========================================================================
    CORE MOOD — admin
-   GitHub 저장소에 직접 커밋하는 방식이라 별도 서버 없이 동작합니다.
-   커밋되면 Cloudflare Pages 가 1~2분 안에 사이트를 다시 배포합니다.
+   비밀번호(Cloudflare 비밀 값 ADMIN_PASSWORD)로 로그인하고, 저장은 서버(/api/admin/gh)를 거쳐 GitHub 저장소에 커밋합니다.
+   GitHub 키(GITHUB_TOKEN)는 Cloudflare 에만 있고 브라우저로 오지 않습니다. 커밋되면 1~2분 안에 사이트가 다시 배포됩니다.
    ========================================================================== */
 (function () {
   "use strict";
   var CM = window.CMRender;
   var REPO = (window.CM_ADMIN && window.CM_ADMIN.repo) || CM.SITE.repo;
   var BRANCH = "main";
-  var API = (window.CM_ADMIN && window.CM_ADMIN.api) || "https://api.github.com";
+  var API = (window.CM_ADMIN && window.CM_ADMIN.api) || "/api/admin/gh";
   var SITE = CM.SITE;
   var app = document.getElementById("app");
-  var S = { token: "", login: "", index: { posts: [], industries: [], pages: [] }, queue: null, site: null, pages: null, images: [], server: null, uploads: {} };
+  var S = { authed: false, login: "", index: { posts: [], industries: [], pages: [] }, queue: null, site: null, pages: null, images: [], server: null, uploads: {} };
 
   /* ---------- small helpers ---------- */
   function $(s, c) { return (c || document).querySelector(s); }
@@ -40,27 +40,22 @@
   var STATUS_TXT = { live: "공개", scheduled: "예약", draft: "임시저장" };
   function catName(k) { return (CM.CATS[k] || {}).name || k; }
 
-  /* ---------- token ---------- */
-  function savedToken() {
-    try { return localStorage.getItem("cm_admin_token") || sessionStorage.getItem("cm_admin_token") || ""; } catch (e) { return ""; }
-  }
-  function storeToken(t, keep) {
-    try {
-      localStorage.removeItem("cm_admin_token"); sessionStorage.removeItem("cm_admin_token");
-      if (t) (keep ? localStorage : sessionStorage).setItem("cm_admin_token", t);
-    } catch (e) {}
-  }
+  /* ---------- 로그인 상태 ---------- */
+  // 예전 방식(GitHub 토큰을 브라우저에 저장)에서 남은 값은 지웁니다
+  try { localStorage.removeItem("cm_admin_token"); sessionStorage.removeItem("cm_admin_token"); } catch (e) {}
+  function expired() { S.authed = false; loginView("로그인 시간이 지났습니다. 비밀번호를 다시 입력해 주세요."); }
 
-  /* ---------- GitHub API ---------- */
+  /* ---------- 저장소 읽기·쓰기 (서버 통로 /api/admin/gh 경유) ---------- */
   function gh(path, opt) {
     opt = opt || {};
-    var headers = { Authorization: "Bearer " + S.token, Accept: "application/vnd.github+json" };
+    var headers = { Accept: "application/vnd.github+json", "X-CM-Admin": "1" };
     if (opt.body) headers["Content-Type"] = "application/json";
-    return fetch(API + path, { method: opt.method || "GET", headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store" })
+    return fetch(API + path, { method: opt.method || "GET", headers: headers, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store", credentials: "same-origin" })
       .then(function (r) {
         if (r.status === 204) return {};
         return r.json().catch(function () { return {}; }).then(function (j) {
-          if (!r.ok) { var e = new Error((j && j.message) || ("GitHub " + r.status)); e.status = r.status; throw e; }
+          if (r.status === 401 && j && j.error === "unauthorized") { expired(); var x = new Error("로그인이 필요합니다."); x.status = 401; throw x; }
+          if (!r.ok) { var e = new Error((j && j.message) || ("GitHub " + r.status)); e.status = r.status; e.code = j && j.error; throw e; }
           return j;
         });
       });
@@ -121,47 +116,74 @@
   /* ---------- server functions (/api) ---------- */
   function api(path, opt) {
     opt = opt || {};
-    return fetch(path, { method: opt.method || "GET", headers: { Authorization: "Bearer " + S.token, "Content-Type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store" })
-      .then(function (r) { return r.json().catch(function () { return { ok: false, reason: "http-" + r.status }; }).then(function (j) { j._status = r.status; return j; }); })
+    return fetch(path, { method: opt.method || "GET", headers: { "X-CM-Admin": "1", "Content-Type": "application/json" }, body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store", credentials: "same-origin" })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, reason: "http-" + r.status }; }).then(function (j) { j._status = r.status; if (r.status === 401 && j.error === "unauthorized") expired(); return j; }); })
       .catch(function () { return { ok: false, reason: "network", _status: 0 }; });
   }
 
   /* ---------- login ---------- */
+  var LOGIN_ERR = {
+    "wrong-password": "비밀번호가 맞지 않습니다.",
+    "too-many": "비밀번호를 여러 번 틀려 15분 동안 로그인을 막았습니다. 잠시 뒤 다시 시도해 주세요.",
+    "not-configured": "아직 관리자 비밀번호가 설정되지 않았습니다. 아래 안내대로 Cloudflare에 ADMIN_PASSWORD 를 넣어 주세요.",
+    "password-too-short": "Cloudflare에 넣은 ADMIN_PASSWORD 가 너무 짧습니다. 10자 이상으로 바꾼 뒤 다시 배포해 주세요."
+  };
+  function setupHelp(cfg) {
+    cfg = cfg || {};
+    var row = function (ok, name, d) { return "<li>" + (ok ? "✓ " : "") + "<code>" + name + "</code> — " + d + "</li>"; };
+    return '<div class="login__help"><strong>처음 설정하는 방법 (Cloudflare에서 한 번만)</strong><ol>' +
+      "<li>Cloudflare 대시보드 → <b>Workers &amp; Pages</b> → <b>coremood</b> → <b>Settings → Variables and Secrets</b> → <b>Add</b></li>" +
+      "<li>Type은 <b>Secret</b>으로 고르고 아래 두 값을 넣습니다 (Production).<ul>" +
+      row(cfg.password, "ADMIN_PASSWORD", "관리자 비밀번호. 10자 이상으로 직접 정합니다.") +
+      row(cfg.github, "GITHUB_TOKEN", "저장소에 글을 저장할 때 서버가 쓰는 GitHub 키(coremood 저장소, Contents 읽기·쓰기). 로그인 때는 입력하지 않습니다.") +
+      "</ul></li><li><b>Deployments</b>에서 최신 배포를 <b>Retry deployment</b> 하면 적용됩니다.</li>" +
+      "<li>비밀번호를 바꾸려면 ADMIN_PASSWORD 값을 고치고 다시 배포합니다. 그러면 모든 기기의 로그인이 풀립니다.</li></ol></div>";
+  }
   function loginView(msg) {
     app.className = "";
     app.innerHTML = '<div class="login"><div class="login__box">' +
       '<span class="mark">코어무드<i>.</i></span><span class="login__en">Site Admin</span>' +
-      "<h1>관리자 로그인</h1><p class=\"d\">GitHub 개인 액세스 토큰으로 로그인합니다. 토큰은 이 브라우저에만 저장되고, 저장소(" + h(REPO) + ")에 글을 올릴 때만 쓰입니다.</p>" +
+      "<h1>관리자 로그인</h1><p class=\"d\">관리자 비밀번호를 입력해 주세요.</p>" +
       (msg ? '<div class="note bad" style="margin-bottom:14px">' + h(msg) + "</div>" : "") +
-      '<form id="lf"><div class="f"><label for="tk">GitHub 토큰</label><input class="in" id="tk" type="password" autocomplete="off" placeholder="github_pat_..." required></div>' +
-      '<div class="row" style="justify-content:space-between;margin-top:14px"><label class="chk"><input type="checkbox" id="keep" checked> 이 기기에서 로그인 유지</label><button class="btn" type="submit">로그인</button></div></form>' +
-      '<div class="login__help"><strong>토큰이 처음이라면</strong><ol>' +
-      '<li>GitHub에 로그인한 뒤 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">새 토큰 만들기</a>를 엽니다.</li>' +
-      "<li>Repository access에서 <b>Only select repositories</b> → <code>" + h(REPO.split("/")[1]) + "</code> 하나만 고릅니다.</li>" +
-      "<li>Permissions → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로 바꿉니다.</li>" +
-      "<li>만료 기간을 정하고 토큰을 만든 뒤, 표시된 값을 위 칸에 붙여 넣습니다.</li></ol></div>" +
+      '<form id="lf"><div class="f"><label for="pw">비밀번호</label><input class="in" id="pw" name="password" type="password" autocomplete="current-password" required></div>' +
+      '<div class="row" style="justify-content:space-between;margin-top:14px"><label class="chk"><input type="checkbox" id="keep" checked> 이 기기에서 30일 동안 로그인 유지</label><button class="btn" type="submit">로그인</button></div></form>' +
+      '<div data-lhelp></div>' +
       "</div></div>";
+    fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+      var c = j.configured || {};
+      if (!c.password || !c.github) $("[data-lhelp]").innerHTML = setupHelp(c);
+    }).catch(function () {});
+    $("#pw").focus();
     $("#lf").addEventListener("submit", function (e) {
       e.preventDefault();
-      var t = $("#tk").value.trim();
-      if (!t) return;
-      S.token = t;
-      busy("토큰을 확인하는 중입니다");
-      verify().then(function () { storeToken(t, $("#keep").checked); return boot(); })
-        .catch(function (err) { busy(); S.token = ""; loginView(err.message); });
+      var pw = $("#pw").value;
+      if (!pw) return;
+      busy("확인하는 중입니다");
+      fetch("/api/admin/session", { method: "POST", headers: { "Content-Type": "application/json", "X-CM-Admin": "1" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ password: pw, keep: $("#keep").checked }) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false, error: "http-" + r.status }; }); })
+        .then(function (j) {
+          if (!j.ok) { busy(); return loginView(LOGIN_ERR[j.error] || "로그인하지 못했습니다 (" + j.error + ")."); }
+          S.authed = true;
+          return verify().then(boot).catch(function (err) { busy(); boot(); toast(err.message, true); });
+        })
+        .catch(function (err) { busy(); loginView(err.message); });
     });
   }
+  // 서버의 GitHub 키(GITHUB_TOKEN)가 저장소에 쓸 수 있는지 확인합니다
   function verify() {
+    S.login = "관리자";
     return gh("/repos/" + REPO).then(function (r) {
-      if (!r.permissions || !(r.permissions.push || r.permissions.admin)) throw new Error("이 토큰에는 저장소 쓰기 권한이 없습니다. Contents 권한을 Read and write로 설정해 주세요.");
-      return gh("/user").then(function (u) { S.login = u.login || ""; }).catch(function () { S.login = (r.owner && r.owner.login) || ""; });
+      if (!r.permissions || !(r.permissions.push || r.permissions.admin)) throw new Error("Cloudflare의 GITHUB_TOKEN 에 저장소 쓰기 권한이 없습니다. GitHub에서 Contents 권한을 Read and write 로 바꿔 주세요.");
     }).catch(function (e) {
-      if (e.status === 401) throw new Error("토큰이 올바르지 않거나 만료되었습니다.");
-      if (e.status === 404) throw new Error("저장소를 찾을 수 없습니다. 토큰의 Repository access에 " + REPO + " 를 포함해 주세요.");
+      if (e.code === "no-github-token") throw new Error("로그인은 됐지만 Cloudflare에 GITHUB_TOKEN 이 아직 없습니다. 설정 후 다시 배포하면 글을 불러오고 저장할 수 있습니다.");
+      if (e.code === "github-token-invalid") throw new Error("Cloudflare의 GITHUB_TOKEN 이 올바르지 않거나 만료되었습니다. GitHub에서 새로 만들어 값을 바꾼 뒤 다시 배포해 주세요.");
+      if (e.status === 404) throw new Error("GITHUB_TOKEN 으로 저장소를 찾을 수 없습니다. 토큰의 Repository access에 " + REPO + " 를 넣어 주세요.");
       throw e;
     });
   }
-  function logout() { storeToken(""); S.token = ""; loginView(); }
+  function logout() {
+    fetch("/api/admin/session", { method: "DELETE", headers: { "X-CM-Admin": "1" }, credentials: "same-origin" }).catch(function () {}).then(function () { S.authed = false; loginView(); });
+  }
 
   /* ---------- data ---------- */
   function loadAll() {
@@ -244,7 +266,7 @@
     var fn = { dashboard: dashboard, posts: postsView, queue: queueView, cases: casesView, industries: industriesView, inquiries: function () { inquiriesView(""); }, kpi: kpiView, members: function () { membersView(""); }, pages: pagesView, images: imagesView, settings: settingsView, setup: setupView, help: helpView }[v] || dashboard;
     fn();
   }
-  window.addEventListener("hashchange", function () { if (S.token) route(); });
+  window.addEventListener("hashchange", function () { if (S.authed) route(); });
 
   /* ---------- dashboard ---------- */
   function todayKST() { return toLocalInput().slice(0, 10); }
@@ -1872,6 +1894,10 @@
     var mark = function (st) { return '<span class="ck ck--' + st + '">' + (st === "ok" ? "✓" : st === "warn" ? "!" : st === "off" ? "–" : "…") + "</span>"; };
     var body = '<div class="note" style="margin-bottom:16px">Cloudflare에서 한 번만 해 두면 되는 설정입니다. 각 항목의 상태는 실제 서버에서 확인한 결과이며, 설정을 바꾼 뒤에는 <b>Cloudflare에서 다시 배포</b>(Workers &amp; Pages → coremood → Deployments → 최신 배포 오른쪽 메뉴 → Retry deployment)해야 반영됩니다.</div>' +
       '<div class="setup">' +
+      '<section class="panel su" id="su-au"><h2>' + mark("wait") + ' 0. 관리자 로그인 (Cloudflare 비밀 값) <small>필수</small></h2>' +
+      '<p class="small">Pages 프로젝트 <b>coremood → Settings → Variables and Secrets → Add</b> 에서 Type을 <b>Secret</b>으로 두고 넣습니다. 바꾼 뒤에는 다시 배포해야 반영됩니다.</p>' +
+      '<ol class="steps"><li><code>ADMIN_PASSWORD</code> — 관리자 비밀번호 (10자 이상)</li><li><code>GITHUB_TOKEN</code> — 글·설정을 저장소에 저장할 때 서버가 쓰는 GitHub 키. GitHub → Settings → Developer settings → Fine-grained tokens 에서 <code>coremood</code> 저장소만, <b>Contents: Read and write</b> 로 만듭니다. 만료일 전에 새로 만들어 바꿔 주세요.</li></ol>' +
+      '<div class="su__st" data-st="au"></div></section>' +
       '<section class="panel su" id="su-db"><h2>' + mark("wait") + ' 1. 상담 문의 저장소 (Cloudflare D1) <small>필수</small></h2>' +
       '<p class="small">홈페이지의 상담 신청·빠른 문의를 저장하는 데이터베이스입니다. 연결 전에는 문의가 방문자의 메일 앱으로 넘어가 놓치기 쉽습니다. 무료 범위로 충분합니다.</p>' +
       '<ol class="steps"><li>코어무드 전용 D1 데이터베이스 <code>coremood-db</code>를 씁니다 (위치: Asia Pacific, 2026-11 생성).</li>' +
@@ -1908,10 +1934,10 @@
       "<li><b>네이버 애널리틱스</b>: analytics.naver.com에서 사이트 등록 후 받은 ID를 <a href=\"#/settings\">사이트 설정 → 방문 분석</a>에 저장합니다.</li>" +
       "<li><b>구글 애널리틱스 4</b>: 측정 ID(G-로 시작)를 같은 곳에 저장합니다.</li></ul></section>" +
       '<section class="panel su"><h2>' + mark("off") + ' 6. 관리자 화면 잠그기 (Cloudflare Access) <small>선택</small></h2>' +
-      '<p class="small">관리자 화면은 GitHub 토큰 없이는 아무것도 할 수 없지만, 주소 자체를 대표님 메일 인증 뒤에 두면 더 안전합니다. 무료 범위(50명)에서 쓸 수 있습니다.</p>' +
+      '<p class="small">관리자 화면은 비밀번호 없이는 아무것도 할 수 없지만, 주소 자체를 대표님 메일 인증 뒤에 두면 더 안전합니다. 무료 범위(50명)에서 쓸 수 있습니다.</p>' +
       '<ol class="steps"><li>Cloudflare 대시보드 → <b>Zero Trust → Access → Applications → Add an application → Self-hosted</b>.</li><li>도메인 <code>coremood.kr</code>, 경로 <code>admin</code>을 입력합니다.</li><li>정책(Policy)은 Allow, Include → Emails에 대표님 메일 주소를 넣습니다.</li><li>저장하면 /admin 에 들어갈 때 메일로 받은 코드를 한 번 더 입력하게 됩니다.</li></ol></section>' +
       "</div>";
-    shell("setup", "설정 점검", "상담 문의 접수·알림·스팸 방지가 제대로 연결됐는지 확인합니다.", '<button class="btn btn--ghost" id="su-re">다시 확인</button>', body);
+    shell("setup", "설정 점검", "관리자 로그인·상담 문의 접수·알림·스팸 방지가 제대로 연결됐는지 확인합니다.", '<button class="btn btn--ghost" id="su-re">다시 확인</button>', body);
     $("#su-re").addEventListener("click", setupView);
     function setMark(id, st) { var el = $("#" + id + " h2 .ck"); if (el) { el.className = "ck ck--" + st; el.textContent = st === "ok" ? "✓" : st === "warn" ? "!" : st === "bad" ? "✕" : "–"; } }
     api("/api/admin/status").then(function (r) {
@@ -1928,6 +1954,9 @@
       put("nt", '<ul class="seo">' + [["email", "이메일" + (r.notifyEmail ? " → " + r.notifyEmail : "")], ["telegram", "텔레그램"], ["webhook", "웹후크"]].map(function (x) {
         return '<li class="' + (n[x[0]] ? "ok" : "warn") + '"><span class="i">' + (n[x[0]] ? "✓" : "–") + "</span><span>" + h(x[1]) + (n[x[0]] ? " 설정됨" : " 미설정") + "</span></li>";
       }).join("") + "</ul>");
+      var au = r.auth || {};
+      setMark("su-au", au.password && au.github ? "ok" : "bad");
+      put("au", '<div class="note' + (au.password && au.github ? "" : " warn") + '">ADMIN_PASSWORD ' + (au.password ? "설정됨" : "없음") + " · GITHUB_TOKEN " + (au.github ? "설정됨" : "없음") + "</div>");
       var ix = r.indexnowAuto;
       put("ix", ix ? '<div class="note' + (ix.ok ? "" : " warn") + '">검색엔진 자동 알림 · 마지막 전송 ' + h(String(ix.at).slice(0, 16).replace("T", " ")) + " (UTC) · 주소 " + ix.count + "개 · " + (ix.ok ? "전송됨" : "응답 오류 — 잠시 뒤 자동으로 다시 시도합니다") + "</div>" : '<div class="tiny">검색엔진 자동 알림 기록이 아직 없습니다. 배포 뒤 첫 방문이 들어오면 사이트맵의 주소를 한 번에 보냅니다.</div>');
       var tsSt = r.turnstile && ts ? "ok" : !r.turnstile && !ts ? "off" : "bad";
@@ -1965,7 +1994,8 @@
       "<h3>반영 시간과 되돌리기</h3><p>저장하면 GitHub에 기록되고 Cloudflare Pages가 1~2분 안에 사이트를 다시 배포합니다. 모든 변경은 왼쪽 아래 ‘변경 기록’에 남고, 잘못 올린 내용도 이전 상태로 되돌릴 수 있습니다. 상담 문의는 GitHub가 아니라 Cloudflare D1에 저장되므로 공개 저장소에 올라가지 않습니다.</p>" +
       "<h3>사이트 설정에서 할 수 있는 것</h3><ul><li>상단 공지 띠 (휴무·이벤트 안내)</li><li>오른쪽 아래 ‘빠른 상담 신청’ 버튼과 카카오톡 채널 버튼</li><li>네이버 애널리틱스·구글 애널리틱스 연결</li><li>스팸 방지(Turnstile) 사이트 키</li><li>네이버·구글 소유확인 태그, 검색엔진 즉시 알림</li></ul>" +
       "<h3>처음 한 번 해 둘 설정</h3><p><a href=\"#/setup\">설정 점검</a> 화면에서 상담 문의 저장소, 새 문의 알림, 스팸 방지의 연결 상태를 확인하고 순서대로 설정하세요.</p>" +
-      "<h3>토큰이 만료됐을 때</h3><p>로그인 화면이 다시 나오면 GitHub에서 새 토큰을 만들어 붙여 넣으면 됩니다. 토큰은 이 브라우저에만 저장됩니다. 공용 컴퓨터에서는 ‘로그인 유지’를 끄고 쓰세요.</p>" +
+      "<h3>로그인과 비밀번호</h3><p>관리자 비밀번호는 Cloudflare의 비밀 값 <code>ADMIN_PASSWORD</code> 입니다. 바꾸려면 Cloudflare → coremood → Settings → Variables and Secrets 에서 값을 고친 뒤 Deployments 에서 다시 배포합니다. 바꾸면 모든 기기의 로그인이 풀립니다. 공용 컴퓨터에서는 ‘로그인 유지’를 끄고 쓰세요.</p>" +
+      "<p>글을 저장할 때 쓰는 GitHub 키 <code>GITHUB_TOKEN</code> 도 Cloudflare에만 있습니다. 만료되면 ‘저장하지 못했습니다’ 안내가 나오니, GitHub에서 새로 만들어 값을 바꾸고 다시 배포하면 됩니다.</p>" +
       "</div></div>";
     shell("help", "사용 안내", "자주 쓰는 기능과 운영 방법", "", body);
   }
@@ -1977,7 +2007,9 @@
     busy("데이터를 불러오는 중");
     return loadAll().then(function () { busy(); route(); }).catch(function (e) { busy(); toast("불러오지 못했습니다: " + e.message, true); route(); });
   }
-  S.token = savedToken();
-  if (!S.token) loginView();
-  else verify().then(boot).catch(function (e) { storeToken(""); S.token = ""; loginView(e.message); });
+  fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.authed) return loginView();
+    S.authed = true;
+    return verify().then(boot).catch(function (e) { boot(); toast(e.message, true); });
+  }).catch(function () { loginView("서버에 연결하지 못했습니다. 잠시 뒤 새로고침해 주세요."); });
 })();

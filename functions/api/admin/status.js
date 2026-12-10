@@ -3,6 +3,7 @@ import { json, requireAdmin } from "../../_lib/util.js";
 import { ensureSchema } from "../../_lib/db.js";
 import { channels } from "../../_lib/notify.js";
 import { lastLog } from "../../_lib/indexnow.js";
+import { configured } from "../../_lib/auth.js";
 
 export async function onRequestGet(context) {
   const auth = await requireAdmin(context);
@@ -25,6 +26,7 @@ export async function onRequestGet(context) {
     notifyEmail: env.RESEND_API_KEY ? String(env.NOTIFY_EMAIL || "spaceblank0100@gmail.com") : "",
     turnstile: !!env.TURNSTILE_SECRET,
     indexnow: true,
+    auth: configured(env),
     indexnowAuto: db ? await lastLog(env.DB) : null
   });
 }

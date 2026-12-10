@@ -10,7 +10,16 @@
 
 ## 관리자 화면 — https://coremood.kr/admin
 
-GitHub 토큰(이 저장소 Contents 읽기·쓰기 권한)으로 로그인합니다. 저장하면 저장소에 바로 커밋되고 1~2분 뒤 사이트에 반영됩니다.
+관리자 **비밀번호**로 로그인합니다. 비밀번호와 GitHub 키는 모두 Cloudflare 비밀 값에만 있고, 저장소와 브라우저에는 남지 않습니다. 저장하면 서버(`/api/admin/gh`)를 거쳐 저장소에 커밋되고 1~2분 뒤 사이트에 반영됩니다.
+
+Cloudflare → Workers & Pages → **coremood** → Settings → **Variables and Secrets** (Type: Secret, Production)
+
+| 이름 | 값 |
+|---|---|
+| `ADMIN_PASSWORD` | 관리자 비밀번호 (10자 이상). 바꾸면 모든 기기의 로그인이 풀립니다 |
+| `GITHUB_TOKEN` | 서버가 저장소에 저장할 때 쓰는 GitHub 키 — Fine-grained token, `coremood` 저장소만, Contents: Read and write. 로그인 때 입력하지 않습니다 |
+
+값을 넣거나 바꾼 뒤에는 Deployments → 최신 배포 → **Retry deployment**. 로그인은 서명된 쿠키(HttpOnly · Secure · SameSite=Strict)로 유지되며, ‘로그인 유지’ 30일 / 아니면 12시간입니다. 같은 곳에서 15분 안에 5번 틀리면 15분 동안 막힙니다.
 
 | 메뉴 | 하는 일 |
 |---|---|
@@ -37,7 +46,7 @@ GitHub 토큰(이 저장소 Contents 읽기·쓰기 권한)으로 로그인합�
                                                          ├─ 스팸 검사: 숨김 칸, 같은 곳 10분 5건 제한, Turnstile(선택)
                                                          ├─ 저장: Cloudflare D1 전용 DB coremood-db (바인딩 DB, cm_ 표 자동 생성)
                                                          └─ 알림: 이메일(Resend) · 텔레그램 · 슬랙/디스코드 웹후크 (선택)
-관리자 ──▶ /api/admin/inquiries (GitHub 토큰 확인 후 조회·수정·등록·삭제)
+관리자 ──▶ /api/admin/inquiries (비밀번호 로그인 쿠키 확인 후 조회·수정·등록·삭제)
 ```
 
 D1이 연결되기 전에는 문의가 방문자의 메일 앱으로 넘어갑니다(대체 경로).
