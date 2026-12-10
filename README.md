@@ -10,16 +10,12 @@
 
 ## 관리자 화면 — https://coremood.kr/admin
 
-관리자 **비밀번호**로 로그인합니다. 비밀번호와 GitHub 키는 모두 Cloudflare 비밀 값에만 있고, 저장소와 브라우저에는 남지 않습니다. 저장하면 서버(`/api/admin/gh`)를 거쳐 저장소에 커밋되고 1~2분 뒤 사이트에 반영됩니다.
+관리자 **비밀번호** 하나로 로그인합니다. 깃허브 키나 토큰은 쓰지 않습니다.
 
-Cloudflare → Workers & Pages → **coremood** → Settings → **Variables and Secrets** (Type: Secret, Production)
-
-| 이름 | 값 |
-|---|---|
-| `ADMIN_PASSWORD` | 관리자 비밀번호 (10자 이상). 바꾸면 모든 기기의 로그인이 풀립니다 |
-| `GITHUB_TOKEN` | 서버가 저장소에 저장할 때 쓰는 GitHub 키 — Fine-grained token, `coremood` 저장소만, Contents: Read and write. 로그인 때 입력하지 않습니다 |
-
-값을 넣거나 바꾼 뒤에는 Deployments → 최신 배포 → **Retry deployment**. 로그인은 서명된 쿠키(HttpOnly · Secure · SameSite=Strict)로 유지되며, ‘로그인 유지’ 30일 / 아니면 12시간입니다. 같은 곳에서 15분 안에 5번 틀리면 15분 동안 막힙니다.
+- 비밀번호: Cloudflare → Workers & Pages → **coremood** → Settings → **Variables and secrets** → `ADMIN_PASSWORD` (Type: Secret, 10자 이상). 바꾼 뒤에는 Deployments → 최신 배포 → **Retry deployment**. 바꾸면 모든 기기의 로그인이 풀립니다.
+- 로그인 유지: 서명된 쿠키(HttpOnly · Secure · SameSite=Strict), ‘로그인 유지’ 30일 / 아니면 12시간. 같은 곳에서 15분 안에 5번 틀리면 15분 동안 막힙니다.
+- 저장과 반영: 관리자에서 저장하면 바뀐 파일(글 원고·사례·설정·이미지)이 D1 `cm_pending` 에 보관됩니다. 저장소의 GitHub Actions **관리자 저장분 반영**(`.github/workflows/apply-admin-changes.yml`)이 10분마다 `/api/pending-changes` 를 읽어 반영·빌드·커밋하고(깃허브가 Actions 에 주는 기본 권한 사용), Cloudflare Pages 가 다시 배포합니다. 보통 10~30분이 걸립니다. 반영한 번호는 `data/applied.json` 에 남고, 반영이 끝난 보관분은 자동으로 지워집니다.
+- 대시보드의 ‘홈페이지 반영 대기’에서 아직 반영되지 않은 저장분을 볼 수 있습니다. 급하면 저장소 → Actions → 관리자 저장분 반영 → **Run workflow**.
 
 | 메뉴 | 하는 일 |
 |---|---|

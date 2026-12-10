@@ -27,6 +27,7 @@ export async function onRequestGet(context) {
     turnstile: !!env.TURNSTILE_SECRET,
     indexnow: true,
     auth: configured(env),
+    pending: db ? await env.DB.prepare("SELECT COUNT(DISTINCT path) AS n FROM cm_pending").first().then((r) => (r ? r.n : 0)).catch(() => 0) : 0,
     indexnowAuto: db ? await lastLog(env.DB) : null
   });
 }

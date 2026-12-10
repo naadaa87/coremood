@@ -28,7 +28,7 @@ export async function samePassword(env, input) {
 
 export function configured(env) {
   const p = String(env.ADMIN_PASSWORD || "");
-  return { password: p.length >= MIN_LEN, passwordShort: p.length > 0 && p.length < MIN_LEN, github: !!env.GITHUB_TOKEN };
+  return { password: p.length >= MIN_LEN, passwordShort: p.length > 0 && p.length < MIN_LEN };
 }
 
 export async function makeSession(env, keep) {

@@ -1,7 +1,7 @@
 /* ==========================================================================
    CORE MOOD — admin
-   비밀번호(Cloudflare 비밀 값 ADMIN_PASSWORD)로 로그인하고, 저장은 서버(/api/admin/gh)를 거쳐 GitHub 저장소에 커밋합니다.
-   GitHub 키(GITHUB_TOKEN)는 Cloudflare 에만 있고 브라우저로 오지 않습니다. 커밋되면 1~2분 안에 사이트가 다시 배포됩니다.
+   비밀번호(Cloudflare 비밀 값 ADMIN_PASSWORD) 하나로 로그인합니다. 깃허브 키는 쓰지 않습니다.
+   저장하면 바뀐 파일을 서버(D1)에 보관하고, 저장소의 GitHub Actions 가 10분마다 가져가 반영합니다(보통 10~30분).
    ========================================================================== */
 (function () {
   "use strict";
@@ -74,9 +74,6 @@
   function textToB64(t) { return bytesToB64(new TextEncoder().encode(t)); }
   function getText(path) {
     return gh("/repos/" + REPO + "/contents/" + encodeURI(path) + "?ref=" + BRANCH).then(function (j) {
-      if (j.content === undefined || j.encoding !== "base64" || (j.size > 900000 && !j.content)) {
-        return gh("/repos/" + REPO + "/git/blobs/" + j.sha).then(function (b) { return { text: b64ToText(b.content), sha: j.sha }; });
-      }
       return { text: b64ToText(j.content), sha: j.sha };
     });
   }
@@ -87,30 +84,23 @@
   }
   function listDir(path) { return gh("/repos/" + REPO + "/contents/" + encodeURI(path) + "?ref=" + BRANCH).catch(function () { return []; }); }
 
-  // 여러 파일을 커밋 하나로 반영합니다. files: [{path, content | bytes | delete:true}]
-  function commit(files, message, retry) {
-    var base;
-    return gh("/repos/" + REPO + "/git/ref/heads/" + BRANCH).then(function (ref) {
-      base = ref.object.sha;
-      return gh("/repos/" + REPO + "/git/commits/" + base);
-    }).then(function (c) {
-      return Promise.all(files.map(function (f) {
-        if (f.delete) return Promise.resolve({ path: f.path, mode: "100644", type: "blob", sha: null });
-        var content = f.bytes ? bytesToB64(f.bytes) : textToB64(f.content);
-        return gh("/repos/" + REPO + "/git/blobs", { method: "POST", body: { content: content, encoding: "base64" } })
-          .then(function (b) { return { path: f.path, mode: "100644", type: "blob", sha: b.sha }; });
-      })).then(function (tree) {
-        return gh("/repos/" + REPO + "/git/trees", { method: "POST", body: { base_tree: c.tree.sha, tree: tree } });
-      });
-    }).then(function (t) {
-      return gh("/repos/" + REPO + "/git/commits", { method: "POST", body: { message: message + "\n\n(코어무드 관리자 화면에서 저장)", tree: t.sha, parents: [base] } });
-    }).then(function (nc) {
-      return gh("/repos/" + REPO + "/git/refs/heads/" + BRANCH, { method: "PATCH", body: { sha: nc.sha, force: false } }).then(function () { return nc; });
-    }).catch(function (e) {
-      if (!retry && (e.status === 422 || e.status === 409)) return commit(files, message, true);
-      throw e;
+  // 여러 파일을 한 번에 저장합니다. files: [{path, content | bytes | delete:true}]
+  // 서버에 보관해 두면 GitHub Actions 가 10분마다 저장소에 반영하고 사이트가 다시 배포됩니다.
+  function commit(files, message) {
+    var list = files.map(function (f) {
+      if (f.delete) return { path: f.path, delete: true };
+      return { path: f.path, b64: f.bytes ? bytesToB64(f.bytes) : textToB64(f.content) };
     });
+    return fetch("/api/admin/changes", { method: "POST", headers: { "Content-Type": "application/json", "X-CM-Admin": "1" }, credentials: "same-origin", cache: "no-store", body: JSON.stringify({ files: list, message: message }) })
+      .then(function (r) {
+        return r.json().catch(function () { return { ok: false, error: "http-" + r.status }; }).then(function (j) {
+          if (r.status === 401 && j.error === "unauthorized") { expired(); throw new Error("로그인이 필요합니다."); }
+          if (!j.ok) throw new Error(j.message || j.error || "저장하지 못했습니다");
+          return j;
+        });
+      });
   }
+  var APPLY_NOTE = "홈페이지에는 보통 10~30분 안에 반영됩니다.";
   function exists(path) { return gh("/repos/" + REPO + "/contents/" + encodeURI(path) + "?ref=" + BRANCH).then(function () { return true; }).catch(function () { return false; }); }
 
   /* ---------- server functions (/api) ---------- */
@@ -128,16 +118,11 @@
     "not-configured": "아직 관리자 비밀번호가 설정되지 않았습니다. 아래 안내대로 Cloudflare에 ADMIN_PASSWORD 를 넣어 주세요.",
     "password-too-short": "Cloudflare에 넣은 ADMIN_PASSWORD 가 너무 짧습니다. 10자 이상으로 바꾼 뒤 다시 배포해 주세요."
   };
-  function setupHelp(cfg) {
-    cfg = cfg || {};
-    var row = function (ok, name, d) { return "<li>" + (ok ? "✓ " : "") + "<code>" + name + "</code> — " + d + "</li>"; };
+  function setupHelp() {
     return '<div class="login__help"><strong>처음 설정하는 방법 (Cloudflare에서 한 번만)</strong><ol>' +
-      "<li>Cloudflare 대시보드 → <b>Workers &amp; Pages</b> → <b>coremood</b> → <b>Settings → Variables and Secrets</b> → <b>Add</b></li>" +
-      "<li>Type은 <b>Secret</b>으로 고르고 아래 두 값을 넣습니다 (Production).<ul>" +
-      row(cfg.password, "ADMIN_PASSWORD", "관리자 비밀번호. 10자 이상으로 직접 정합니다.") +
-      row(cfg.github, "GITHUB_TOKEN", "저장소에 글을 저장할 때 서버가 쓰는 GitHub 키(coremood 저장소, Contents 읽기·쓰기). 로그인 때는 입력하지 않습니다.") +
-      "</ul></li><li><b>Deployments</b>에서 최신 배포를 <b>Retry deployment</b> 하면 적용됩니다.</li>" +
-      "<li>비밀번호를 바꾸려면 ADMIN_PASSWORD 값을 고치고 다시 배포합니다. 그러면 모든 기기의 로그인이 풀립니다.</li></ol></div>";
+      "<li>Cloudflare 대시보드 → <b>Workers &amp; Pages</b> → <b>coremood</b> → <b>Settings → Variables and secrets</b> → <b>Add</b></li>" +
+      "<li>Type <b>Secret</b>, 이름 <code>ADMIN_PASSWORD</code>, 값에 관리자 비밀번호(10자 이상)를 넣고 저장합니다.</li>" +
+      "<li><b>Deployments</b>에서 최신 배포를 <b>Retry deployment</b> 하면 적용됩니다.</li></ol></div>";
   }
   function loginView(msg) {
     app.className = "";
@@ -151,7 +136,7 @@
       "</div></div>";
     fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
       var c = j.configured || {};
-      if (!c.password || !c.github) $("[data-lhelp]").innerHTML = setupHelp(c);
+      if (!c.password) $("[data-lhelp]").innerHTML = setupHelp();
     }).catch(function () {});
     $("#pw").focus();
     $("#lf").addEventListener("submit", function (e) {
@@ -164,23 +149,12 @@
         .then(function (j) {
           if (!j.ok) { busy(); return loginView(LOGIN_ERR[j.error] || "로그인하지 못했습니다 (" + j.error + ")."); }
           S.authed = true;
-          return verify().then(boot).catch(function (err) { busy(); boot(); toast(err.message, true); });
+          return verify().then(boot);
         })
         .catch(function (err) { busy(); loginView(err.message); });
     });
   }
-  // 서버의 GitHub 키(GITHUB_TOKEN)가 저장소에 쓸 수 있는지 확인합니다
-  function verify() {
-    S.login = "관리자";
-    return gh("/repos/" + REPO).then(function (r) {
-      if (!r.permissions || !(r.permissions.push || r.permissions.admin)) throw new Error("Cloudflare의 GITHUB_TOKEN 에 저장소 쓰기 권한이 없습니다. GitHub에서 Contents 권한을 Read and write 로 바꿔 주세요.");
-    }).catch(function (e) {
-      if (e.code === "no-github-token") throw new Error("로그인은 됐지만 Cloudflare에 GITHUB_TOKEN 이 아직 없습니다. 설정 후 다시 배포하면 글을 불러오고 저장할 수 있습니다.");
-      if (e.code === "github-token-invalid") throw new Error("Cloudflare의 GITHUB_TOKEN 이 올바르지 않거나 만료되었습니다. GitHub에서 새로 만들어 값을 바꾼 뒤 다시 배포해 주세요.");
-      if (e.status === 404) throw new Error("GITHUB_TOKEN 으로 저장소를 찾을 수 없습니다. 토큰의 Repository access에 " + REPO + " 를 넣어 주세요.");
-      throw e;
-    });
-  }
+  function verify() { S.login = "관리자"; return Promise.resolve(); }
   function logout() {
     fetch("/api/admin/session", { method: "DELETE", headers: { "X-CM-Admin": "1" }, credentials: "same-origin" }).catch(function () {}).then(function () { S.authed = false; loginView(); });
   }
@@ -289,7 +263,7 @@
       '<div class="panel"><h2>문의 흐름 <small>최근 30일</small></h2><div id="funnel"><div class="empty">–</div></div></div>' +
       "</div><div>" +
       '<div class="panel"><h2>방문 요약 <small>최근 7일 · <a href="#/kpi">KPI 지표 보기</a></small></h2><div id="dvis"><div class="empty">불러오는 중…</div></div></div>' +
-      '<div class="panel"><h2>최근 변경 기록 <small><a href="https://github.com/' + REPO + '/commits/' + BRANCH + '" target="_blank" rel="noopener">GitHub에서 보기</a></small></h2><div id="commits"><div class="empty">불러오는 중…</div></div></div>' +
+      '<div class="panel"><h2>최근 변경 기록 <small><a href="https://github.com/' + REPO + '/commits/' + BRANCH + '" target="_blank" rel="noopener">GitHub에서 보기</a></small></h2><div id="pending"></div><div id="commits"><div class="empty">불러오는 중…</div></div></div>' +
       '<div class="panel"><h2>바로 하기</h2><div class="row"><a class="btn" href="#/post/new">새 글 쓰기</a><a class="btn btn--ghost" href="#/case/new">시공 사례 추가</a><a class="btn btn--ghost" href="#/queue">발행 주제 추가</a><a class="btn btn--ghost" href="#/inquiries">문의 직접 등록</a></div>' +
       '<h2 style="margin-top:22px">바깥 서비스</h2><div class="row">' +
       '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="https://searchadvisor.naver.com/console/board">네이버 서치어드바이저 ↗</a>' +
@@ -313,12 +287,22 @@
         '<div><span>신규 회원</span><b>' + nf(d.members.items.length) + "</b>" + deltaHtml(d.members.items.length, d.members.prev, true) + "</div></div>" +
         (d.since ? "" : '<p class="tiny" style="margin-top:10px">방문 기록은 이번 업데이트 배포 뒤부터 쌓입니다.</p>');
     });
+    // 반영 대기 중인 저장분
+    api("/api/admin/changes").then(function (r) {
+      var el = $("#pending"); if (!el || !r.ok || !(r.items || []).length) return;
+      var msgs = [], seen = {};
+      r.items.forEach(function (x) { if (x.msg && !seen[x.msg]) { seen[x.msg] = 1; msgs.push(x); } });
+      el.innerHTML = '<div class="note warn" style="margin-bottom:10px">홈페이지 반영 대기 ' + r.items.length + "개 파일 · 보통 10~30분 안에 반영됩니다.</div>" +
+        '<table class="tbl" style="margin-bottom:12px"><tbody>' + msgs.slice(0, 6).map(function (x) {
+          return '<tr><td class="t">' + h(x.msg) + "<span>" + fmtDT(x.at) + '</span></td><td><span class="badge scheduled">대기</span></td></tr>';
+        }).join("") + "</tbody></table>";
+    });
     // 최근 변경 기록
     gh("/repos/" + REPO + "/commits?sha=" + BRANCH + "&per_page=8").then(function (list) {
       var el = $("#commits"); if (!el) return;
       el.innerHTML = '<table class="tbl"><tbody>' + list.map(function (c) {
         var msg = (c.commit && c.commit.message || "").split("\n")[0];
-        var auto = /자동 발행/.test(msg);
+        var auto = /자동 발행|저장분 반영/.test(msg);
         return "<tr><td class=\"t\">" + h(msg) + "<span>" + fmtDT(c.commit.author.date) + '</span></td><td>' + (auto ? '<span class="badge contacted">자동</span>' : "") + "</td></tr>";
       }).join("") + "</tbody></table>";
     }).catch(function () { var el = $("#commits"); if (el) el.innerHTML = '<div class="empty">변경 기록을 불러오지 못했습니다.</div>'; });
@@ -841,7 +825,7 @@
     var chips = '<div class="filters" id="cf"><button class="chip' + (!f.cat ? " on" : "") + '" data-cat="">전체 분류</button>' + CM.CAT_ORDER.map(function (k) { return '<button class="chip' + (f.cat === k ? " on" : "") + '" data-cat="' + k + '">' + catName(k) + "</button>"; }).join("") + "</div>";
     var st = '<div class="filters" id="sf">' + [["", "전체"], ["live", "공개"], ["scheduled", "예약"], ["draft", "임시저장"]].map(function (x) { return '<button class="chip' + (f.st === x[0] ? " on" : "") + '" data-st="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
     var body = '<div class="panel"><div class="bar">' + chips + '<input class="in" id="pq" style="max-width:260px" placeholder="제목·키워드 검색" value="' + h(f.q) + '"></div><div class="bar">' + st + '<span class="tiny" id="pc"></span></div><div class="tblwrap"><table class="tbl"><thead><tr><th>제목</th><th class="hide-m">분류</th><th class="hide-m">키워드</th><th>발행</th><th>상태</th></tr></thead><tbody id="pl"></tbody></table></div></div>';
-    shell("posts", "저널 글", "글을 고치거나 새로 쓰면 저장과 동시에 사이트에 반영됩니다(배포 1~2분).", '<a class="btn" href="#/post/new">새 글 쓰기</a>', body);
+    shell("posts", "저널 글", "글을 고치거나 새로 쓰면 보통 10~30분 안에 사이트에 반영됩니다.", '<a class="btn" href="#/post/new">새 글 쓰기</a>', body);
     function draw() {
       var q = f.q.toLowerCase();
       var list = posts.filter(function (p) {
@@ -1191,7 +1175,7 @@
           return commit(files, "journal: " + (orig ? "수정 " : "새 글 ") + c.title).then(function () {
             S.index = fresh; busy();
             var live = CM.isLive(meta);
-            toast(live ? "저장했습니다. 1~2분 뒤 사이트에 반영됩니다." : (c.draft ? "임시저장했습니다." : "예약했습니다. 발행 시각 이후 첫 자동 빌드 때 공개됩니다."));
+            toast(live ? "저장했습니다. " + APPLY_NOTE : (c.draft ? "임시저장했습니다." : "예약했습니다. 발행 시각 이후 첫 자동 빌드 때 공개됩니다."));
             if (live) pingIndex([SITE.url + "/journal/" + c.slug, SITE.url + "/journal/"], true);
             location.hash = "#/post/" + encodeURIComponent(c.slug);
             if (orig === c.slug) route();
@@ -1217,6 +1201,8 @@
     }).catch(function (e) { busy(); toast("삭제하지 못했습니다: " + e.message, true); });
   }
   function pingIndex(urls, quiet) {
+    // 저장 직후에는 아직 반영 전이라 보내지 않습니다. 반영·배포 뒤 사이트가 바뀐 주소를 자동으로 알립니다(functions/_lib/indexnow.js).
+    if (quiet) return Promise.resolve({ ok: true, skipped: true });
     return api("/api/indexnow", { method: "POST", body: { urls: urls } }).then(function (r) {
       if (!quiet) toast(r.ok ? "검색엔진에 " + r.count + "개 주소를 알렸습니다." : "검색엔진 알림이 처리되지 않았습니다 (" + (r.reason || r.error || r._status) + ")", !r.ok);
       return r;
@@ -1363,7 +1349,7 @@
           fresh.industries = inds;
           files.push({ path: "industries/index.html", content: CM.renderIndustriesIndex(inds, ctx) });
           files.push({ path: "content/index.json", content: JSON.stringify(fresh, null, 1) + "\n" });
-          return commit(files, "industry: 수정 " + c.title).then(function () { S.index = fresh; busy(); toast("저장했습니다. 1~2분 뒤 사이트에 반영됩니다."); pingIndex([SITE.url + "/industries/" + slug], true); });
+          return commit(files, "industry: 수정 " + c.title).then(function () { S.index = fresh; busy(); toast("저장했습니다. " + APPLY_NOTE); pingIndex([SITE.url + "/industries/" + slug], true); });
         }).catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
       });
     }).catch(function (e) { busy(); toast("불러오지 못했습니다: " + e.message, true); location.hash = "#/industries"; });
@@ -1678,7 +1664,7 @@
         return commit(files, "cases: " + (c ? (src ? "수정 " : "추가 ") + c.title : "삭제 " + src.title));
       }).then(function () {
         S.casesDoc = doc; CM.setData({ cases: cases() }); busy();
-        toast(c ? "저장했습니다. 1~2분 뒤 사이트에 반영됩니다." : "삭제했습니다.");
+        toast(c ? "저장했습니다. " + APPLY_NOTE : "삭제했습니다.");
         if (c && !c.draft) pingIndex([SITE.url + "/projects/" + c.slug, SITE.url + "/portfolio"], true);
         location.hash = c ? "#/case/" + encodeURIComponent(c.slug) : "#/cases";
         if (c && src && c.slug === src.slug) route();
@@ -1767,7 +1753,7 @@
         getText(m.file).then(function (r) {
           var html = CM.injectPartials(r.text, k, { pageMeta: m });
           return commit([{ path: "data/pages.json", content: JSON.stringify(S.pages, null, 2) + "\n" }, { path: m.file, content: html }], "seo: " + m.name + " 제목·설명 수정");
-        }).then(function () { busy(); toast("저장했습니다. 1~2분 뒤 반영됩니다."); pingIndex([SITE.url + (m.path === "/" ? "/" : m.path)], true); })
+        }).then(function () { busy(); toast("저장했습니다. " + APPLY_NOTE); pingIndex([SITE.url + (m.path === "/" ? "/" : m.path)], true); })
           .catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
       });
     });
@@ -1795,14 +1781,14 @@
       '<div class="row" style="margin-top:14px"><button class="btn" id="o-save">저장</button><a class="btn btn--ghost" href="#/setup">설정 방법 보기</a></div></div>' +
       '<div class="panel"><h2>검색엔진에 바로 알리기 <small>IndexNow · 네이버 · 빙</small></h2><p class="small muted" style="margin-bottom:10px">새 글이나 고친 페이지 주소를 검색엔진에 즉시 알립니다. 관리자에서 글을 저장할 때, 그리고 매일 아침 자동 발행된 뒤에도 사이트가 바뀐 주소를 찾아 자동으로 보냅니다. 급할 때만 여기서 직접 보내면 됩니다. 한 줄에 주소 하나.</p>' +
       '<textarea class="ta" id="ix" style="min-height:150px">' + h(recent.join("\n")) + '</textarea><div class="row" style="margin-top:10px"><button class="btn btn--olive" id="ix-go">보내기</button></div></div></div>' +
-      '<div><div class="panel"><h2>검색엔진 소유확인 <small>HTML 태그 방식 · 권장</small></h2><p class="small muted" style="margin-bottom:12px">네이버 서치어드바이저나 구글 서치 콘솔에서 ‘HTML 태그’를 고르면 나오는 메타 태그를 그대로 붙여 넣으세요. 홈페이지 &lt;head&gt;에 들어가고, 1~2분 뒤 소유확인 버튼을 누르면 됩니다.</p>' +
+      '<div><div class="panel"><h2>검색엔진 소유확인 <small>HTML 태그 방식 · 권장</small></h2><p class="small muted" style="margin-bottom:12px">네이버 서치어드바이저나 구글 서치 콘솔에서 ‘HTML 태그’를 고르면 나오는 메타 태그를 그대로 붙여 넣으세요. 홈페이지 &lt;head&gt;에 들어가고, 10~30분 뒤 소유확인 버튼을 누르면 됩니다.</p>' +
       '<div class="f"><label for="vt-naver">네이버 <small>' + (vf.naver ? "적용 중" : "미적용") + '</small></label><input class="in" id="vt-naver" value="' + h(vf.naver || "") + '" placeholder="&lt;meta name=&quot;naver-site-verification&quot; content=&quot;…&quot; /&gt;"></div>' +
       '<div class="f"><label for="vt-google">구글 <small>' + (vf.google ? "적용 중" : "미적용") + '</small></label><input class="in" id="vt-google" value="' + h(vf.google || "") + '" placeholder="&lt;meta name=&quot;google-site-verification&quot; content=&quot;…&quot; /&gt;"></div>' +
       '<div class="f"><label for="vt-bing">빙(Bing) <small>' + (vf.bing ? "적용 중" : "미적용") + ' · 구글 서치 콘솔에서 가져오기를 쓰면 비워 둬도 됩니다</small></label><input class="in" id="vt-bing" value="' + h(vf.bing || "") + '" placeholder="&lt;meta name=&quot;msvalidate.01&quot; content=&quot;…&quot; /&gt;"></div>' +
       '<div class="row" style="margin-top:12px"><button class="btn" id="vt-save">소유확인 태그 저장</button><a class="btn btn--ghost" href="/" target="_blank" rel="noopener">홈 열기 ↗</a></div></div>' +
       '<div class="panel"><h2>운영 채널 주소 <small>검색엔진 · AI에 같은 브랜드로 알리기</small></h2><p class="small muted" style="margin-bottom:12px">블로그, 플레이스, 인스타그램 같은 공식 채널 주소를 넣으면 홈페이지 아래쪽에 링크가 생기고, 검색엔진과 AI가 읽는 정보(sameAs)에도 들어가 채널과 홈페이지를 같은 브랜드로 묶어 줍니다. 운영하지 않는 채널은 비워 두세요.</p>' +
       CM.CHANNEL_KEYS.map(function (k) { return '<div class="f"><label for="ch-' + k[0] + '">' + k[1] + '</label><input class="in" id="ch-' + k[0] + '" value="' + h((S.site && S.site.channels && S.site.channels[k[0]]) || "") + '" placeholder="https://"></div>'; }).join("") +
-      '<div class="row" style="margin-top:12px"><button class="btn" id="ch-save">채널 주소 저장</button></div><p class="tiny" style="margin-top:10px">홈 화면에는 바로, 나머지 페이지에는 다음 자동 발행(매일 오전 10시) 때 반영됩니다.</p></div>' +
+      '<div class="row" style="margin-top:12px"><button class="btn" id="ch-save">채널 주소 저장</button></div><p class="tiny" style="margin-top:10px">저장하면 보통 10~30분 안에 모든 페이지에 반영됩니다.</p></div>' +
       '<div class="panel"><h2>소유확인 파일 <small>보조 방법</small></h2><p class="small muted" style="margin-bottom:12px">‘HTML 파일 업로드’ 방식용입니다. 호스팅(Cloudflare Pages)이 <code>.html</code> 주소를 확장자 없는 주소로 넘겨 주기 때문에 확인이 실패할 수 있습니다. 가능하면 위의 HTML 태그 방식을 쓰세요.</p>' +
       '<div class="f"><label for="v-name">파일 이름</label><input class="in" id="v-name" placeholder="예: naver1a2b3c....html 또는 google1a2b....html"></div>' +
       '<div class="f"><label for="v-body">파일 내용 <small>받은 파일을 메모장으로 열어 전체 복사</small></label><textarea class="ta" id="v-body" style="min-height:90px"></textarea></div>' +
@@ -1814,7 +1800,7 @@
       S.site.notice = { enabled: $("#n-on").checked, text: $("#n-text").value.trim(), link: $("#n-link").value.trim(), linkText: $("#n-lt").value.trim() };
       busy("저장하는 중");
       commit([{ path: "data/site.json", content: JSON.stringify(S.site, null, 2) + "\n" }], "site: 공지 " + (S.site.notice.enabled ? "설정" : "끄기"))
-        .then(function () { busy(); toast("저장했습니다. 1~2분 뒤 반영됩니다."); }).catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
+        .then(function () { busy(); toast("저장했습니다. " + APPLY_NOTE); }).catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
     });
     $("#vt-save").addEventListener("click", function () {
       // 메타 태그 전체를 붙여 넣어도, content 값만 넣어도 됩니다
@@ -1827,7 +1813,7 @@
         S.site = S.site || {}; S.site.verify = next; CM.setVerify(next);
         var html = CM.injectPartials(r.text, "index", { pageMeta: home });
         return commit([{ path: "data/site.json", content: JSON.stringify(S.site, null, 2) + "\n" }, { path: "index.html", content: html }], "verify: 검색엔진 소유확인 태그 " + (next.naver || next.google || next.bing ? "적용" : "삭제"));
-      }).then(function () { busy(); toast("저장했습니다. 1~2분 뒤 홈에 반영되면 소유확인 버튼을 눌러 주세요."); settingsView(); })
+      }).then(function () { busy(); toast("저장했습니다. 10~30분 뒤 홈에 반영되면 소유확인 버튼을 눌러 주세요."); settingsView(); })
         .catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
     });
     $("#ch-save").addEventListener("click", function () {
@@ -1841,7 +1827,7 @@
         S.site = S.site || {}; S.site.channels = next; CM.setData({ channels: next });
         var html = CM.injectPartials(r.text, "index", { posts: livePosts(), cases: cases(), pageMeta: home });
         return commit([{ path: "data/site.json", content: JSON.stringify(S.site, null, 2) + "\n" }, { path: "index.html", content: html }], "site: 운영 채널 주소 " + (Object.keys(next).length ? "설정" : "삭제"));
-      }).then(function () { busy(); toast("저장했습니다. 홈 화면에는 1~2분 뒤, 나머지 페이지에는 다음 자동 발행 때 반영됩니다."); })
+      }).then(function () { busy(); toast("저장했습니다. " + APPLY_NOTE); })
         .catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
     });
     $("#o-save").addEventListener("click", function () {
@@ -1856,7 +1842,7 @@
       S.site.turnstile = { siteKey: tk };
       busy("저장하는 중");
       commit([{ path: "data/site.json", content: JSON.stringify(S.site, null, 2) + "\n" }], "site: 상담 버튼·방문 분석·스팸 방지 설정")
-        .then(function () { busy(); toast(tk ? "저장했습니다. Cloudflare에 TURNSTILE_SECRET도 넣었는지 설정 점검에서 확인하세요." : "저장했습니다. 1~2분 뒤 반영됩니다."); })
+        .then(function () { busy(); toast(tk ? "저장했습니다. Cloudflare에 TURNSTILE_SECRET도 넣었는지 설정 점검에서 확인하세요." : "저장했습니다. " + APPLY_NOTE); })
         .catch(function (e) { busy(); toast("저장하지 못했습니다: " + e.message, true); });
     });
     $("#ix-go").addEventListener("click", function () {
@@ -1874,7 +1860,7 @@
       if (!/^(naver|google|bing|BingSiteAuth)[A-Za-z0-9_.-]*\.(html|xml|txt)$/.test(name)) return toast("네이버·구글 소유확인 파일 이름 형식이 아닙니다.", true);
       if (!txt.trim()) return toast("파일 내용을 넣어 주세요.", true);
       busy("올리는 중");
-      commit([{ path: name, content: txt }], "verify: " + name).then(function () { busy(); toast("올렸습니다. 1~2분 뒤 " + SITE.url + "/" + name + " 에서 확인됩니다."); listVerify(); })
+      commit([{ path: name, content: txt }], "verify: " + name).then(function () { busy(); toast("올렸습니다. 10~30분 뒤 " + SITE.url + "/" + name + " 에서 확인됩니다."); listVerify(); })
         .catch(function (e) { busy(); toast("올리지 못했습니다: " + e.message, true); });
     });
     function listVerify() {
@@ -1894,9 +1880,9 @@
     var mark = function (st) { return '<span class="ck ck--' + st + '">' + (st === "ok" ? "✓" : st === "warn" ? "!" : st === "off" ? "–" : "…") + "</span>"; };
     var body = '<div class="note" style="margin-bottom:16px">Cloudflare에서 한 번만 해 두면 되는 설정입니다. 각 항목의 상태는 실제 서버에서 확인한 결과이며, 설정을 바꾼 뒤에는 <b>Cloudflare에서 다시 배포</b>(Workers &amp; Pages → coremood → Deployments → 최신 배포 오른쪽 메뉴 → Retry deployment)해야 반영됩니다.</div>' +
       '<div class="setup">' +
-      '<section class="panel su" id="su-au"><h2>' + mark("wait") + ' 0. 관리자 로그인 (Cloudflare 비밀 값) <small>필수</small></h2>' +
-      '<p class="small">Pages 프로젝트 <b>coremood → Settings → Variables and Secrets → Add</b> 에서 Type을 <b>Secret</b>으로 두고 넣습니다. 바꾼 뒤에는 다시 배포해야 반영됩니다.</p>' +
-      '<ol class="steps"><li><code>ADMIN_PASSWORD</code> — 관리자 비밀번호 (10자 이상)</li><li><code>GITHUB_TOKEN</code> — 글·설정을 저장소에 저장할 때 서버가 쓰는 GitHub 키. GitHub → Settings → Developer settings → Fine-grained tokens 에서 <code>coremood</code> 저장소만, <b>Contents: Read and write</b> 로 만듭니다. 만료일 전에 새로 만들어 바꿔 주세요.</li></ol>' +
+      '<section class="panel su" id="su-au"><h2>' + mark("wait") + ' 0. 관리자 로그인 · 저장 반영 <small>필수</small></h2>' +
+      '<p class="small">로그인 비밀번호는 Pages 프로젝트 <b>coremood → Settings → Variables and secrets</b> 의 <code>ADMIN_PASSWORD</code>(Secret)입니다. 바꾼 뒤에는 다시 배포해야 반영됩니다. 바꾸면 모든 기기의 로그인이 풀립니다.</p>' +
+      '<p class="small">관리자에서 저장한 내용은 서버에 보관됐다가 저장소의 GitHub Actions(관리자 저장분 반영)가 10분마다 가져가 홈페이지에 반영합니다. 깃허브 키는 필요 없습니다.</p>' +
       '<div class="su__st" data-st="au"></div></section>' +
       '<section class="panel su" id="su-db"><h2>' + mark("wait") + ' 1. 상담 문의 저장소 (Cloudflare D1) <small>필수</small></h2>' +
       '<p class="small">홈페이지의 상담 신청·빠른 문의를 저장하는 데이터베이스입니다. 연결 전에는 문의가 방문자의 메일 앱으로 넘어가 놓치기 쉽습니다. 무료 범위로 충분합니다.</p>' +
@@ -1955,8 +1941,8 @@
         return '<li class="' + (n[x[0]] ? "ok" : "warn") + '"><span class="i">' + (n[x[0]] ? "✓" : "–") + "</span><span>" + h(x[1]) + (n[x[0]] ? " 설정됨" : " 미설정") + "</span></li>";
       }).join("") + "</ul>");
       var au = r.auth || {};
-      setMark("su-au", au.password && au.github ? "ok" : "bad");
-      put("au", '<div class="note' + (au.password && au.github ? "" : " warn") + '">ADMIN_PASSWORD ' + (au.password ? "설정됨" : "없음") + " · GITHUB_TOKEN " + (au.github ? "설정됨" : "없음") + "</div>");
+      setMark("su-au", au.password ? "ok" : "bad");
+      put("au", '<div class="note' + (au.password ? "" : " warn") + '">ADMIN_PASSWORD ' + (au.password ? "설정됨" : "없음") + " · 반영 대기 " + (r.pending || 0) + "건</div>");
       var ix = r.indexnowAuto;
       put("ix", ix ? '<div class="note' + (ix.ok ? "" : " warn") + '">검색엔진 자동 알림 · 마지막 전송 ' + h(String(ix.at).slice(0, 16).replace("T", " ")) + " (UTC) · 주소 " + ix.count + "개 · " + (ix.ok ? "전송됨" : "응답 오류 — 잠시 뒤 자동으로 다시 시도합니다") + "</div>" : '<div class="tiny">검색엔진 자동 알림 기록이 아직 없습니다. 배포 뒤 첫 방문이 들어오면 사이트맵의 주소를 한 번에 보냅니다.</div>');
       var tsSt = r.turnstile && ts ? "ok" : !r.turnstile && !ts ? "off" : "bad";
@@ -1991,11 +1977,11 @@
       "<li><b>방문자가 찾은 말</b>: KPI 지표의 ‘사이트 안에서 찾은 말’에서 결과가 없었던 검색어를 보고 발행 계획에 주제를 보태세요.</li>" +
       "<li><b>운영 채널</b>: 사이트 설정에 블로그·인스타그램 주소를 넣으면 검색엔진이 채널과 홈페이지를 같은 브랜드로 묶어 봅니다.</li></ul>" +
       '</div><div class="panel help">' +
-      "<h3>반영 시간과 되돌리기</h3><p>저장하면 GitHub에 기록되고 Cloudflare Pages가 1~2분 안에 사이트를 다시 배포합니다. 모든 변경은 왼쪽 아래 ‘변경 기록’에 남고, 잘못 올린 내용도 이전 상태로 되돌릴 수 있습니다. 상담 문의는 GitHub가 아니라 Cloudflare D1에 저장되므로 공개 저장소에 올라가지 않습니다.</p>" +
+      "<h3>반영 시간과 되돌리기</h3><p>저장하면 서버에 보관됐다가 저장소의 GitHub Actions가 10분마다 가져가 반영하고, Cloudflare Pages가 사이트를 다시 배포합니다(보통 10~30분). 모든 변경은 왼쪽 아래 ‘변경 기록’에 남고, 잘못 올린 내용도 이전 상태로 되돌릴 수 있습니다. 상담 문의는 GitHub가 아니라 Cloudflare D1에 저장되므로 공개 저장소에 올라가지 않습니다.</p>" +
       "<h3>사이트 설정에서 할 수 있는 것</h3><ul><li>상단 공지 띠 (휴무·이벤트 안내)</li><li>오른쪽 아래 ‘빠른 상담 신청’ 버튼과 카카오톡 채널 버튼</li><li>네이버 애널리틱스·구글 애널리틱스 연결</li><li>스팸 방지(Turnstile) 사이트 키</li><li>네이버·구글 소유확인 태그, 검색엔진 즉시 알림</li></ul>" +
       "<h3>처음 한 번 해 둘 설정</h3><p><a href=\"#/setup\">설정 점검</a> 화면에서 상담 문의 저장소, 새 문의 알림, 스팸 방지의 연결 상태를 확인하고 순서대로 설정하세요.</p>" +
       "<h3>로그인과 비밀번호</h3><p>관리자 비밀번호는 Cloudflare의 비밀 값 <code>ADMIN_PASSWORD</code> 입니다. 바꾸려면 Cloudflare → coremood → Settings → Variables and Secrets 에서 값을 고친 뒤 Deployments 에서 다시 배포합니다. 바꾸면 모든 기기의 로그인이 풀립니다. 공용 컴퓨터에서는 ‘로그인 유지’를 끄고 쓰세요.</p>" +
-      "<p>글을 저장할 때 쓰는 GitHub 키 <code>GITHUB_TOKEN</code> 도 Cloudflare에만 있습니다. 만료되면 ‘저장하지 못했습니다’ 안내가 나오니, GitHub에서 새로 만들어 값을 바꾸고 다시 배포하면 됩니다.</p>" +
+      "<p>깃허브 키는 쓰지 않습니다. 저장한 내용은 서버에 보관됐다가 저장소의 GitHub Actions가 10분마다 가져가 반영합니다(보통 10~30분). 대시보드의 ‘반영 대기’에서 아직 반영되지 않은 저장분을 볼 수 있습니다.</p>" +
       "</div></div>";
     shell("help", "사용 안내", "자주 쓰는 기능과 운영 방법", "", body);
   }
@@ -2010,6 +1996,6 @@
   fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.authed) return loginView();
     S.authed = true;
-    return verify().then(boot).catch(function (e) { boot(); toast(e.message, true); });
+    return verify().then(boot);
   }).catch(function () { loginView("서버에 연결하지 못했습니다. 잠시 뒤 새로고침해 주세요."); });
 })();
