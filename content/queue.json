@@ -494,8 +494,10 @@
       "category": "branding",
       "keyword": "카페 브랜딩",
       "angle": "한 문장 컨셉에서 이름, 컬러, 컵과 메뉴판, 간판으로 넓혀 가는 순서와 처음에 만들지 않아도 되는 것. 태그 앞쪽에 카페 브랜딩, 카페",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "cafe-branding-start-from-cup",
+      "publishedAt": "2026-12-11T10:00:00+09:00"
     },
     {
       "id": "q46",
