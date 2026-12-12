@@ -1,6 +1,36 @@
 {
- "updated": "2026-12-11T01:00:00.000Z",
+ "updated": "2026-12-12T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "retail-display-height-and-flow",
+   "title": "매장 진열 인테리어, 손이 가는 높이와 동선부터 정합니다",
+   "date": "2026-12-12T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "매장 진열",
+   "tags": [
+    "매장 진열",
+    "리테일",
+    "편집숍",
+    "동선",
+    "조명"
+   ],
+   "description": "소형 리테일과 편집숍에서 손님이 들어와 물건을 집기까지의 길을 기준으로 진열 높이, 집기 배치, 진열 조명, 계산대 위치를 정하는 방법을 정리했습니다. 집기를 주문하기 전에 확인할 항목도 함께 담았습니다.",
+   "cover": "/assets/img/p-retail-w.webp",
+   "coverAlt": "라임워시 벽과 오크 집기로 구성한 편집 매장",
+   "og": "/assets/img/og/retail-display-height-and-flow.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3605,
+   "status": "live",
+   "file": "content/posts/retail-display-height-and-flow.md",
+   "fq": [
+    "작은 매장인데 진열대를 많이 넣어야 상품을 다 보여 줄 수 있지 않나요?",
+    "기존 매장에서 공사 없이 진열만 바꿔도 달라지나요?",
+    "진열 집기는 기성품과 맞춤 제작 중 무엇이 나을까요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "cafe-branding-start-from-cup",
    "title": "카페 브랜딩, 컵 하나에서 간판까지 넓혀 가는 순서",
@@ -844,7 +874,7 @@
    "slug": "commercial-restroom-interior-guide",
    "title": "상가 화장실 인테리어, 리뷰에 남는 작은 공간 다루는 법",
    "date": "2026-11-11T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-12T10:00:00+09:00",
    "category": "interior",
    "keyword": "상가 화장실 인테리어",
    "tags": [
@@ -859,11 +889,15 @@
    "coverAlt": "햇살이 드는 테이블 위 뉴트럴 소재 샘플 보드",
    "og": "/assets/img/og/commercial-restroom-interior-guide.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3239,
+   "minutes": 8,
+   "chars": 3656,
    "status": "live",
    "file": "content/posts/commercial-restroom-interior-guide.md",
-   "fq": [],
+   "fq": [
+    "상가 화장실 공사비는 무엇에 따라 가장 크게 달라지나요?",
+    "타일만 새로 붙이면 방수는 안 해도 되나요?",
+    "창문이 없는 상가 화장실은 냄새를 어떻게 잡나요?"
+   ],
    "sum": 3
   },
   {

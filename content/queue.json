@@ -505,8 +505,10 @@
       "category": "interior",
       "keyword": "매장 진열",
       "angle": "손님이 들어와 물건을 집기까지의 길, 진열 높이와 조명, 계산대 위치. 소형 리테일과 편집숍 기준. 태그 앞쪽에 매장 진열, 리테일",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "retail-display-height-and-flow",
+      "publishedAt": "2026-12-12T10:00:00+09:00"
     },
     {
       "id": "q47",
