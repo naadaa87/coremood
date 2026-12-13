@@ -516,8 +516,10 @@
       "category": "marketing",
       "keyword": "스터디카페 홍보",
       "angle": "플레이스 정보와 좌석 사진, 이용권 안내, 재등록으로 이어지는 공간 관리. 등록률 같은 수치 약속 금지. 태그 앞쪽에 스터디카페, 홍보",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "study-cafe-promotion-before-exam-season",
+      "publishedAt": "2026-12-13T10:00:00+09:00"
     },
     {
       "id": "q48",
