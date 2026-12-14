@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-13T01:00:00.000Z",
+ "updated": "2026-12-14T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "lodging-startup-operation-before-building",
+   "title": "숙박업 창업 준비, 건물을 보기 전에 정할 운영 방식",
+   "date": "2026-12-14T10:00:00+09:00",
+   "updated": "",
+   "category": "startup",
+   "keyword": "숙박업 창업",
+   "tags": [
+    "숙박업 창업",
+    "숙박",
+    "무인 운영",
+    "창업 준비"
+   ],
+   "description": "숙박업 창업은 건물보다 운영 방식을 먼저 정해야 합니다. 무인과 유인, 객실 수와 청소 인력, 예약 채널을 어떤 순서로 정해야 볼 건물의 조건이 나오는지 정리했습니다.",
+   "cover": "/assets/img/p-stay-w.webp",
+   "coverAlt": "뉴트럴 톤 벽과 우드 슬랫으로 마감한 부티크 스테이 객실",
+   "og": "/assets/img/og/lodging-startup-operation-before-building.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3188,
+   "status": "live",
+   "file": "content/posts/lodging-startup-operation-before-building.md",
+   "fq": [
+    "숙박업 창업 인테리어 비용은 어떻게 잡아야 하나요?",
+    "무인 숙박으로 운영하면 공사비가 줄어드나요?",
+    "모텔을 인수해서 리모델링하는 것과 새 건물을 고치는 것 중 어느 쪽이 나은가요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "study-cafe-promotion-before-exam-season",
    "title": "스터디카페 홍보, 시험 기간 전에 준비할 것",
@@ -793,7 +822,7 @@
    "slug": "stay-room-photo-booking-guide",
    "title": "숙박 객실 사진, 예약 채널에서 선택받는 촬영 순서와 기준",
    "date": "2026-11-15T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-14T10:00:00+09:00",
    "category": "business",
    "keyword": "숙박 객실 사진",
    "tags": [
@@ -809,10 +838,14 @@
    "og": "/assets/img/og/stay-room-photo-booking-guide.jpg",
    "draft": false,
    "minutes": 7,
-   "chars": 3155,
+   "chars": 3537,
    "status": "live",
    "file": "content/posts/stay-room-photo-booking-guide.md",
-   "fq": [],
+   "fq": [
+    "숙박 예약 채널의 대표 사진은 어떤 컷으로 골라야 하나요?",
+    "객실 사진은 얼마나 자주 다시 찍어야 하나요?",
+    "객실 사진은 어디까지 보정해도 괜찮나요?"
+   ],
    "sum": 3
   },
   {

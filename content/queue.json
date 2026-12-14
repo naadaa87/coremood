@@ -527,8 +527,10 @@
       "category": "startup",
       "keyword": "숙박업 창업",
       "angle": "무인·유인 운영, 객실 수와 청소 인력, 예약 채널을 먼저 정해야 건물 조건이 나오는 이유. 인허가·소방·용도는 모두 별도 확인으로. 태그 앞쪽에 숙박업 창업, 숙박",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "lodging-startup-operation-before-building",
+      "publishedAt": "2026-12-14T10:00:00+09:00"
     },
     {
       "id": "q49",
