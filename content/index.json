@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-14T01:00:00.000Z",
+ "updated": "2026-12-15T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "commercial-building-remodeling-scope-before-lease",
+   "title": "상가 리모델링, 건물주가 임대 전에 정할 공사 범위",
+   "date": "2026-12-15T10:00:00+09:00",
+   "updated": "",
+   "category": "business",
+   "keyword": "상가 리모델링",
+   "tags": [
+    "상가 리모델링",
+    "건물주",
+    "공실 상가",
+    "리테일"
+   ],
+   "description": "임대 전 상가 리모델링에서 건물주가 맡을 공사와 임차인에게 넘길 공사를 나누는 기준을 정리했습니다. 외관과 공용부, 설비 인입, 호실 마감의 우선순위와 별도 확인 항목까지 판단할 수 있습니다.",
+   "cover": "/assets/img/s-interior.webp",
+   "coverAlt": "인테리어 시공 현장",
+   "og": "/assets/img/og/commercial-building-remodeling-scope-before-lease.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3741,
+   "status": "live",
+   "file": "content/posts/commercial-building-remodeling-scope-before-lease.md",
+   "fq": [
+    "상가 리모델링을 하면 임대료를 올려 받을 수 있나요?",
+    "1층 임차인이 영업 중인데 리모델링을 할 수 있나요?",
+    "공실 호실을 특정 업종에 맞춰 미리 꾸며 두면 임대가 빨라지지 않나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "lodging-startup-operation-before-building",
    "title": "숙박업 창업 준비, 건물을 보기 전에 정할 운영 방식",
@@ -796,7 +825,7 @@
    "slug": "store-acoustics-music-noise",
    "title": "매장 음향 설계, 음악과 소음이 체류 시간에 주는 영향",
    "date": "2026-11-16T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-15T10:00:00+09:00",
    "category": "interior",
    "keyword": "매장 음향",
    "tags": [
@@ -811,11 +840,15 @@
    "coverAlt": "스톤과 브론즈로 구성한 라운지형 카페 스타일 디렉션",
    "og": "/assets/img/og/store-acoustics-music-noise.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3328,
+   "minutes": 8,
+   "chars": 3698,
    "status": "live",
    "file": "content/posts/store-acoustics-music-noise.md",
-   "fq": [],
+   "fq": [
+    "노출 천장 카페인데 소리가 울릴 때 천장을 다 덮어야 하나요?",
+    "영업 중인 매장도 공사 없이 소음을 줄일 수 있나요?",
+    "매장 스피커는 큰 것 하나와 작은 것 여러 개 중 어느 쪽이 낫나요?"
+   ],
    "sum": 3
   },
   {

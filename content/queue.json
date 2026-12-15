@@ -538,8 +538,10 @@
       "category": "business",
       "keyword": "상가 리모델링",
       "angle": "임차인이 뜯어낼 것과 남을 것을 나누는 기준, 외관과 공용부 우선순위, 업종을 가정하지 않는 손질. 기존 글 vacant-store-leasing-fix, commercial-building-common-area-fix 와 연결. 태그 앞쪽에 상가 리모델링, 건물주",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "commercial-building-remodeling-scope-before-lease",
+      "publishedAt": "2026-12-15T10:00:00+09:00"
     },
     {
       "id": "q50",
