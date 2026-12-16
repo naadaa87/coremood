@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-15T01:00:00.000Z",
+ "updated": "2026-12-16T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "office-lobby-design-first-impression",
+   "title": "사무실 로비 디자인, 방문객이 처음 읽는 회사의 인상",
+   "date": "2026-12-16T10:00:00+09:00",
+   "updated": "",
+   "category": "branding",
+   "keyword": "사무실 로비",
+   "tags": [
+    "사무실 로비",
+    "사무실 인테리어",
+    "브랜딩",
+    "오피스"
+   ],
+   "description": "사무실 로비를 꾸밀 때 로고 사인의 위치와 크기, 대기 자리, 조명, 회의실까지 가는 동선을 어떤 순서로 정하는지 정리했습니다. 방문 빈도에 맞춰 로비 예산을 나누는 기준도 함께 다룹니다.",
+   "cover": "/assets/img/p-lobby-w.webp",
+   "coverAlt": "석재와 브론즈 사이니지로 정리한 기업 로비",
+   "og": "/assets/img/og/office-lobby-design-first-impression.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3700,
+   "status": "live",
+   "file": "content/posts/office-lobby-design-first-impression.md",
+   "fq": [
+    "작은 사무실도 로비가 따로 필요한가요?",
+    "로비 사인은 회사 로고를 그대로 키우면 되나요?",
+    "로비만 먼저 고치고 나머지는 나중에 해도 되나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "commercial-building-remodeling-scope-before-lease",
    "title": "상가 리모델링, 건물주가 임대 전에 정할 공사 범위",
@@ -770,7 +799,7 @@
    "slug": "store-short-form-video-before-opening",
    "title": "매장 숏폼 영상, 오픈 전에 미리 찍어 둬야 할 장면들",
    "date": "2026-11-18T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-16T10:00:00+09:00",
    "category": "marketing",
    "keyword": "매장 숏폼",
    "tags": [
@@ -786,10 +815,14 @@
    "og": "/assets/img/og/store-short-form-video-before-opening.jpg",
    "draft": false,
    "minutes": 7,
-   "chars": 3201,
+   "chars": 3532,
    "status": "live",
    "file": "content/posts/store-short-form-video-before-opening.md",
-   "fq": [],
+   "fq": [
+    "공사 현장 영상은 얼마나 길게 찍어야 하나요?",
+    "찍어 둔 공사 영상은 오픈 첫 주에 한꺼번에 올려도 되나요?",
+    "매장에서 트는 음악을 영상 배경음으로 그대로 써도 되나요?"
+   ],
    "sum": 3
   },
   {
