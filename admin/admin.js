@@ -1024,6 +1024,8 @@
         '<div class="row" style="margin-top:16px"><button class="btn" id="e-save">저장하고 반영</button>' + (isNew ? "" : '<a class="btn btn--ghost" target="_blank" rel="noopener" href="/journal/' + h(orig) + '">사이트에서 보기</a>') + "</div>" +
         (isNew ? "" : '<div style="margin-top:14px"><button class="btn btn--danger btn--sm" id="e-del">이 글 삭제</button></div>') + "</div>" +
         '<div class="panel"><h2>점검 <small>저장 전 확인</small></h2><div id="e-audit"></div></div>' +
+        '<div class="panel"><h2>외부 채널 원고 <small>네이버 블로그 · 인스타그램</small></h2><p class="small muted" style="margin-bottom:10px">네이버 AI 검색은 블로그·카페 글을 주로 읽습니다. 이 글을 줄인 원고(핵심 요약, 소제목별 첫 문단, 자주 묻는 질문, 원문 링크)를 복사해 블로그에 붙여 넣으세요. 현장 사진과 대표님의 경험 한두 문장을 더하면 더 좋습니다.</p>' +
+        '<div class="row"><button class="btn btn--ghost btn--sm" type="button" id="e-blog">블로그용 원고 복사</button><button class="btn btn--ghost btn--sm" type="button" id="e-insta">인스타그램 캡션 복사</button></div></div>' +
         '<div class="panel"><h2>검색 결과 미리보기</h2><div class="serp"><div class="serp__u">coremood.kr › journal › <span id="s-slug"></span></div><div class="serp__t" id="s-title"></div><div class="serp__d" id="s-desc"></div></div></div>' +
         '<div class="panel"><h2>대표 이미지 <small><button class="link" type="button" id="e-up">새 이미지 올리기</button></small></h2><div class="cover"><img id="e-cover" src="' + h(d.cover) + '" alt=""></div>' +
         '<div class="f" style="margin-top:10px"><label for="e-alt">이미지 설명(alt)</label><input class="in" id="e-alt" value="' + h(d.coverAlt) + '"></div><div style="margin-top:10px">' + gallery(d.cover, "cover") + "</div></div>" +
@@ -1084,6 +1086,21 @@
           }
         });
       });
+      var copyDraft = function (kind) {
+        var c = cur(), meta = CM.postMeta(c.slug || "draft", c, $("#e-body").value); meta.slug = c.slug || "draft";
+        var dft = CM.blogDraft(meta, $("#e-body").value);
+        var done = function () { toast(kind === "blog" ? "블로그용 원고를 복사했습니다. 네이버 블로그 글쓰기 화면에 붙여 넣으세요." : "인스타그램 캡션을 복사했습니다."); };
+        var fail = function () { window.prompt("자동 복사가 막혀 있습니다. 아래 내용을 직접 복사해 주세요.", kind === "blog" ? dft.text : dft.insta); };
+        try {
+          if (kind === "blog" && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([dft.html], { type: "text/html" }), "text/plain": new Blob([dft.text], { type: "text/plain" }) })]).then(done, fail);
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(kind === "blog" ? dft.text : dft.insta).then(done, fail);
+          } else fail();
+        } catch (e) { fail(); }
+      };
+      $("#e-blog").addEventListener("click", function () { copyDraft("blog"); });
+      $("#e-insta").addEventListener("click", function () { copyDraft("insta"); });
       $("#e-save").addEventListener("click", function () {
         var c = cur(), b = $("#e-body").value;
         var bad = audit("post", c, b).filter(function (x) { return x[0] === "bad"; });
@@ -1394,7 +1411,7 @@
             var n = s[0] === "due" ? dueN : s[0] ? items.filter(function (x) { return x.status === s[0]; }).length : items.length;
             return '<button class="chip' + (f.st === s[0] ? " on" : "") + '" data-f="' + s[0] + '">' + s[1] + " " + n + "</button>";
           }).join("") + '</div></div><div class="bar"><input class="in" id="i-q" style="max-width:280px" placeholder="이름·연락처·업종·내용 검색" value="' + h(f.q) + '">' +
-          '<select class="sel" id="i-type" style="max-width:160px"><option value="">모든 경로</option><option' + (f.type === "상담 신청" ? " selected" : "") + '>상담 신청</option><option' + (f.type === "빠른 문의" ? " selected" : "") + '>빠른 문의</option><option' + (f.type === "직접 등록" ? " selected" : "") + ">직접 등록</option></select></div>" +
+          '<select class="sel" id="i-type" style="max-width:160px"><option value="">모든 경로</option><option' + (f.type === "상담 신청" ? " selected" : "") + '>상담 신청</option><option' + (f.type === "빠른 문의" ? " selected" : "") + '>빠른 문의</option><option' + (f.type === "무료 공간 진단" ? " selected" : "") + '>무료 공간 진단</option><option' + (f.type === "직접 등록" ? " selected" : "") + ">직접 등록</option></select></div>" +
           '<div class="tblwrap"><table class="tbl"><thead><tr><th>접수</th><th>고객</th><th class="hide-m">업종 · 지역</th><th class="hide-m">다음 연락</th><th>상태</th></tr></thead><tbody>' +
           (list.map(function (x) {
             var late = x.followUp && x.followUp <= today && ["won", "closed"].indexOf(x.status) < 0;
@@ -1412,7 +1429,7 @@
         var D = $("#inqD"); if (!x || !D) return;
         var row = function (k, v) { return "<dt>" + k + "</dt><dd>" + (v ? h(v) : '<span class="muted">-</span>') + "</dd>"; };
         D.innerHTML = "<h2>" + h(x.name || "(이름 없음)") + ' <small><span class="badge ' + x.status + '">' + inqLabel(x.status) + "</span></small></h2>" +
-          '<div class="row" style="margin-bottom:14px">' + (x.phone ? '<a class="btn btn--sm" href="tel:' + h(telHref(x.phone)) + '">전화</a><a class="btn btn--ghost btn--sm" href="sms:' + h(telHref(x.phone)) + '">문자</a>' : "") + (x.email ? '<a class="btn btn--ghost btn--sm" href="mailto:' + h(x.email) + '?subject=' + encodeURIComponent("[코어무드] 상담 신청 회신드립니다") + '">메일</a>' : "") + '<button class="btn btn--ghost btn--sm" id="d-copy">내용 복사</button></div>' +
+          '<div class="row" style="margin-bottom:14px">' + (x.phone ? '<a class="btn btn--sm" href="tel:' + h(telHref(x.phone)) + '">전화</a><a class="btn btn--ghost btn--sm" href="sms:' + h(telHref(x.phone)) + '">문자</a>' : "") + (x.email ? '<a class="btn btn--ghost btn--sm" href="mailto:' + h(x.email) + '?subject=' + encodeURIComponent("[코어무드] 상담 신청 회신드립니다") + '">메일</a>' : "") + '<button class="btn btn--ghost btn--sm" id="d-copy">내용 복사</button>' + (x.status === "won" || x.status === "closed" ? '<button class="btn btn--ghost btn--sm" id="d-review">후기 요청 문구</button>' : "") + "</div>" +
           '<dl class="kv">' + row("접수", fmtDT(x.createdAt) + " · " + (x.type || "") + (x.channel && x.type === "직접 등록" ? " (" + x.channel + ")" : "")) + row("연락처", x.phone) + row("이메일", x.email) + row("업종", x.biz) + row("지역", x.region) +
           row("면적", x.area ? x.area + (/평|㎡/.test(x.area) ? "" : "평") : "") + row("희망 사양", x.grade) + row("오픈 시기", x.open) + row("예산", x.budget) + row("진행 상태", x.stage) + row("관심 서비스", (x.svc || []).join(", ")) + row("남긴 말", x.note) + "</dl>" +
           '<details class="src"><summary>유입 경로 · ' + h(sourceLabel(x)) + '</summary><dl class="kv" style="margin-top:8px">' + row("첫 방문", x.landing) + row("이전 사이트", x.ref) + row("캠페인", x.utm) + row("접수 페이지", x.page) + "</dl></details>" +
@@ -1428,6 +1445,19 @@
           var el = $("#d-log"); if (!el) return;
           el.innerHTML = notes && notes.length ? '<ul class="log">' + notes.map(function (n) { return '<li class="log__' + h(n.kind) + '"><span class="log__at">' + fmtDT(n.at) + (n.by ? " · " + h(n.by) : "") + "</span>" + h(n.text) + "</li>"; }).join("") + "</ul>" : '<div class="tiny">아직 기록이 없습니다.</div>';
         }
+        if ($("#d-review")) $("#d-review").addEventListener("click", function () {
+          // 공사를 마친 고객에게 보내는 후기 요청 문구 — 네이버 플레이스·블로그 후기는 AI 검색이 가장 많이 읽는 출처입니다
+          var ch = (S.site && S.site.channels) || {};
+          var t = [
+            (x.name ? x.name + "님, " : "") + "안녕하세요. 코어무드입니다.",
+            "공사를 마치고 운영은 잘 되고 계신지요. 함께 진행해 주셔서 감사했습니다.",
+            "혹시 시간이 괜찮으시다면 진행하시면서 좋았던 점이나 아쉬웠던 점을 짧게 남겨 주실 수 있을까요? 다음에 공간을 준비하시는 분들께 큰 도움이 됩니다.",
+            ch.naverPlace ? "네이버 플레이스 후기: " + ch.naverPlace : "",
+            "매장 사진이나 상호 공개가 부담되시면 말씀만 해 주세요. 원하시는 범위 안에서만 사용하겠습니다.",
+            "늘 번창하시길 바랍니다. 코어무드 드림 (" + CM.SITE.tel + ")"
+          ].filter(Boolean).join("\n\n");
+          (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("후기 요청 문구를 복사했습니다. 문자나 카카오톡으로 보내 주세요."); }).catch(function () { window.prompt("아래 문구를 복사해 주세요.", t); });
+        });
         $("#d-copy").addEventListener("click", function () {
           var t = ["[코어무드 문의] " + x.name + " · " + x.phone, x.biz && "업종: " + x.biz, x.region && "지역: " + x.region, x.area && "면적: " + x.area, x.open && "오픈: " + x.open, x.budget && "예산: " + x.budget, x.note && "내용: " + x.note].filter(Boolean).join("\n");
           (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("복사했습니다."); }).catch(function () { toast("복사하지 못했습니다.", true); });
@@ -1914,6 +1944,21 @@
       '<li class="ok"><span class="i">✓</span><span>AI 검색 대응 파일 — <a href="/robots.txt" target="_blank" rel="noopener">robots.txt</a> · <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a> · <a href="/llms-full.txt" target="_blank" rel="noopener">llms-full.txt</a> · <a href="/sitemap.xml" target="_blank" rel="noopener">sitemap.xml</a> · <a href="/feed.xml" target="_blank" rel="noopener">feed.xml</a></span></li></ul>' +
       '<div class="su__st" data-st="ix"></div>' +
       '<p class="tiny" style="margin-top:10px">Cloudflare 대시보드의 <b>Security → Bots</b>(또는 AI Audit)에 ‘AI 봇 차단’이 켜져 있으면 ChatGPT·Perplexity 같은 AI 검색이 사이트를 읽지 못합니다. AI 검색 노출을 원하시면 꺼 두세요.</p></section>' +
+      (function () {
+        // 네이버 AI 검색 · 챗GPT 등은 공식 홈페이지보다 네이버 블로그·카페·플레이스 후기를 먼저 읽습니다
+        var ch = (S.site && S.site.channels) || {};
+        var li = function (ok, txt) { return '<li class="' + (ok ? "ok" : "warn") + '"><span class="i">' + (ok ? "✓" : "!") + "</span><span>" + txt + "</span></li>"; };
+        var n = ["naverPlace", "naverBlog", "instagram"].filter(function (k) { return ch[k]; }).length;
+        return '<section class="panel su"><h2>' + mark(n === 3 ? "ok" : "warn") + ' 4-1. 외부 채널 · AI 검색 노출 <small>권장</small></h2>' +
+          '<p class="small" style="margin-bottom:10px">네이버 AI 브리핑·AI탭이 인용하는 출처의 대부분은 네이버 블로그·카페·지식iN 같은 이용자 글입니다. 홈페이지만으로는 AI 추천 목록에 오르기 어렵고, 아래 채널에 코어무드 이름과 실제 사례가 꾸준히 쌓여야 합니다.</p>' +
+          '<ul class="seo">' +
+          li(ch.naverPlace, "네이버 플레이스(스마트플레이스) " + (ch.naverPlace ? "연결됨" : "— smartplace.naver.com 에서 ‘영동대로 602, 6층’ 주소로 등록하고, 업종·소개·사진·홈페이지 주소를 채운 뒤 <a href=\"#/settings\">사이트 설정</a>에 주소를 넣어 주세요")) +
+          li(ch.naverBlog, "네이버 블로그 " + (ch.naverBlog ? "연결됨" : "— 블로그를 만들고 주소를 사이트 설정에 넣어 주세요") + ". 저널 글 편집 화면의 <b>블로그용 원고 복사</b>로 주 2~3편 올리면 됩니다") +
+          li(ch.instagram, "인스타그램 " + (ch.instagram ? "연결됨" : "— 계정 주소를 사이트 설정에 넣어 주세요") + ". 저널 글 편집 화면의 <b>인스타그램 캡션 복사</b>를 쓸 수 있습니다") +
+          li(false, "공사를 마친 고객 후기 — 상담 문의에서 상태가 ‘계약’·‘종료’인 건을 열면 <b>후기 요청 문구</b> 버튼이 생깁니다. 플레이스·블로그 후기가 AI 추천의 가장 강한 근거입니다") +
+          li(false, "숨고·카카오맵·구글 비즈니스 프로필 — 같은 상호·주소·전화번호로 등록해 두면 여러 AI가 같은 업체로 알아봅니다") +
+          "</ul></section>";
+      })() +
       '<section class="panel su"><h2>' + mark((cfg.analytics && (cfg.analytics.ga4 || cfg.analytics.naver)) ? "ok" : "off") + ' 5. 방문 분석 <small>선택</small></h2>' +
       '<p class="small" style="margin-bottom:10px">방문자·페이지뷰·체류 시간·클릭은 따로 설정하지 않아도 coremood-db에 모여 <a href="#/kpi">KPI 지표</a>에서 볼 수 있습니다. 아래 서비스는 검색어 분석처럼 더 자세한 정보가 필요할 때 함께 씁니다.</p>' +
       '<ul class="bul2"><li><b>Cloudflare Web Analytics</b> (무료, 쿠키 없음): Workers &amp; Pages → coremood → <b>Metrics → Web Analytics → Enable</b>. 다음 배포부터 자동으로 집계됩니다.</li>' +

@@ -4,7 +4,7 @@ import { json, clip, sha256 } from "../_lib/util.js";
 import { ensureSchema, insertInquiry, newId, FIELDS } from "../_lib/db.js";
 import { notify } from "../_lib/notify.js";
 
-const TYPES = ["상담 신청", "빠른 문의", "견적 문의"];
+const TYPES = ["상담 신청", "빠른 문의", "견적 문의", "무료 공간 진단"];
 
 export async function onRequestPost(context) {
   const { request, env } = context;

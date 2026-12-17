@@ -121,6 +121,11 @@ const pages = listMd("content/pages").map((file) => {
   data.slug = data.slug || path.basename(file, ".md");
   return { data, body, file: path.relative(ROOT, file) };
 });
+const areas = listMd("content/areas").map((file) => {
+  const { data, body } = CM.parseFront(read(file));
+  data.slug = data.slug || path.basename(file, ".md");
+  return { data, body, file: path.relative(ROOT, file) };
+}).sort((a, b) => (a.data.order || 99) - (b.data.order || 99));
 const pageMeta = JSON.parse(read(P("data/pages.json"))).pages;
 const statics = Object.entries(pageMeta).filter(([, meta]) => fs.existsSync(P(meta.file))).map(([key, meta]) => ({ key, meta, html: read(P(meta.file)) }));
 
@@ -146,6 +151,8 @@ const stripPartials = (html) => html.replace(/^[\s\S]*?<\/head>/, "").replace(/<
 statics.forEach((x) => { if (!x.meta.noindex) touch(x.meta.path, stripPartials(x.html) + JSON.stringify([x.meta.title, x.meta.description])); });
 inds.forEach((x) => touch("/industries/" + x.data.slug, read(P(x.file))));
 pages.forEach((x) => touch("/" + x.data.slug, read(P(x.file))));
+areas.forEach((x) => touch("/area/" + x.data.slug, read(P(x.file)) + JSON.stringify(cases.map((c) => [c.slug, c.region, c.summary, c.draft]))));
+touch("/area/", areas.map((x) => [x.data.slug, x.data.title, x.data.lead].join("|")).join("\n") + JSON.stringify(cases.map((c) => [c.slug, c.region, c.draft])));
 touch("/industries/", inds.map((x) => [x.data.slug, x.data.title, x.data.lead, x.data.description].join("|")).join("\n"));
 touch("/glossary", JSON.stringify(glossary.groups));
 if (archive) touch("/portfolio", stripPartials((statics.find((x) => x.key === "portfolio") || { html: "" }).html) + JSON.stringify([archive.items, cases.map((c) => [c.slug, c.title, c.summary, c.draft])]));
@@ -155,6 +162,7 @@ CM.setData({
   topics: topicsDoc, glossary, channels: site.channels || {}, dims, lastmod, digest, bodies, archive, cases,
   industries: inds.map((x) => ({ slug: x.data.slug, title: x.data.title, keyword: x.data.keyword, lead: x.data.lead || "", description: x.data.description || "", hero: x.data.hero || "" })),
   pages: pageMeta,
+  areas: areas.map((x) => Object.assign({}, x.data, { digest: CM.digest(x.body) })),
   gpages: pages.map((x) => ({ slug: x.data.slug, title: x.data.title, description: x.data.description || "" })),
   faq: faqPage ? CM.md(faqPage.body).faq : [],
   process: processPage ? CM.processSteps(processPage.html) : []
@@ -194,6 +202,10 @@ if (fs.existsSync(P("journal/topic"))) {
 /* ---------- industries ---------- */
 inds.forEach((x) => write("industries/" + x.data.slug + ".html", CM.renderIndustry(x.data, x.body, ctx)));
 write("industries/index.html", CM.renderIndustriesIndex(inds.map((x) => x.data), ctx));
+
+/* ---------- 지역 페이지 (/area/) ---------- */
+areas.forEach((x) => write("area/" + x.data.slug + ".html", CM.renderArea(x.data, x.body, ctx)));
+if (areas.length) write("area/index.html", CM.renderAreasIndex(ctx));
 
 /* ---------- generic pages (faq 등) · 용어 사전 · 검색 ---------- */
 pages.forEach((x) => write(x.data.slug + ".html", CM.renderPage(x.data, x.body, ctx)));

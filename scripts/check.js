@@ -25,11 +25,12 @@ function listMd(dir) {
 
 // 유효한 내부 경로
 function knownRoutes() {
-  const set = new Set(["/", "/about", "/team", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
+  const set = new Set(["/area/", "/team", "/", "/about", "/team", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
   // 주제 허브: 글이 TOPIC_MIN 편 이상 묶여 실제로 만들어지는 주제만
   const metas = listMd("content/posts").map((f) => { const d = CM.parseFront(fs.readFileSync(f, "utf8")); return CM.postMeta(path.basename(f, ".md"), d.data, d.body); }).filter((m) => !m.draft);
   CM.liveTopics({ posts: metas }).forEach((o) => set.add(CM.topicUrl(o.t)));
   CM.INDUSTRIES.forEach((x) => set.add("/industries/" + x.slug));
+  listMd("content/areas").forEach((f) => set.add("/area/" + path.basename(f, ".md")));
   CM.CAT_ORDER.forEach((k) => set.add("/journal/category/" + k));
   listMd("content/posts").forEach((f) => set.add("/journal/" + path.basename(f, ".md")));
   try {
@@ -65,10 +66,11 @@ function checkFile(file, routes) {
   const errs = [], warns = [];
   const src = fs.readFileSync(file, "utf8");
   const { data, body } = CM.parseFront(src);
-  const kind = file.includes(path.join("content", "industries")) ? "industry" : file.includes(path.join("content", "pages")) ? "page" : "post";
+  const kind = file.includes(path.join("content", "industries")) ? "industry" : file.includes(path.join("content", "areas")) ? "area" : file.includes(path.join("content", "pages")) ? "page" : "post";
   const base = path.basename(file, ".md");
   const need = kind === "post" ? ["title", "slug", "date", "category", "keyword", "tags", "description", "cover", "coverAlt"]
-    : kind === "industry" ? ["title", "slug", "h1", "description", "keyword", "biz", "hero", "tags"] : ["title", "slug", "description"];
+    : kind === "industry" ? ["title", "slug", "h1", "description", "keyword", "biz", "hero", "tags"]
+    : kind === "area" ? ["title", "slug", "name", "h1", "description", "keyword", "regions", "served", "tags"] : ["title", "slug", "description"];
   need.forEach((k) => { if (data[k] === undefined || data[k] === "") errs.push("필수 항목 없음: " + k); });
   if (data.slug && data.slug !== base) errs.push(`slug(${data.slug})와 파일 이름(${base})이 다릅니다`);
   if (data.slug && !/^[a-z0-9-]+$/.test(data.slug)) errs.push("slug는 영문 소문자·숫자·하이픈만");
@@ -103,7 +105,8 @@ function checkFile(file, routes) {
   internal.forEach((u) => { if (!routes.has(u)) errs.push("없는 내부 링크: " + u); });
   links.filter((u) => /^\/assets\//.test(u)).forEach((u) => { if (!fs.existsSync(path.join(ROOT, u.slice(1)))) errs.push("없는 이미지: " + u); });
   if (kind !== "page" && internal.length < 2) errs.push(`내부 링크 ${internal.length}개 (최소 2개)`);
-  if (kind === "industry" && !/:::faq/.test(body)) errs.push("업종 페이지에는 :::faq 블록이 필요합니다");
+  if ((kind === "industry" || kind === "area") && !/:::faq/.test(body)) errs.push("업종·지역 페이지에는 :::faq 블록이 필요합니다");
+  if (kind === "area" && !/:::summary/.test(body)) errs.push("지역 페이지에는 :::summary 블록이 필요합니다");
   if (kind === "post") {
     const dg = CM.digest(body);
     if (!dg.summary.length) errs.push("핵심 요약(:::summary) 블록이 없습니다 — 본문 맨 위에 2~4줄로 적습니다");
@@ -166,7 +169,7 @@ function checkData(routes) {
 
 function main() {
   const args = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-  const files = args.length ? args.map((a) => path.resolve(a)) : [...listMd("content/posts"), ...listMd("content/industries"), ...listMd("content/pages")];
+  const files = args.length ? args.map((a) => path.resolve(a)) : [...listMd("content/posts"), ...listMd("content/industries"), ...listMd("content/areas"), ...listMd("content/pages")];
   const routes = knownRoutes();
   let bad = 0, noFaq = 0;
   const slugs = {};

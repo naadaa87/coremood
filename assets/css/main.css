@@ -1133,3 +1133,12 @@ table{border-collapse:collapse;width:100%}
 .dmedia strong{color:var(--ink);margin-right:.3em}
 .dspec2{grid-template-columns:repeat(2,1fr)}
 @media(max-width:900px){.dmedia{grid-template-columns:1fr}.dtiles4 .dtiles{grid-template-columns:repeat(2,1fr)}}
+
+/* ---------- 지역별 진행 안내 (/area/) ---------- */
+.ilinks--big{grid-template-columns:repeat(3,1fr);column-gap:clamp(24px,4vw,56px)}
+.ilinks--big .ilink{align-items:flex-start;padding:26px 6px 28px 0}
+.ilinks--big .ilink>span:first-child{display:block}
+.ilinks--big .ilink strong{display:block;font-size:1.12rem;font-weight:600;letter-spacing:-.03em;margin-bottom:.6em}
+.ilinks--big .ilink small{display:block;font-size:.86rem;font-weight:400;line-height:1.7;color:var(--ink-70)}
+.ilinks--big .ilink>span:last-child{padding-top:.3em}
+@media(max-width:900px){.ilinks--big{grid-template-columns:1fr}}

@@ -6,7 +6,7 @@
   "use strict";
 
   /* ---------- site constants ---------- */
-  var ASSET_V = "20261207"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
+  var ASSET_V = "20261217"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
   var SITE = {
     url: "https://coremood.kr",
     name: "코어무드",
@@ -25,6 +25,7 @@
     slogan: "공간에 브랜드를 입히다",
     sloganEn: "Design the Core. Shape the Mood. Build the Brand.",
     record: "10여 년간 340개 이상 프로젝트",
+    map: "https://map.naver.com/p/search/" + encodeURIComponent("서울특별시 강남구 영동대로 602"),
     ogDefault: "/assets/img/og.jpg",
     repo: "naadaa87/coremood"
   };
@@ -180,6 +181,7 @@
   }
   var POST_KEYS = ["title", "slug", "date", "updated", "category", "keyword", "tags", "description", "cover", "coverAlt", "og", "draft"];
   var IND_KEYS = ["title", "slug", "h1", "seoTitle", "description", "lead", "keyword", "biz", "hero", "heroAlt", "ba", "tags", "order", "updated"];
+  var AREA_KEYS = ["title", "slug", "name", "h1", "seoTitle", "description", "lead", "keyword", "regions", "served", "hero", "heroAlt", "tags", "order", "updated"];
 
   /* ---------- markdown ---------- */
   function inline(s) {
@@ -426,7 +428,7 @@
     var nav = NAV.map(function (n) {
       return '<a href="' + n[1] + '"' + (cur === n[0] ? ' aria-current="page"' : "") + ">" + n[2] + "</a>";
     }).join("");
-    var mnav = [["index", "/", "홈", "Home"]].concat(NAV, [["faq", "/faq", "자주 묻는 질문", "FAQ"], ["glossary", "/glossary", "용어 사전", "Glossary"], ["search", "/search", "검색", "Search"], ["contact", "/contact", "상담 신청", "Contact"]]).map(function (n) {
+    var mnav = [["index", "/", "홈", "Home"]].concat(NAV, [["area", "/area/", "지역별 진행", "Area"], ["faq", "/faq", "자주 묻는 질문", "FAQ"], ["glossary", "/glossary", "용어 사전", "Glossary"], ["search", "/search", "검색", "Search"], ["contact", "/contact", "상담 신청", "Contact"]]).map(function (n) {
       return '<a href="' + n[1] + '"' + (cur === n[0] ? ' aria-current="page"' : "") + ">" + n[2] + '<span class="en">' + n[3] + "</span></a>";
     }).join("");
     return '<a href="#main" class="skip">본문 바로가기</a>\n' +
@@ -449,7 +451,7 @@
       '      <div class="ftr__brand">\n        <a href="/" class="logo" style="font-size:1.3rem"><span class="logo__mark">코어무드<span class="dot">.</span></span></a>\n' +
       '        <p class="small" style="margin-top:1.4em;max-width:34ch">컨셉과 무드에서 출발해 브랜드, 공간, 콘텐츠까지 하나의 결로 연결하는 공간 비즈니스 스튜디오입니다. ' + SITE.record + "를 다뤄 왔습니다.</p>\n" +
       '        <address class="ftr__addr" style="margin-top:1.4em">' + SITE.address + '<br><a href="' + SITE.telLink + '">' + SITE.tel + '</a><br><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></address>\n      </div>\n" +
-      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/team">팀 소개</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
+      '      <div>\n        <span class="ftr__t">Studio</span>\n        <ul class="ftr__list"><li><a href="/about">브랜드 소개</a></li><li><a href="/team">팀 소개</a></li><li><a href="/services">서비스</a></li><li><a href="/portfolio">프로젝트</a></li><li><a href="/process">진행 절차</a></li><li><a href="/estimate">견적 안내</a></li><li><a href="/area/">지역별 진행 안내</a></li><li><a href="/faq">자주 묻는 질문</a></li><li><a href="/contact">상담 신청</a></li><li><a href="/join">회원 가입 · 소식 받기</a></li></ul>\n      </div>\n' +
       '      <div>\n        <span class="ftr__t">Industries</span>\n        <ul class="ftr__list">' + inds + "</ul>\n      </div>\n" +
       '      <div>\n        <span class="ftr__t">Journal</span>\n        <ul class="ftr__list"><li><a href="/journal/">전체 글</a></li>' + cats + '<li><a href="/journal/#topics">주제별 글 모음</a></li><li><a href="/glossary">용어 사전</a></li><li><a href="/search">검색</a></li><li><a href="/feed.xml">RSS</a></li></ul>\n      </div>\n    </div>\n' +
       (channelList().length ? '    <div class="ftr__ch"><span class="ftr__t">Channels</span>' + channelList().map(function (c) { return '<a href="' + attr(c.url) + '" target="_blank" rel="noopener me">' + c.name + "</a>"; }).join("") + "</div>\n" : "") +
@@ -472,7 +474,8 @@
       url: SITE.url, logo: SITE.url + "/favicon.svg", image: abs(SITE.ogDefault),
       telephone: SITE.telIntl, email: SITE.email, founder: { "@type": "Person", name: SITE.ceo },
       address: { "@type": "PostalAddress", streetAddress: SITE.addrStreet, addressLocality: SITE.addrLocality, addressRegion: "서울특별시", addressCountry: "KR" },
-      areaServed: [{ "@type": "City", name: "서울특별시" }, { "@type": "AdministrativeArea", name: "경기도" }, { "@type": "City", name: "인천광역시" }, { "@type": "Country", name: "대한민국" }],
+      areaServed: [{ "@type": "City", name: "강남구" }, { "@type": "City", name: "서초구" }, { "@type": "City", name: "송파구" }, { "@type": "City", name: "서울특별시" }, { "@type": "AdministrativeArea", name: "경기도" }, { "@type": "City", name: "인천광역시" }, { "@type": "Country", name: "대한민국" }],
+      hasMap: SITE.map,
       priceRange: "₩₩₩",
       openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "19:00" }],
       contactPoint: [{ "@type": "ContactPoint", telephone: SITE.telIntl, email: SITE.email, contactType: "customer service", areaServed: "KR", availableLanguage: ["Korean"] }],
@@ -531,15 +534,55 @@
     return '<section class="sec cta">\n  <div class="wrap">\n    <div class="cta__grid">\n      <div class="rv">\n        <span class="label">Contact</span>\n' +
       '        <h2 class="h1" style="margin-top:1.1em">' + (t || "공간 사진과 업종만 알려 주셔도 됩니다") + '<span class="dot">.</span></h2>\n' +
       '        <p class="cta__d">' + (d || "임대차 계약 전이라도 괜찮습니다. 후보 자리의 주소만으로도 조건을 검토해 드립니다. 상담과 방향 제안까지는 비용이 들지 않습니다.") + "</p>\n" +
-      '        <div class="btns" style="margin-top:2.2em">\n          <a href="/contact" class="btn btn--light">상담 신청하기<span class="btn__ar" aria-hidden="true">→</span></a>\n' +
+      '        <div class="btns" style="margin-top:2.2em">\n          <a href="/contact?type=diagnosis" class="btn btn--light">무료 공간 진단 신청<span class="btn__ar" aria-hidden="true">→</span></a>\n' +
       (extraBtn || '          <a href="' + SITE.telLink + '" class="btn btn--line">전화 상담 ' + SITE.tel + "</a>\n") +
       "        </div>\n      </div>\n" +
       '      <div class="cta__info rv rv-d1">\n' +
       '        <div class="cta__row"><span class="cta__k">Tel</span><span class="cta__v"><a href="' + SITE.telLink + '">' + SITE.tel + "</a></span></div>\n" +
       '        <div class="cta__row"><span class="cta__k">Mail</span><span class="cta__v"><a href="mailto:' + SITE.email + '">' + SITE.email + "</a></span></div>\n" +
-      '        <div class="cta__row"><span class="cta__k">Studio</span><span class="cta__v">' + SITE.address + "</span></div>\n" +
+      '        <div class="cta__row"><span class="cta__k">Studio</span><span class="cta__v"><a href="' + SITE.map + '" target="_blank" rel="noopener">' + SITE.address + "</a></span></div>\n" +
+      '        <div class="cta__row"><span class="cta__k">Area</span><span class="cta__v"><a href="/area/">강남 · 서울 · 경기 · 인천</a></span></div>\n' +
       '        <div class="cta__row"><span class="cta__k">Hours</span><span class="cta__v">' + SITE.hours + "</span></div>\n" +
       "      </div>\n    </div>\n  </div>\n</section>";
+  }
+
+  /* ---------- 외부 채널용 원고 (네이버 블로그 · 인스타그램) ----------
+     블로그에는 글 전체를 그대로 옮기지 않고(유사 문서로 묶이지 않도록) 핵심 요약, 소제목별 첫 문단, 자주 묻는 질문,
+     원문 링크로 줄인 원고를 만듭니다. 관리자 화면의 ‘외부 채널 원고’ 버튼이 씁니다. */
+  function blogDraft(post, body) {
+    var url = abs(postUrl(post));
+    var r = md(body || "", { feed: true });
+    var parts = String(body || "").split(/^##\s+/m);
+    var secs = parts.slice(1).map(function (p) {
+      var nl = p.indexOf("\n"), head = p.slice(0, nl).trim();
+      var rest = p.slice(nl + 1).replace(/^:::[\s\S]*?^:::\s*$/gm, "");
+      var para = rest.split(/\n\s*\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x && !/^(\||-|\d+\.|>|!\[|###|:::)/.test(x); })[0] || "";
+      return { head: head, para: plain(para) };
+    }).filter(function (x) { return x.para && !/자주 묻는 질문/.test(x.head); });
+    var tags = [post.keyword].concat(post.tags || [], ["코어무드", "상업공간인테리어"]).filter(Boolean)
+      .map(function (t) { return "#" + String(t).replace(/[\s·]+/g, ""); }).filter(function (t, i, a) { return a.indexOf(t) === i; }).slice(0, 10);
+    var h = "<h2>" + esc(post.title) + "</h2>\n";
+    var t = post.title + "\n\n";
+    if (r.summary.length) {
+      h += "<p><strong>핵심 요약</strong></p><ul>" + r.summary.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>\n";
+      t += "[핵심 요약]\n" + r.summary.map(function (x) { return "· " + x; }).join("\n") + "\n\n";
+    }
+    if (post.cover) h += '<p><img src="' + abs(post.cover) + '" alt="' + attr(post.coverAlt || post.title) + '"></p>\n';
+    secs.forEach(function (s) {
+      h += "<h3>" + esc(s.head) + "</h3><p>" + esc(s.para) + "</p>\n";
+      t += "■ " + s.head + "\n" + s.para + "\n\n";
+    });
+    if (r.faq.length) {
+      h += "<h3>자주 묻는 질문</h3>" + r.faq.map(function (f) { return "<p><strong>Q. " + esc(f.q) + "</strong><br>A. " + esc(f.a) + "</p>"; }).join("") + "\n";
+      t += "■ 자주 묻는 질문\n" + r.faq.map(function (f) { return "Q. " + f.q + "\nA. " + f.a; }).join("\n\n") + "\n\n";
+    }
+    var tail = "표와 체크리스트, 관련 사례까지 담은 전체 글은 코어무드 홈페이지에서 보실 수 있습니다.";
+    h += "<p>" + tail + '<br><a href="' + url + '">' + url + "</a></p>\n" +
+      "<p>코어무드 CORE MOOD · " + esc(SITE.address) + " · " + esc(SITE.tel) + '<br>무료 공간 진단 신청: <a href="' + SITE.url + '/contact?type=diagnosis">' + SITE.url + "/contact</a></p>\n<p>" + esc(tags.join(" ")) + "</p>";
+    t += tail + "\n" + url + "\n\n코어무드 CORE MOOD · " + SITE.address + " · " + SITE.tel + "\n무료 공간 진단 신청: " + SITE.url + "/contact\n\n" + tags.join(" ");
+    var insta = post.title + "\n\n" + (r.summary.length ? r.summary.map(function (x) { return "· " + x; }).join("\n") + "\n\n" : "") +
+      "전체 글은 프로필 링크의 코어무드 저널에서 볼 수 있습니다.\n무료 공간 진단 · " + SITE.tel + "\n\n" + tags.join(" ");
+    return { html: h, text: t, insta: insta, url: url };
   }
 
   /* ---------- 주제 허브 (data/topics.json) ----------
@@ -823,6 +866,10 @@
       add("industry", "/industries/" + x.slug, x.title, x.description || x.lead, [x.keyword, m.name].concat(m.tags || []).filter(Boolean).join(" "));
     });
     liveCases(ctx).forEach(function (c) { add("case", caseUrl(c), c.title + " 인테리어 시공 사례", c.summary, [c.biz, c.region, "시공 전후"].concat(c.scope || []).join(" ")); });
+    areaList(ctx).forEach(function (a) {
+      add("page", areaUrl(a), a.title, a.description, [a.keyword, a.name].concat(a.tags || [], a.served || []).join(" "));
+      ((a.digest || {}).faq || []).forEach(function (f, k) { add("faq", areaUrl(a) + "#faq-" + (k + 1), f.q, clip(f.a, 150), a.title); });
+    });
     (DATA.faq || []).forEach(function (f, k) { add("faq", "/faq#faq-" + (k + 1), f.q, clip(f.a, 150), "자주 묻는 질문"); });
     glossaryGroups(ctx).forEach(function (g) { (g.terms || []).forEach(function (t) { add("term", "/glossary#" + t.id, t.term, t.def, (t.also || []).concat([g.name]).join(" ")); }); });
     liveTopics(ctx).forEach(function (o) { add("topic", topicUrl(o.t), o.t.title + " 글 모음", o.t.desc, o.t.name + " " + (o.t.match || []).join(" ").replace(/=/g, "")); });
@@ -1086,6 +1133,78 @@
       "  </div>\n</section>\n" + ctaBlock() + "\n</main>\n<!--@footer-->\n" + footer() + "\n<!--/@footer-->\n" + tail();
   }
 
+  /* ---------- 지역 페이지 (/area/<slug>, content/areas/*.md) ----------
+     regions: 이 지역에 속하는 시공 사례의 region 앞부분 (예: "서울 강남", "인천")
+     served: 구조화 데이터 areaServed 에 넣을 행정구역 이름 */
+  function areaList(ctx) { return (dat(ctx, "areas") || []).slice().sort(function (a, b) { return (a.order || 99) - (b.order || 99); }); }
+  function areaUrl(a) { return "/area/" + a.slug; }
+  function casesIn(a, ctx) {
+    var rs = [].concat(a.regions || []);
+    return liveCases(ctx).filter(function (c) { return rs.some(function (r) { return String(c.region || "").indexOf(r) === 0; }); });
+  }
+  function areaPlace(n) { return /도$/.test(n) ? { "@type": "AdministrativeArea", name: n } : { "@type": "City", name: n }; }
+  function renderArea(a, body, ctx) {
+    var r = md(body);
+    var path = areaUrl(a);
+    var cs = casesIn(a, ctx);
+    var others = areaList(ctx).filter(function (x) { return x.slug !== a.slug; });
+    var rel = postsForTags(a.tags || [], ctx.posts || [], 3);
+    var ld = [
+      { "@context": "https://schema.org", "@type": "Service", name: a.title, serviceType: a.keyword || "상업공간 인테리어", description: a.description, url: abs(path), provider: orgRef(),
+        areaServed: [].concat(a.served || []).map(areaPlace), category: "상업공간 인테리어 · 브랜딩",
+        offers: { "@type": "Offer", priceCurrency: "KRW", url: SITE.url + "/estimate", description: "평당 기준 " + EST_GRADES[0][1] + "만 원부터 " + EST_GRADES[EST_GRADES.length - 1][1] + "만 원까지 마감 사양별 개략 기준. 부가가치세·가구·인허가 별도, 실측 후 항목별 견적으로 확정." } },
+      crumbLd([["홈", "/"], ["지역별 진행 안내", "/area/"], [a.name || a.title, path]])
+    ];
+    if (cs.length) ld.push(itemListLd((a.name || a.title) + " 시공 사례", cs.map(function (c) { return [c.title + " 인테리어", caseUrl(c)]; })));
+    if (r.faq.length) ld.push(faqLd(r.faq));
+    var tocHtml = r.toc.length > 2 ? '<nav class="jtoc" aria-label="목차"><span class="jtoc__t">Contents</span><ol>' + r.toc.map(function (t) { return '<li><a href="#' + t.id + '">' + esc(t.text) + "</a></li>"; }).join("") + "</ol></nav>" : "";
+    return headTag({ title: a.seoTitle || (a.title + " | 코어무드"), description: a.description, path: path, image: a.hero || SITE.ogDefault, keywords: [a.keyword].concat(a.tags || []).filter(Boolean).join(", "), ld: ld }) +
+      '<body data-page="area" class="has-mobcta">\n<!--@header-->\n' + header("area") + "\n<!--/@header-->\n<main id=\"main\">\n" +
+      '<section class="ihero">\n  <div class="wrap">\n    ' + crumbs([["홈", "/"], ["지역별 진행 안내", "/area/"], [a.name || a.title, path]]) +
+      '\n    <div class="ihero__grid">\n      <div>\n        <span class="phero__en">Area · ' + esc(a.name || a.title) + "</span>\n" +
+      '        <h1 class="d1">' + dot(a.h1 || a.title) + "</h1>\n" +
+      '        <p class="lead phero__d">' + esc(a.lead || a.description) + "</p>\n" +
+      '        <div class="btns" style="margin-top:2em"><a href="/contact?type=diagnosis" class="btn">무료 공간 진단 신청<span class="btn__ar" aria-hidden="true">→</span></a><a href="/estimate" class="btn btn--ghost">개략 공사비 보기</a></div>\n' +
+      '        <p class="tiny" style="margin-top:1.4em">스튜디오 ' + esc(SITE.address) + " · " + esc(SITE.tel) + "</p>\n" +
+      "      </div>\n" +
+      (a.hero ? '      <figure class="ihero__fig"><img src="' + attr(a.hero) + '" alt="' + attr(a.heroAlt || a.title) + '"' + dim(a.hero) + ' decoding="async" fetchpriority="high"></figure>\n' : "") +
+      "    </div>\n  </div>\n</section>\n" +
+      '<section class="sec sec--tight">\n<div class="wrap jbody">\n  <aside class="jside">' + tocHtml + "</aside>\n  <div class=\"prose\">\n" + r.html + "\n  </div>\n</div>\n</section>\n" +
+      (cs.length ? '<section class="sec sec--sand sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">' + esc(a.name || a.title) + ' 시공 사례<span class="dot">.</span></h2><a class="tlink" href="/portfolio#cases">전체 사례 보기<span aria-hidden="true">→</span></a></div>\n    <div class="cgrid">' + cs.map(caseCard).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      (rel.length ? '<section class="sec sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">준비에 도움이 되는 글<span class="dot">.</span></h2><a class="tlink" href="/journal/">저널 전체 보기<span aria-hidden="true">→</span></a></div>\n    <div class="jgrid">' + rel.map(function (p) { return card(p); }).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      '<section class="sec sec--sand sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">업종별 기준과 다른 지역<span class="dot">.</span></h2></div>\n    <div class="ilinks">' +
+      INDUSTRIES.slice(0, 8).map(function (x) { return '<a href="/industries/' + x.slug + '" class="ilink"><span>' + x.name + ' 인테리어</span><span aria-hidden="true">→</span></a>'; }).join("") +
+      others.map(function (x) { return '<a href="' + areaUrl(x) + '" class="ilink"><span>' + esc(x.title) + '</span><span aria-hidden="true">→</span></a>'; }).join("") + "</div>\n  </div>\n</section>\n" +
+      ctaBlock("주소와 사진만 보내 주세요", "후보 자리의 주소나 현장 사진 몇 장이면 업종에 맞는 조건인지, 어디에 비용이 들지 먼저 짚어 드립니다. 상담과 방향 제안까지는 비용이 들지 않습니다.") +
+      "\n</main>\n<!--@footer-->\n" + footer() + "\n<!--/@footer-->\n" + tail();
+  }
+  function renderAreasIndex(ctx) {
+    var list = areaList(ctx), path = "/area/";
+    var all = liveCases(ctx);
+    var covered = {};
+    list.forEach(function (a) { casesIn(a, ctx).forEach(function (c) { covered[c.slug] = 1; }); });
+    var etc = all.filter(function (c) { return !covered[c.slug]; });
+    var desc = "코어무드는 서울 강남구 영동대로 스튜디오를 중심으로 서울·경기·인천의 상업공간 인테리어와 브랜딩을 진행합니다. 지역별 진행 방식과 시공 사례, 그 밖의 지역에서 일하는 방법을 안내합니다.";
+    var ld = [
+      { "@context": "https://schema.org", "@type": "CollectionPage", name: "지역별 진행 안내 — 코어무드", url: abs(path), description: desc, inLanguage: "ko-KR", about: { "@id": SITE.url + "/#org" },
+        hasPart: list.map(function (a) { return { "@type": "WebPage", name: a.title, url: abs(areaUrl(a)) }; }) },
+      crumbLd([["홈", "/"], ["지역별 진행 안내", path]])
+    ];
+    return headTag({ title: "지역별 상업공간 인테리어 — 강남 · 서울 · 경기 · 인천 | 코어무드", description: desc, path: path, keywords: "강남 상업공간 인테리어, 서울 상가 인테리어, 경기 인테리어, 인천 상가 인테리어", ld: ld }) +
+      '<body data-page="area" class="has-mobcta">\n<!--@header-->\n' + header("area") + "\n<!--/@header-->\n<main id=\"main\">\n" +
+      '<section class="phero">\n  <div class="wrap">\n    ' + crumbs([["홈", "/"], ["지역별 진행 안내", path]]) + '\n    <span class="phero__en">Area</span>\n' +
+      '    <h1 class="d1">강남 스튜디오에서 출발해<br>서울과 수도권을 맡습니다<span class="dot">.</span></h1>\n' +
+      '    <p class="lead phero__d">' + esc(desc) + "</p>\n  </div>\n</section>\n" +
+      '<section class="sec sec--tight">\n  <div class="wrap">\n    <div class="ilinks ilinks--big">' + list.map(function (a) {
+        var n = casesIn(a, ctx).length;
+        return '<a href="' + areaUrl(a) + '" class="ilink"><span><strong>' + esc(a.title) + "</strong><small>" + esc(a.lead ? a.lead.split(". ")[0] + "." : a.description) + (n ? " · 시공 사례 " + n + "건" : "") + '</small></span><span aria-hidden="true">→</span></a>';
+      }).join("") + "</div>\n  </div>\n</section>\n" +
+      (etc.length ? '<section class="sec sec--sand sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">그 밖의 지역<span class="dot">.</span></h2></div>\n' +
+        '    <p class="lead" style="max-width:62ch;margin-bottom:2em">수도권 밖의 프로젝트도 진행합니다. 현장 방문 횟수와 상주 관리 방식, 현지 협력 업체 활용 여부를 상담 단계에서 먼저 정하고, 그 조건을 견적에 반영합니다.</p>\n' +
+        '    <div class="cgrid">' + etc.map(caseCard).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      ctaBlock() + "\n</main>\n<!--@footer-->\n" + footer() + "\n<!--/@footer-->\n" + tail();
+  }
+
   /* ---------- generic page (faq 등) ---------- */
   function renderPage(page, body, ctx) {
     var r = md(body);
@@ -1140,6 +1259,11 @@
       var d = inds.filter(function (y) { return y.slug === x.slug; })[0] || {};
       rows.push(u("/industries/" + x.slug, lastmodOf("/industries/" + x.slug, ctx.industryLastmod || today), "monthly", "0.8", [d.hero || x.img]));
     });
+    var al = areaList(ctx);
+    if (al.length) {
+      rows.push(u("/area/", lastmodOf("/area/", today), "monthly", "0.8"));
+      al.forEach(function (a) { rows.push(u(areaUrl(a), lastmodOf(areaUrl(a), today), "monthly", "0.8", [a.hero])); });
+    }
     CAT_ORDER.forEach(function (k) { rows.push(u("/journal/category/" + k, newest(posts.filter(function (p) { return p.category === k; })) || lastPost, "weekly", "0.6")); });
     liveTopics(ctx).forEach(function (o) { rows.push(u(topicUrl(o.t), newest(topicPosts(o.t, posts)) || lastPost, "weekly", "0.6")); });
     posts.forEach(function (p) { rows.push(u(postUrl(p), pd(p), "monthly", "0.7", [p.cover])); });
@@ -1222,7 +1346,8 @@
       "- 스튜디오: " + SITE.address + "\n" +
       "- 전화: " + SITE.tel + " · 메일: " + SITE.email + "\n" +
       "- 상담 시간: " + SITE.hours + "\n" +
-      "- 진행 지역: 서울과 수도권 중심. 그 밖의 지역은 상담 단계에서 진행 조건을 먼저 협의합니다.\n" +
+      "- 진행 지역: 강남구 영동대로 스튜디오를 중심으로 서울과 경기·인천. 수도권 밖(천안, 경주 등)도 진행하며 조건은 상담 단계에서 먼저 협의합니다. 지역별 안내: " + SITE.url + "/area/\n" +
+      "- 상담 방식: 주소와 현장 사진만으로 시작하는 무료 공간 진단. 상담과 방향 제안까지는 비용이 들지 않습니다.\n" +
       "- 상담 신청: " + SITE.url + "/contact (상담과 방향 제안까지는 비용이 들지 않습니다)\n\n";
   }
   function llmsCost() {
@@ -1248,6 +1373,8 @@
     out += "## 서비스\n\n" + SERVICES.map(function (x) { return llmsLink(x[0], "/services#" + x[2], x[1]); }).join("\n") +
       "\n" + llmsLink("가구 스타일링과 톤앤매너", "/services#styling", "공사가 끝난 뒤 가구와 조명 기구, 패브릭, 소품으로 공간의 분위기를 완성합니다.") + "\n\n";
     out += "## 업종별 인테리어 기준\n\n" + (DATA.industries || []).map(function (x) { return llmsLink(x.title, "/industries/" + x.slug, x.description); }).join("\n") + "\n\n";
+    var al = areaList(ctx);
+    if (al.length) out += "## 지역별 진행 안내\n\n" + al.map(function (a) { return llmsLink(a.title, areaUrl(a), a.description); }).join("\n") + "\n" + llmsLink("지역별 진행 안내 전체", "/area/", "강남 스튜디오 중심으로 서울·경기·인천, 그 밖의 지역 진행 방식") + "\n\n";
     out += llmsCost() + llmsProcess(false);
     var cs = liveCases(ctx);
     if (cs.length) out += "## 시공 사례\n\n" + cs.map(function (c) { return llmsLink(c.title + " 인테리어 (" + c.biz + " · " + c.region + ")", caseUrl(c), c.summary); }).join("\n") + "\n" +
@@ -1265,6 +1392,13 @@
     var out = llmsHead();
     out += "## 서비스\n\n" + SERVICES.map(function (x) { return "- " + x[0] + ": " + x[1]; }).join("\n") + "\n\n";
     out += llmsCost() + llmsProcess(true);
+    var al2 = areaList(ctx);
+    if (al2.length) out += "## 지역별 진행 안내\n\n" + al2.map(function (a) {
+      var g = a.digest || {};
+      return "### " + a.title + "\n\n" + abs(areaUrl(a)) + "\n\n" + (a.lead || a.description) + "\n" + ((g.summary || []).length ? "\n" + g.summary.map(function (x) { return "- " + x; }).join("\n") + "\n" : "") +
+        (casesIn(a, ctx).length ? "- 이 지역 시공 사례: " + casesIn(a, ctx).map(function (c) { return c.title; }).join(", ") + "\n" : "") +
+        ((g.faq || []).length ? "\n" + g.faq.map(function (f) { return "- Q. " + f.q + "\n  A. " + f.a; }).join("\n") + "\n" : "");
+    }).join("\n") + "\n";
     out += "## 업종별 인테리어 기준\n\n" + (DATA.industries || []).map(function (x) {
       return "### " + x.title + "\n\n" + abs("/industries/" + x.slug) + "\n\n" + (x.lead || x.description) + "\n";
     }).join("\n") + "\n";
@@ -1394,6 +1528,7 @@
     header: header, footer: footer, headTag: headTag, card: card,
     renderPost: renderPost, renderJournalIndex: renderJournalIndex, renderCategory: renderCategory,
     renderIndustry: renderIndustry, renderIndustriesIndex: renderIndustriesIndex, renderPage: renderPage,
+    blogDraft: blogDraft, AREA_KEYS: AREA_KEYS, renderArea: renderArea, renderAreasIndex: renderAreasIndex, areaList: areaList, areaUrl: areaUrl, casesIn: casesIn,
     renderSitemap: renderSitemap, renderFeed: renderFeed, postsJson: postsJson, injectPartials: injectPartials,
     staticHead: staticHead, setVerify: setVerify, renderCase: renderCase, caseUrl: caseUrl, liveCases: liveCases, baSlider: baSlider, casesBlock: casesBlock, verifyMeta: verifyMeta, latestBlock: latestBlock, archiveBlock: archiveBlock, archiveHome: archiveHome, archiveStats: archiveStats, industriesBlock: industriesBlock, extractFaq: extractFaq, orgLd: orgLd,
     // 검색·AI 대응 (주제 허브, 용어 사전, 사이트 검색, llms.txt, robots.txt)

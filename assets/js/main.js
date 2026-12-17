@@ -436,6 +436,9 @@
   /* ---------- contact form ---------- */
   var form = $("[data-form]");
   if (form) {
+    // ?type=diagnosis 로 들어오면 ‘무료 공간 진단’을 골라 둡니다
+    var tSel = form.querySelector('[name="type"]');
+    if (tSel && QS.get("type") === "diagnosis") tSel.value = "무료 공간 진단";
     ["biz", "grade", "area"].forEach(function (k) {
       var v = QS.get(k), el = form.querySelector('[name="' + k + '"]');
       if (k === "biz" && v && BIZ[v]) v = BIZ[v][0];
@@ -469,7 +472,7 @@
       var agree = form.querySelector('[name="agree"]');
       if (agree && !agree.checked) { say("개인정보 수집·이용에 동의해 주셔야 상담 신청을 보낼 수 있습니다."); agree.focus(); return; }
       var data = {
-        type: "상담 신청", name: name, phone: phone, email: get("email"), biz: get("biz"), region: get("region"),
+        type: get("type") === "무료 공간 진단" ? "무료 공간 진단" : "상담 신청", name: name, phone: phone, email: get("email"), biz: get("biz"), region: get("region"),
         area: get("area"), grade: get("grade"), open: get("open"), budget: get("budget"),
         stage: get("stage"), svc: d.getAll("svc"), note: get("note"), hp: get("website"), cf_token: tsToken(tsHost)
       };
