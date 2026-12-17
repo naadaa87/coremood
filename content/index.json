@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-16T01:00:00.000Z",
+ "updated": "2026-12-17T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "restaurant-interior-cost-kitchen-equipment",
+   "title": "음식점 인테리어 비용, 주방 설비가 예산을 정하는 구조",
+   "date": "2026-12-17T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "음식점 인테리어 비용",
+   "tags": [
+    "음식점 인테리어",
+    "인테리어 비용",
+    "음식점",
+    "주방"
+   ],
+   "description": "음식점 인테리어 비용은 홀 마감보다 배기 덕트, 그리스트랩, 주방 바닥 방수, 가스와 전기에서 크게 갈립니다. 견적 안내 기준으로 출발 금액을 잡고, 금액을 움직이는 설비 항목을 확인하는 순서를 정리했습니다.",
+   "cover": "/assets/img/ba-dining-before.webp",
+   "coverAlt": "기존 주방 설비를 걷어 내 바닥 배관과 전선이 드러난 충무로 음식점 공사 전 모습, 붉은 모자이크 타일 벽과 검은 기둥이 보인다",
+   "og": "/assets/img/og/restaurant-interior-cost-kitchen-equipment.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3337,
+   "status": "live",
+   "file": "content/posts/restaurant-interior-cost-kitchen-equipment.md",
+   "fq": [
+    "30평 음식점 인테리어는 얼마나 드나요?",
+    "이전에 음식점이던 자리를 얻으면 공사비가 줄어드나요?",
+    "주방 기기는 인테리어 업체에 맡기는 게 나은가요, 따로 사는 게 나은가요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "office-lobby-design-first-impression",
    "title": "사무실 로비 디자인, 방문객이 처음 읽는 회사의 인상",
@@ -745,7 +774,7 @@
    "slug": "commercial-building-common-area-fix",
    "title": "상가 공용부 정비, 건물주가 먼저 손볼 수 있는 곳",
    "date": "2026-11-20T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-17T10:00:00+09:00",
    "category": "business",
    "keyword": "상가 공용부",
    "tags": [
@@ -759,11 +788,15 @@
    "coverAlt": "따뜻한 조명이 비추는 석재 계단실",
    "og": "/assets/img/og/commercial-building-common-area-fix.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3281,
+   "minutes": 8,
+   "chars": 3633,
    "status": "live",
    "file": "content/posts/commercial-building-common-area-fix.md",
-   "fq": [],
+   "fq": [
+    "공실을 줄이려면 상가 공용부부터 고쳐야 하나요, 빈 호실부터 고쳐야 하나요?",
+    "예산이 적을 때 공용부에서 가장 먼저 손볼 곳은 어디인가요?",
+    "계단실의 소방 설비나 외벽 간판도 건물주가 바로 정비하면 되나요?"
+   ],
    "sum": 3
   },
   {

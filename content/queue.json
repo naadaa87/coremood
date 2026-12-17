@@ -560,8 +560,10 @@
       "category": "interior",
       "keyword": "음식점 인테리어 비용",
       "angle": "배기와 덕트, 그리스트랩, 바닥 방수, 가스와 전기가 금액을 움직이는 순서. 금액은 견적 안내 기준(음식점 계수)만, 주방 기기는 별도 견적. 태그 앞쪽에 음식점 인테리어, 인테리어 비용",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "restaurant-interior-cost-kitchen-equipment",
+      "publishedAt": "2026-12-17T10:00:00+09:00"
     },
     {
       "id": "q52",
