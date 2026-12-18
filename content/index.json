@@ -1,6 +1,36 @@
 {
- "updated": "2026-12-17T11:11:26.547Z",
+ "updated": "2026-12-18T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "gangnam-commercial-interior-building-approval",
+   "title": "강남 상가 인테리어, 대형 빌딩 공사 승인부터 준비하는 순서",
+   "date": "2026-12-18T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "강남 상가 인테리어",
+   "tags": [
+    "강남",
+    "상가 인테리어",
+    "공사 승인",
+    "원상복구",
+    "간판"
+   ],
+   "description": "강남 대형 빌딩 상가는 관리사무소 공사 승인, 공사 가능 시간, 자재 반입, 간판 규정, 원상복구 범위가 일정과 비용을 먼저 정합니다. 계약 전부터 착공까지 무엇을 어떤 순서로 확인할지 정리했습니다.",
+   "cover": "/assets/img/s-plan.webp",
+   "coverAlt": "공간 기획을 위해 설계 도면을 펼쳐 놓고 작업하는 테이블",
+   "og": "/assets/img/og/gangnam-commercial-interior-building-approval.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3603,
+   "status": "live",
+   "file": "content/posts/gangnam-commercial-interior-building-approval.md",
+   "fq": [
+    "강남 대형 빌딩 상가는 공사 승인에 시간이 얼마나 걸리나요?",
+    "렌트프리 기간에 공사 승인 대기 기간도 포함되나요?",
+    "야간 공사를 하면 비용이 얼마나 더 드나요?"
+   ],
+   "sum": 4
+  },
   {
    "slug": "restaurant-interior-cost-kitchen-equipment",
    "title": "음식점 인테리어 비용, 주방 설비가 예산을 정하는 구조",
@@ -749,7 +779,7 @@
    "slug": "self-interior-store-diy-scope",
    "title": "셀프 인테리어 상가, 직접 할 공정과 맡길 공정 나누는 법",
    "date": "2026-11-21T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-18T10:00:00+09:00",
    "category": "interior",
    "keyword": "셀프 인테리어 상가",
    "tags": [
@@ -763,11 +793,15 @@
    "coverAlt": "석재 타일 벽 앞 테이블에 우드와 석재 마감재 샘플을 세워 둔 공간",
    "og": "/assets/img/og/self-interior-store-diy-scope.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3340,
+   "minutes": 8,
+   "chars": 3746,
    "status": "live",
    "file": "content/posts/self-interior-store-diy-scope.md",
-   "fq": [],
+   "fq": [
+    "상가 셀프 인테리어로 페인트칠은 직접 해도 되나요?",
+    "셀프로 한 부분에 하자가 생기면 시공사가 고쳐 주나요?",
+    "셀프 인테리어를 하면 공사 기간이 늘어나나요?"
+   ],
    "sum": 3
   },
   {

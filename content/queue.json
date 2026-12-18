@@ -571,8 +571,10 @@
       "category": "interior",
       "keyword": "강남 상가 인테리어",
       "angle": "관리사무소 공사 승인 서류(도면·공정표), 공사 가능 시간, 자재 반입·보양, 간판 규정, 원상복구를 계약 전에 확인하는 순서. 건물마다 다르다는 점을 분명히 하고 인허가·소방·전기 용량은 별도 확인. 지역 페이지 /area/gangnam 과 /journal/lease-site-visit-checklist 연결. 태그 앞쪽에 강남, 상가 인테리어",
-      "status": "pending",
-      "addedAt": "2026-12-17T21:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-17T21:00:00+09:00",
+      "publishedSlug": "gangnam-commercial-interior-building-approval",
+      "publishedAt": "2026-12-18T10:00:00+09:00"
     },
     {
       "id": "q68",
