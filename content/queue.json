@@ -582,8 +582,10 @@
       "category": "startup",
       "keyword": "인테리어 업체 추천",
       "angle": "지인·커뮤니티·플랫폼 추천을 받았을 때 실제 시공 사진과 투시도 구분, 같은 업종 경험, 공사 범위표와 견적 구조를 확인하는 법. 기존 글 interior-company-checklist 와 겹치지 않게 ‘추천받은 업체를 검증하는 상황’에 집중. 특정 업체·플랫폼 비방 금지. 태그 앞쪽에 인테리어 업체, 인테리어 견적",
-      "status": "pending",
-      "addedAt": "2026-12-17T21:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-17T21:00:00+09:00",
+      "publishedSlug": "interior-company-recommendation-verify",
+      "publishedAt": "2026-12-20T10:00:00+09:00"
     },
     {
       "id": "q69",

@@ -103,7 +103,7 @@
 - [숙박 시설 리모델링과 운영 (7편)](https://coremood.kr/journal/topic/stay): 모텔 리모델링 범위를 정하는 기준, 객실 사진과 예약 채널 준비까지 숙박 시설을 고치고 운영하는 분들을 위한 코어무드 저널 글을 모았습니다.
 - [사무실 인테리어와 이전 (8편)](https://coremood.kr/journal/topic/office): 사무실 인테리어 범위와 회의실 구성, 이전 석 달 전부터 챙길 일정까지 사무실을 새로 꾸미거나 옮기는 담당자를 위한 코어무드 저널 글을 모았습니다.
 - [리테일 매장과 쇼룸 (7편)](https://coremood.kr/journal/topic/retail): 진열과 조명, 굿즈와 포장재처럼 판매 공간에서 브랜드가 드러나는 지점을 다룬 코어무드 저널 글을 모았습니다. 리테일 매장과 쇼룸을 준비할 때 참고하세요.
-- [상가 인테리어 비용과 견적 (9편)](https://coremood.kr/journal/topic/cost): 평당 단가가 같아도 최종 금액이 달라지는 이유, 견적서를 항목별로 비교하는 법, 업체를 고르고 계약서를 확인하는 기준까지 계약 전에 읽어 둘 코어무드 저널 글을 모았습니다.
+- [상가 인테리어 비용과 견적 (10편)](https://coremood.kr/journal/topic/cost): 평당 단가가 같아도 최종 금액이 달라지는 이유, 견적서를 항목별로 비교하는 법, 업체를 고르고 계약서를 확인하는 기준까지 계약 전에 읽어 둘 코어무드 저널 글을 모았습니다.
 - [공사 기간과 자재, 설비 (21편)](https://coremood.kr/journal/topic/construction): 공사 기간과 공정 순서, 조명과 바닥재, 냉난방과 화장실, 음향까지 한 번 정하면 바꾸기 어려운 시공 항목을 다룬 코어무드 저널 글을 모았습니다.
 - [간판과 파사드, 매장 사인 (8편)](https://coremood.kr/journal/topic/facade): 횡단보도 건너편에서도 읽히는 간판, 매장 앞 3미터의 파사드, 손님이 묻기 전에 답하는 안내 사인까지 매장 바깥과 표지를 다룬 코어무드 저널 글을 모았습니다.
 - [오픈 마케팅과 네이버 플레이스 (14편)](https://coremood.kr/journal/topic/marketing): 네이버 플레이스 등록과 대표 사진, 리뷰 답글, 인스타그램과 숏폼, 블로그 체험단 시기까지 매장 오픈 전후에 순서대로 챙길 마케팅을 다룬 코어무드 저널 글을 모았습니다.
@@ -115,6 +115,7 @@
 
 ## 저널 최근 글
 
+- [인테리어 업체 추천을 받을 때, 후기보다 먼저 확인할 세 가지](https://coremood.kr/journal/interior-company-recommendation-verify): 지인이나 커뮤니티, 플랫폼에서 인테리어 업체를 추천받았을 때 후기보다 먼저 볼 것을 정리했습니다. 실제 시공 현장인지, 같은 업종을 해 봤는지, 견적 구조가 비교 가능한지 확인하는 법입니다.
 - [강남 상가 인테리어, 대형 빌딩 공사 승인부터 준비하는 순서](https://coremood.kr/journal/gangnam-commercial-interior-building-approval): 강남 대형 빌딩 상가는 관리사무소 공사 승인, 공사 가능 시간, 자재 반입, 간판 규정, 원상복구 범위가 일정과 비용을 먼저 정합니다. 계약 전부터 착공까지 무엇을 어떤 순서로 확인할지 정리했습니다.
 - [음식점 인테리어 비용, 주방 설비가 예산을 정하는 구조](https://coremood.kr/journal/restaurant-interior-cost-kitchen-equipment): 음식점 인테리어 비용은 홀 마감보다 배기 덕트, 그리스트랩, 주방 바닥 방수, 가스와 전기에서 크게 갈립니다. 견적 안내 기준으로 출발 금액을 잡고, 금액을 움직이는 설비 항목을 확인하는 순서를 정리했습니다.
 - [사무실 로비 디자인, 방문객이 처음 읽는 회사의 인상](https://coremood.kr/journal/office-lobby-design-first-impression): 사무실 로비를 꾸밀 때 로고 사인의 위치와 크기, 대기 자리, 조명, 회의실까지 가는 동선을 어떤 순서로 정하는지 정리했습니다. 방문 빈도에 맞춰 로비 예산을 나누는 기준도 함께 다룹니다.
@@ -144,11 +145,10 @@
 - [파사드 디자인, 매장 앞 3미터에서 손님이 정하는 것](https://coremood.kr/journal/facade-design-store-front-3m): 매장 파사드 디자인을 입구 폭, 유리면 처리, 간판과 조명의 관계, 밤 풍경으로 나눠 정리했습니다. 지나가던 사람이 문 앞에서 들어올지 말지 정하는 지점을 공사 전에 점검할 수 있습니다.
 - [셀프 인테리어 상가, 직접 할 공정과 맡길 공정 나누는 법](https://coremood.kr/journal/self-interior-store-diy-scope): 상가 셀프 인테리어에서 직접 해도 되는 공정과 전문 시공에 맡겨야 하는 공정을 나누는 기준을 정리했습니다. 공정 순서, 하자 책임, 일정이 밀릴 때 생기는 비용까지 미리 따져 볼 수 있습니다.
 - [상가 공용부 정비, 건물주가 먼저 손볼 수 있는 곳](https://coremood.kr/journal/commercial-building-common-area-fix): 예비 임차인이 호실보다 먼저 지나가는 건물 입구, 복도, 계단실, 층별 안내판을 어떤 순서로 정비할지 정리했습니다. 비용을 들일 곳과 청소로 끝낼 곳, 별도 확인이 필요한 항목을 구분해 드립니다.
-- [와인바 인테리어, 창업 전에 정할 조명과 좌석 높이](https://coremood.kr/journal/wine-bar-interior-lighting-seating): 와인바 인테리어에서 카운터석과 테이블석 비율, 좌석 높이, 와인 보관 위치, 조도와 음향을 공사 전에 어떻게 정하는지 정리했습니다. 업태에 맞는 공간 구성을 판단하는 기준을 알려 드립니다.
 
 ## Optional
 
 - [전체 내용 (llms-full.txt)](https://coremood.kr/llms-full.txt): 자주 묻는 질문 전문, 용어 풀이, 저널 글 전체 목록과 핵심 요약
-- [저널 전체 글](https://coremood.kr/journal/): 브랜딩, 인테리어, 마케팅, 창업, 공간 비즈니스 글 79편
+- [저널 전체 글](https://coremood.kr/journal/): 브랜딩, 인테리어, 마케팅, 창업, 공간 비즈니스 글 80편
 - [RSS](https://coremood.kr/feed.xml)
 - [사이트맵](https://coremood.kr/sitemap.xml)
