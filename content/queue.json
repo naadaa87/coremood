@@ -593,8 +593,10 @@
       "category": "marketing",
       "keyword": "네이버 AI 브리핑",
       "angle": "AI 브리핑·AI탭이 플레이스 정보와 블로그·카페 후기를 근거로 쓴다는 점(네이버 공개 자료로 최신 내용 확인 후 출처 명시), 플레이스 정보 정확도, 실제 손님 후기 요청 방법, 블로그 글 구조. 노출을 약속하지 않고, 대가성 후기 등 정책 위반은 하지 말라고 안내. 태그 앞쪽에 네이버 플레이스, 리뷰",
-      "status": "pending",
-      "addedAt": "2026-12-17T21:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-17T21:00:00+09:00",
+      "publishedSlug": "naver-ai-briefing-store-information",
+      "publishedAt": "2026-12-21T10:00:00+09:00"
     },
     {
       "id": "q70",

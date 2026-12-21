@@ -1,6 +1,36 @@
 {
- "updated": "2026-12-20T01:00:00.000Z",
+ "updated": "2026-12-21T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "naver-ai-briefing-store-information",
+   "title": "네이버 AI 브리핑에 매장이 소개되려면, 운영자가 할 수 있는 일",
+   "date": "2026-12-21T10:00:00+09:00",
+   "updated": "",
+   "category": "marketing",
+   "keyword": "네이버 AI 브리핑",
+   "tags": [
+    "네이버 플레이스",
+    "리뷰",
+    "블로그 체험단",
+    "카페",
+    "음식점"
+   ],
+   "description": "네이버 AI 브리핑과 AI탭이 매장을 설명할 때 무엇을 근거로 삼는지, 운영자가 플레이스 정보와 손님 후기, 블로그 글에서 손볼 수 있는 부분과 하지 말아야 할 일을 정리했습니다.",
+   "cover": "/assets/img/s-content.webp",
+   "coverAlt": "간접 조명이 들어간 선반과 석재 테이블 위에 스탠드 조명과 화병을 놓은 매장 디테일",
+   "og": "/assets/img/og/naver-ai-briefing-store-information.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3459,
+   "status": "live",
+   "file": "content/posts/naver-ai-briefing-store-information.md",
+   "fq": [
+    "네이버 AI 브리핑에 우리 매장 설명이 틀리게 나오면 고칠 수 있나요?",
+    "리뷰가 적은 신규 매장은 AI 브리핑에 불리한가요?",
+    "AI 브리핑 노출을 위해 따로 신청해야 하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "interior-company-recommendation-verify",
    "title": "인테리어 업체 추천을 받을 때, 후기보다 먼저 확인할 세 가지",
@@ -756,7 +786,7 @@
    "slug": "regular-customer-space-design",
    "title": "단골 만들기, 쿠폰보다 먼저 공간에 심어 둘 재방문 장치",
    "date": "2026-11-23T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-21T10:00:00+09:00",
    "category": "marketing",
    "keyword": "단골 만들기",
    "tags": [
@@ -771,11 +801,15 @@
    "coverAlt": "스톤 테이블과 브론즈 조명이 놓인 라운지형 카페 좌석",
    "og": "/assets/img/og/regular-customer-space-design.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3373,
+   "minutes": 8,
+   "chars": 3787,
    "status": "live",
    "file": "content/posts/regular-customer-space-design.md",
-   "fq": [],
+   "fq": [
+    "단골을 만들려면 스탬프 쿠폰부터 시작해야 하나요?",
+    "공사 없이도 재방문 장치를 만들 수 있나요?",
+    "단골이 있는 매장을 리뉴얼할 때 무엇을 조심해야 하나요?"
+   ],
    "sum": 3
   },
   {
