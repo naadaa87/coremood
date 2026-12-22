@@ -151,6 +151,11 @@ CSS나 JS를 고쳤다면 `assets/js/cm-render.js` 의 `ASSET_V` 값을 바꿔 �
 | 외부 채널 | 관리자 저널 글 편집 화면의 **블로그용 원고 복사 · 인스타그램 캡션 복사**(전문 대신 요약·소제목별 첫 문단·FAQ·원문 링크로 줄인 원고), 상담 문의 ‘계약·종료’ 건의 **후기 요청 문구**, 설정 점검 ‘4-1. 외부 채널 · AI 검색 노출’ 체크리스트 |
 | 상담 전환 | 모든 페이지 하단 버튼과 지역 페이지에서 **무료 공간 진단**(`/contact?type=diagnosis`) — 상담 문의 유형 ‘무료 공간 진단’으로 접수 |
 
+| 톤앤매너별 페이지 | `/style/` 와 7개 페이지 — 글은 `data/styles.json`, 사진·설명은 `data/archive.json`(family 가 같은 것). 사진 전체에 설명(alt)과 ImageGallery 구조화 데이터 |
+| 비용 표 | `/estimate` 의 업종별·면적별 표와 업종 페이지의 평수별 표는 `cm-render.js` 의 `EST_GRADES`·`EST_BIZ` 로 만듭니다. 계산기(`main.js`)와 값이 다르면 점검에서 오류 |
+| 주소 규칙 | 조건은 `?` 대신 `#` 로 붙입니다(`/estimate#biz=cafe`, `/contact#type=diagnosis`, `/search#q=조명`). 예전 `?` 주소도 동작합니다 |
+| 글꼴 · 사진 | `scripts/fonts.py` 가 글꼴을 네 조각으로 나눔(`assets/fonts/Pretendard-1~4.woff2`). 폭 900px 넘는 사진은 `이름-720.webp` 를 함께 두면 휴대폰에서 작은 것을 받음 |
+
 원본을 고치는 곳
 
 - 주제 허브: `data/topics.json` (주제 추가·이름·설명·묶는 단어)

@@ -15,6 +15,7 @@ const FAQ_FROM = "2026-11-27"; // 이 날짜부터 발행하는 글은 :::faq �
 const readJson = (f, fb) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")); } catch (e) { return fb; } };
 const topicsDoc = readJson("data/topics.json", { topics: [] });
 const glossaryDoc = readJson("data/glossary.json", { groups: [] });
+const stylesDoc = readJson("data/styles.json", { styles: [] });
 CM.setData({ topics: topicsDoc, glossary: glossaryDoc });
 
 function listMd(dir) {
@@ -25,12 +26,13 @@ function listMd(dir) {
 
 // 유효한 내부 경로
 function knownRoutes() {
-  const set = new Set(["/area/", "/team", "/", "/about", "/team", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
+  const set = new Set(["/area/", "/style/", "/team", "/", "/about", "/team", "/services", "/portfolio", "/process", "/estimate", "/contact", "/join", "/faq", "/glossary", "/search", "/industries/", "/journal/", "/feed.xml"]);
   // 주제 허브: 글이 TOPIC_MIN 편 이상 묶여 실제로 만들어지는 주제만
   const metas = listMd("content/posts").map((f) => { const d = CM.parseFront(fs.readFileSync(f, "utf8")); return CM.postMeta(path.basename(f, ".md"), d.data, d.body); }).filter((m) => !m.draft);
   CM.liveTopics({ posts: metas }).forEach((o) => set.add(CM.topicUrl(o.t)));
   CM.INDUSTRIES.forEach((x) => set.add("/industries/" + x.slug));
   listMd("content/areas").forEach((f) => set.add("/area/" + path.basename(f, ".md")));
+  (stylesDoc.styles || []).forEach((s) => set.add("/style/" + s.slug));
   CM.CAT_ORDER.forEach((k) => set.add("/journal/category/" + k));
   listMd("content/posts").forEach((f) => set.add("/journal/" + path.basename(f, ".md")));
   try {
@@ -163,7 +165,22 @@ function checkData(routes) {
   try {
     const js = fs.readFileSync(path.join(ROOT, "assets/js/main.js"), "utf8");
     CM.EST_GRADES.forEach(([name, price]) => { if (!new RegExp('\\["' + name + '",\\s*' + price + ",").test(js)) errs.push(`견적 기준 불일치: ${name} ${price}만 원 (assets/js/main.js 의 GRADE 와 cm-render.js 의 EST_GRADES 를 맞춰 주세요)`); });
+    CM.EST_BIZ.forEach(([k, name, coef]) => {
+      const m = js.match(new RegExp("\\b" + k + ': \\["([^"]+)", ([\\d.]+)\\]'));
+      if (!m || m[1] !== name || Number(m[2]) !== coef) errs.push(`업종 계수 불일치: ${name} ${coef} (assets/js/main.js 의 BIZ 와 cm-render.js 의 EST_BIZ 를 맞춰 주세요)`);
+    });
   } catch (e) { /* main.js 없음 */ }
+  // 톤앤매너 페이지
+  const archiveDoc = readJson("data/archive.json", { items: [] });
+  (stylesDoc.styles || []).forEach((s) => {
+    ["key", "slug", "name", "title", "h1", "keyword", "description", "lead", "body"].forEach((k) => { if (!s[k]) errs.push(`styles.json: ${s.slug} 에 ${k} 가 없습니다`); });
+    if (!archiveDoc.items.some((x) => x.family === s.key)) errs.push(`styles.json: ${s.slug} 에 해당하는 사진(archive.json family ${s.key})이 없습니다`);
+    if (s.description && (s.description.length < 60 || s.description.length > 170)) errs.push(`styles.json: ${s.slug} description ${s.description.length}자 (60~170자)`);
+    [...String(s.body || "").matchAll(/\]\((\/[^)\s#?]*)/g)].forEach((m) => { if (!linkOk(m[1])) errs.push(`styles.json: ${s.slug} 의 없는 링크 ${m[1]}`); });
+    if (/인허가|소방|전기\s*용량/.test(s.body || "") && !/별도\s*(의\s*)?확인/.test(s.body)) errs.push(`styles.json: ${s.slug} — 인허가·소방·전기 용량은 ‘별도 확인’으로 안내`);
+  });
+  scan("styles.json", stylesDoc);
+  scan("cases.json", readJson("data/cases.json", {}));
   return errs;
 }
 

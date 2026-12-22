@@ -132,6 +132,7 @@ const statics = Object.entries(pageMeta).filter(([, meta]) => fs.existsSync(P(me
 /* ---------- 검색·AI 대응에 쓰는 공용 데이터 ---------- */
 const topicsDoc = readJson("data/topics.json", { topics: [] });
 const glossary = readJson("data/glossary.json", { groups: [] });
+const styles = readJson("data/styles.json", { styles: [] });
 const digest = {}, bodies = {};
 live.forEach((p) => { digest[p.meta.slug] = CM.digest(p.body); bodies[p.meta.slug] = p.body; });
 const faqPage = pages.find((x) => x.data.slug === "faq");
@@ -157,9 +158,11 @@ touch("/industries/", inds.map((x) => [x.data.slug, x.data.title, x.data.lead, x
 touch("/glossary", JSON.stringify(glossary.groups));
 if (archive) touch("/portfolio", stripPartials((statics.find((x) => x.key === "portfolio") || { html: "" }).html) + JSON.stringify([archive.items, cases.map((c) => [c.slug, c.title, c.summary, c.draft])]));
 CM.liveCases(ctx).forEach((c) => touch(CM.caseUrl(c), JSON.stringify(c)));
+(styles.styles || []).forEach((s) => touch("/style/" + s.slug, JSON.stringify([s, ((archive || {}).items || []).filter((x) => x.family === s.key)])));
+touch("/style/", JSON.stringify((styles.styles || []).map((s) => [s.slug, s.title, s.lead])));
 
 CM.setData({
-  topics: topicsDoc, glossary, channels: site.channels || {}, dims, lastmod, digest, bodies, archive, cases,
+  topics: topicsDoc, glossary, styles, channels: site.channels || {}, dims, lastmod, digest, bodies, archive, cases,
   industries: inds.map((x) => ({ slug: x.data.slug, title: x.data.title, keyword: x.data.keyword, lead: x.data.lead || "", description: x.data.description || "", hero: x.data.hero || "" })),
   pages: pageMeta,
   areas: areas.map((x) => Object.assign({}, x.data, { digest: CM.digest(x.body) })),
@@ -206,6 +209,13 @@ write("industries/index.html", CM.renderIndustriesIndex(inds.map((x) => x.data),
 /* ---------- 지역 페이지 (/area/) ---------- */
 areas.forEach((x) => write("area/" + x.data.slug + ".html", CM.renderArea(x.data, x.body, ctx)));
 if (areas.length) write("area/index.html", CM.renderAreasIndex(ctx));
+
+/* ---------- 톤앤매너별 페이지 (/style/) ---------- */
+if (archive && (styles.styles || []).length) {
+  const okStyles = styles.styles.filter((s) => CM.styleItems(s, ctx).length);
+  okStyles.forEach((s) => write("style/" + s.slug + ".html", CM.renderStyle(s, ctx)));
+  write("style/index.html", CM.renderStylesIndex(ctx));
+}
 
 /* ---------- generic pages (faq 등) · 용어 사전 · 검색 ---------- */
 pages.forEach((x) => write(x.data.slug + ".html", CM.renderPage(x.data, x.body, ctx)));

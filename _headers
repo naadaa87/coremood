@@ -39,3 +39,13 @@
 
 /search
   X-Robots-Tag: noindex, follow
+
+# 임시 주소(pages.dev)는 검색에 나오지 않게 합니다. 정식 주소는 https://coremood.kr 하나입니다
+https://coremood.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.coremood.pages.dev/*
+  X-Robots-Tag: noindex
+
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8

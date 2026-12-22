@@ -191,7 +191,10 @@
     beauty: ["미용 · 뷰티", .96], stay: ["숙박 · 스테이", 1.35],
     party: ["파티룸 · 스튜디오", .9]
   };
+  // 주소 뒤 조건은 # 로 붙입니다 (예: /estimate#biz=cafe). 검색엔진이 같은 페이지를 여러 주소로 보지 않게 하기 위해서입니다. 예전 ? 주소도 그대로 읽습니다.
   var QS = new URLSearchParams(location.search);
+  if (/^#[a-z]+=/.test(location.hash)) new URLSearchParams(location.hash.slice(1)).forEach(function (v, k) { if (!QS.has(k)) QS.set(k, v); });
+  window.addEventListener("hashchange", function () { if (/^#(type|biz|ref|q)=/.test(location.hash)) location.reload(); });
 
   /* ---------- estimate calculator ---------- */
   var est = $("[data-est]");
@@ -236,7 +239,7 @@
       $("[data-est-bar]").style.transform = "scaleX(" + pct.toFixed(3) + ")";
       var link = $("[data-est-link]");
       if (link) {
-        link.href = "/contact?biz=" + encodeURIComponent(state.biz) +
+        link.href = "/contact#biz=" + encodeURIComponent(state.biz) +
           "&grade=" + encodeURIComponent(g[0]) + "&area=" + state.area;
       }
     };
@@ -415,7 +418,7 @@
     window.location.href = "mailto:spaceblank0100@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(L);
   }
   function sendInquiry(data) {
-    data.page = location.pathname + location.search;
+    data.page = location.pathname + location.search + (/^#[a-z]+=/.test(location.hash) ? location.hash : "");
     data.landing = SRC.landing; data.ref = SRC.ref; data.utm = SRC.utm;
     return fetch("/api/inquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return { ok: false, reason: "http-" + r.status }; }); })
@@ -698,14 +701,14 @@
         $("[data-arc-items]", abox).innerHTML = (cur.items || []).map(function (t) { return '<span class="tag">' + aEsc(t) + "</span>"; }).join("");
         var lk = $("[data-arc-link]", abox);
         if (cur.link) { lk.href = cur.link; lk.hidden = false; } else { lk.hidden = true; }
-        $("[data-arc-cta]", abox).href = "/contact?biz=" + (cur.biz || "party");
+        $("[data-arc-cta]", abox).href = "/contact#biz=" + (cur.biz || "party");
         show(0);
         abox.hidden = false;
         document.documentElement.style.overflow = "hidden";
         $(".arcbox__b", abox).scrollTop = 0;
         abox.querySelector(".arcbox__box").scrollTop = 0;
         $(".arcbox__x", abox).focus();
-        try { history.replaceState(null, "", location.pathname + "?ref=" + cur.k + "#archive"); } catch (e) {}
+        try { history.replaceState(null, "", location.pathname + "#ref=" + cur.k); } catch (e) {}
       };
       var close = function () {
         abox.hidden = true;
@@ -743,10 +746,11 @@
         tx = null;
         if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
       });
-      var ref = new URLSearchParams(location.search).get("ref");
+      var ref = QS.get("ref");
       if (ref && byKey[ref]) {
         var rc = $('.acard[data-arc="' + ref + '"]', arc);
         if (rc && rc.hidden) { expanded = true; paint(); }
+        arc.scrollIntoView();
         open(ref, rc);
       }
     }
@@ -852,7 +856,7 @@
     };
     var sRun = function (q, track) {
       q = String(q || "").replace(/\s+/g, " ").trim();
-      try { history.replaceState(null, "", q ? "/search?q=" + encodeURIComponent(q) : "/search"); } catch (e) {}
+      try { history.replaceState(null, "", q ? "/search#q=" + encodeURIComponent(q) : "/search"); } catch (e) {}
       if (!q) { sOut.innerHTML = ""; sCount.hidden = true; sEmpty.hidden = true; if (sBrowse) sBrowse.hidden = false; return; }
       sLoad().then(function (list) {
         var words = q.toLowerCase().split(" ").filter(Boolean).slice(0, 6), whole = squash(q);

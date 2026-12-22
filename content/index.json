@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T01:00:00.000Z",
+ "updated": "2026-12-22T16:04:21.841Z",
  "posts": [
   {
    "slug": "branding-interior-one-team",
@@ -737,7 +737,7 @@
    "slug": "store-information-sign-design",
    "title": "매장 사인물 디자인, 손님이 묻기 전에 답하는 안내 사인",
    "date": "2026-11-26T10:00:00+09:00",
-   "updated": "",
+   "updated": "2026-12-23T01:00:00+09:00",
    "category": "branding",
    "keyword": "매장 사인물",
    "tags": [
@@ -752,18 +752,22 @@
    "coverAlt": "석재와 브론즈 사이니지로 정리한 기업 로비",
    "og": "/assets/img/og/store-information-sign-design.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3379,
+   "minutes": 8,
+   "chars": 3678,
    "status": "live",
    "file": "content/posts/store-information-sign-design.md",
-   "fq": [],
+   "fq": [
+    "매장 안내 사인은 공사 전에 정해야 하나요?",
+    "로고 서체를 안내 사인에도 그대로 써도 되나요?",
+    "와이파이나 영업시간처럼 자주 바뀌는 안내는 어떻게 만드나요?"
+   ],
    "sum": 3
   },
   {
    "slug": "store-mood-change-without-renovation",
    "title": "매장 분위기 바꾸기, 큰 공사 없이 시즌 리뉴얼하는 범위",
    "date": "2026-11-25T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-23T01:00:00+09:00",
    "category": "business",
    "keyword": "매장 분위기 바꾸기",
    "tags": [
@@ -778,11 +782,15 @@
    "coverAlt": "따뜻한 조명이 비추는 미니멀 선반",
    "og": "/assets/img/og/store-mood-change-without-renovation.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3309,
+   "minutes": 8,
+   "chars": 3611,
    "status": "live",
    "file": "content/posts/store-mood-change-without-renovation.md",
-   "fq": [],
+   "fq": [
+    "공사 없이 매장 분위기를 바꾸려면 무엇부터 바꾸나요?",
+    "조명을 추가할 때 전기 공사가 필요한가요?",
+    "음식점에도 패브릭을 써도 되나요?"
+   ],
    "sum": 3
   },
   {
