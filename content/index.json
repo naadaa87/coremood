@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-21T01:00:00.000Z",
+ "updated": "2026-12-22T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "branding-interior-one-team",
+   "title": "브랜딩 인테리어, 한 팀에 맡기면 달라지는 것",
+   "date": "2026-12-22T10:00:00+09:00",
+   "updated": "",
+   "category": "branding",
+   "keyword": "브랜딩 인테리어",
+   "tags": [
+    "공간 브랜딩",
+    "톤앤매너",
+    "간판",
+    "메뉴판"
+   ],
+   "description": "브랜딩과 인테리어를 한 팀에 맡길 때와 따로 맡길 때 어디서 차이가 나는지, 간판 색과 실내 톤, 메뉴판과 조명처럼 자주 어긋나는 지점과 계약 전에 확인할 것을 정리했습니다.",
+   "cover": "/assets/img/m-core.webp",
+   "coverAlt": "건축 자재 샘플과 도면을 펼쳐 둔 무드보드",
+   "og": "/assets/img/og/branding-interior-one-team.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3762,
+   "status": "live",
+   "file": "content/posts/branding-interior-one-team.md",
+   "fq": [
+    "브랜딩과 인테리어를 한 업체에 맡기면 비용이 더 저렴한가요?",
+    "로고가 이미 있는데 인테리어만 맡겨도 되나요?",
+    "브랜딩은 인테리어보다 얼마나 먼저 시작해야 하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "naver-ai-briefing-store-information",
    "title": "네이버 AI 브리핑에 매장이 소개되려면, 운영자가 할 수 있는 일",
@@ -760,7 +789,7 @@
    "slug": "self-photo-studio-booth-lighting",
    "title": "셀프 사진관 창업, 부스 배치와 조명부터 정해야 하는 이유",
    "date": "2026-11-24T10:00:00+09:00",
-   "updated": "2026-11-26T23:50:00+09:00",
+   "updated": "2026-12-22T10:00:00+09:00",
    "category": "startup",
    "keyword": "셀프 사진관 창업",
    "tags": [
@@ -775,11 +804,15 @@
    "coverAlt": "트랙 조명 아래 삼각대 카메라와 꽃 장식을 둔 화이트 톤 스튜디오",
    "og": "/assets/img/og/self-photo-studio-booth-lighting.jpg",
    "draft": false,
-   "minutes": 7,
-   "chars": 3424,
+   "minutes": 8,
+   "chars": 3804,
    "status": "live",
    "file": "content/posts/self-photo-studio-booth-lighting.md",
-   "fq": [],
+   "fq": [
+    "셀프 사진관 부스는 몇 개를 넣는 게 좋나요?",
+    "셀프 사진관 부스 조명은 어떻게 세팅하나요?",
+    "무인 셀프 사진관에서 소품 관리는 어떻게 하나요?"
+   ],
    "sum": 3
   },
   {

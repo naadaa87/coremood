@@ -604,8 +604,10 @@
       "category": "branding",
       "keyword": "브랜딩 인테리어",
       "angle": "컨셉 한 문장이 로고·컬러·마감재·간판·가구까지 이어질 때 생기는 차이, 따로 맡길 때 자주 생기는 어긋남(간판 색과 실내 톤, 메뉴판과 조명), 한 팀에 맡겨도 확인할 점. 과장·보장 금지. 서비스 페이지 /services 연결. 태그 앞쪽에 공간 브랜딩, 톤앤매너",
-      "status": "pending",
-      "addedAt": "2026-12-17T21:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-17T21:00:00+09:00",
+      "publishedSlug": "branding-interior-one-team",
+      "publishedAt": "2026-12-22T10:00:00+09:00"
     },
     {
       "id": "q71",
