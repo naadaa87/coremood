@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-22T16:05:27.092Z",
+ "updated": "2026-12-23T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "office-to-stay-remodeling-bathroom-first",
+   "title": "숙박 리모델링, 사무실을 객실로 바꿀 때 화장실부터 정하는 이유",
+   "date": "2026-12-23T10:00:00+09:00",
+   "updated": "",
+   "category": "business",
+   "keyword": "숙박 리모델링",
+   "tags": [
+    "숙박 리모델링",
+    "숙박",
+    "화장실",
+    "리모델링"
+   ],
+   "description": "사무 공간을 객실로 바꾸는 숙박 리모델링은 벽 위치보다 화장실 배관이 닿는 자리를 먼저 정해야 합니다. 확인 순서, 객실 배치, 방음 시점, 비용 기준을 천안 현장 기준으로 정리했습니다.",
+   "cover": "/assets/img/ba-stay-after.webp",
+   "coverAlt": "헤링본 무늬 우드 바닥과 원목 식탁, 우드 슬랫 벽이 있는 숙박시설 객실",
+   "og": "/assets/img/og/office-to-stay-remodeling-bathroom-first.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3150,
+   "status": "live",
+   "file": "content/posts/office-to-stay-remodeling-bathroom-first.md",
+   "fq": [
+    "사무실을 숙박시설로 바꾸는 공사는 얼마나 걸리나요?",
+    "객실마다 화장실을 꼭 넣어야 하나요?",
+    "기존 칸막이 벽을 그대로 객실 벽으로 써도 되나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "branding-interior-one-team",
    "title": "브랜딩 인테리어, 한 팀에 맡기면 달라지는 것",

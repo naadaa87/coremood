@@ -615,8 +615,10 @@
       "category": "business",
       "keyword": "숙박 리모델링",
       "angle": "/projects/cheonan-stay-remodeling 현장 기준: 사무 공간 한 층, ALC 벽과 방음, 객실마다 화장실, 11개 공정. 배관이 닿는 위치 → 객실 배치 → 방음 순서. 건축물 용도·소방·피난은 별도 확인. 태그 앞쪽에 숙박 리모델링, 숙박",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "publishedSlug": "office-to-stay-remodeling-bathroom-first",
+      "publishedAt": "2026-12-23T10:00:00+09:00"
     },
     {
       "id": "q71",
