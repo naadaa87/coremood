@@ -626,8 +626,10 @@
       "category": "interior",
       "keyword": "카페 테라스 인테리어",
       "angle": "테라스 바닥·차양·조명·난방, 실내와 이어지는 동선, 계절별 운영, 외부 공간 사용 가능 여부는 건물·관할 규정에 따라 별도 확인. 인천 카페 사례 /projects/incheon-cafe 와 /area/gyeonggi-incheon 연결. 태그 앞쪽에 카페 인테리어, 테라스",
-      "status": "pending",
-      "addedAt": "2026-12-17T21:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-17T21:00:00+09:00",
+      "publishedSlug": "cafe-terrace-interior-outdoor-seating",
+      "publishedAt": "2026-12-24T10:00:00+09:00"
     },
     {
       "id": "q73",

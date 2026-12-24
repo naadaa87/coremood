@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-23T01:00:00.000Z",
+ "updated": "2026-12-24T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "cafe-terrace-interior-outdoor-seating",
+   "title": "카페 테라스 인테리어, 외부 좌석을 매장처럼 쓰는 법",
+   "date": "2026-12-24T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "카페 테라스 인테리어",
+   "tags": [
+    "카페 인테리어",
+    "테라스",
+    "카페",
+    "바닥"
+   ],
+   "description": "카페 테라스 인테리어는 의자를 내놓기 전에 사용 가능 여부, 바닥, 그늘, 저녁 조명, 실내 동선을 차례로 정해야 합니다. 인천 카페 현장을 기준으로 외부 좌석을 계절 내내 쓰는 순서를 정리했습니다.",
+   "cover": "/assets/img/p-rooftop-w.webp",
+   "coverAlt": "해 질 녘 도심 전망 아래 붙박이 소파와 바닥 간접 조명, 유리 난간이 있는 루프톱 테라스",
+   "og": "/assets/img/og/cafe-terrace-interior-outdoor-seating.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3445,
+   "status": "live",
+   "file": "content/posts/cafe-terrace-interior-outdoor-seating.md",
+   "fq": [
+    "카페 테라스는 겨울에도 쓸 수 있나요?",
+    "테라스 공사는 실내 공사와 같이 해야 하나요?",
+    "테라스 바닥은 우드 데크와 인조 잔디 중 무엇이 나을까요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "office-to-stay-remodeling-bathroom-first",
    "title": "숙박 리모델링, 사무실을 객실로 바꿀 때 화장실부터 정하는 이유",
