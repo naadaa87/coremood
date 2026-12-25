@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-24T01:00:00.000Z",
+ "updated": "2026-12-25T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "billiard-hall-interior-table-lighting",
+   "title": "당구장 인테리어, 테이블 자리와 조명을 먼저 정하는 순서",
+   "date": "2026-12-25T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "당구장 인테리어",
+   "tags": [
+    "조명",
+    "당구장",
+    "당구장 창업",
+    "동선"
+   ],
+   "description": "당구장 인테리어는 마감재보다 당구대 자리와 테이블 조명을 먼저 정해야 합니다. 화성 당구장 현장을 기준으로 큐를 쓰는 범위와 통로, 어두운 벽과 천장, 대기 좌석과 제조실을 정하는 순서를 정리했습니다.",
+   "cover": "/assets/img/ba-billiard-after.webp",
+   "coverAlt": "어두운 천장 아래 당구대마다 사각 조명이 켜진 당구장 내부",
+   "og": "/assets/img/og/billiard-hall-interior-table-lighting.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3803,
+   "status": "live",
+   "file": "content/posts/billiard-hall-interior-table-lighting.md",
+   "fq": [
+    "당구장 인테리어 비용은 어떻게 정해지나요?",
+    "기존 당구장을 리뉴얼할 때도 테이블 배치부터 다시 봐야 하나요?",
+    "당구장 바닥은 어두운 색이 낫지 않나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "cafe-terrace-interior-outdoor-seating",
    "title": "카페 테라스 인테리어, 외부 좌석을 매장처럼 쓰는 법",

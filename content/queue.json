@@ -637,8 +637,10 @@
       "category": "interior",
       "keyword": "당구장 인테리어",
       "angle": "/projects/hwaseong-billiard-hall 현장 기준: 큐 쓰는 범위와 통로, 어두운 천장·벽과 테이블 조명, 대기 벤치, 음료 제조실, 흡연실은 별도 확인. 태그 앞쪽에 조명, 당구장",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "publishedSlug": "billiard-hall-interior-table-lighting",
+      "publishedAt": "2026-12-25T10:00:00+09:00"
     },
     {
       "id": "q52",
