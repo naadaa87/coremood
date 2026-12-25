@@ -1158,3 +1158,65 @@ table{border-collapse:collapse;width:100%}
 .sref .cgal__i{position:relative;display:block;overflow:hidden;background:var(--sand);aspect-ratio:4/3;cursor:zoom-in}
 .cgal__tag{position:absolute;left:8px;bottom:8px;background:rgba(46,38,32,.82);color:#fff;font-size:.72rem;padding:3px 8px}
 @media(max-width:900px){.sref{grid-template-columns:1fr;position:static}}
+
+/* ---------- 홈: 핵심 문구 · 비용 기준 · 진행 단계 · 대상별 링크 (2026-12) ---------- */
+.hero__kw{display:block;font-size:.8rem;font-weight:500;letter-spacing:.02em;line-height:1.5;color:var(--olive);margin-bottom:1.5em}
+.hero__note{font-size:.84rem;line-height:1.75;color:var(--ink-70);max-width:46ch;margin-top:1.4em}
+.hero__note a{color:var(--olive-deep);border-bottom:1px solid var(--line-2);white-space:nowrap}
+.hero__note a:hover{border-color:var(--olive)}
+.flow__t .h3 a{border-bottom:1px solid transparent;transition:border-color .25s,color .25s}
+.flow__t .h3 a:hover{color:var(--olive);border-color:var(--olive)}
+.hcost{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line-2)}
+.hcost__i{padding:22px 18px 24px 0;border-bottom:1px solid var(--line-2)}
+.hcost__i+.hcost__i{padding-left:18px;border-left:1px solid var(--line-2)}
+.hcost__k{font-family:var(--ff-en);font-size:.95rem;color:var(--taupe);display:block;margin-bottom:.9em}
+.hcost__t{display:block;font-size:.98rem;font-weight:600;letter-spacing:-.025em;margin-bottom:.5em}
+.hcost__v{font-size:clamp(1.15rem,1.8vw,1.5rem);font-weight:600;letter-spacing:-.04em;line-height:1.3}
+.hcost__v small{font-size:.58em;font-weight:500;letter-spacing:-.02em;color:var(--ink-70);margin-left:.25em}
+.hsteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line-2)}
+.hsteps__i{position:relative;padding:22px 18px 24px 0;border-bottom:1px solid var(--line)}
+.hsteps__i:not(:nth-child(4n+1)){padding-left:18px;border-left:1px solid var(--line)}
+.hsteps__n{font-family:var(--ff-en);font-size:.95rem;color:var(--taupe);display:block;margin-bottom:.9em}
+.hsteps__t{display:block;font-size:.98rem;font-weight:600;letter-spacing:-.025em;line-height:1.45}
+.hsteps__m{display:block;font-size:.78rem;color:var(--taupe);margin-top:.45em}
+.hsteps__f{display:inline-block;margin-top:.8em;padding:.25em .7em;font-size:.72rem;font-weight:600;letter-spacing:-.01em;color:var(--olive-deep);background:var(--olive-soft)}
+a.card--link{color:inherit}
+a.card--link:hover{border-color:var(--olive)}
+a.card--link .card__m{color:var(--olive-deep);font-weight:500}
+@media(max-width:900px){
+  .hcost{grid-template-columns:repeat(3,1fr)}
+  .hcost__i:nth-child(4){padding-left:0;border-left:0}
+  .hsteps{grid-template-columns:repeat(2,1fr)}
+  .hsteps__i:not(:nth-child(4n+1)){padding-left:0;border-left:0}
+  .hsteps__i:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+}
+@media(max-width:640px){
+  .hero__kw{margin-bottom:1.2em}
+  .hcost{grid-template-columns:repeat(2,1fr)}
+  .hcost__i:nth-child(n){padding-left:0;border-left:0}
+  .hcost__i:nth-child(even){padding-left:16px;border-left:1px solid var(--line-2)}
+  .hcost__i:last-child{grid-column:1/-1}
+}
+
+/* ---------- 상담 신청서: 선택 항목 접기 · 접수 완료 안내 (2026-12) ---------- */
+.fmore{border-bottom:1px solid var(--line)}
+.fmore>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:.4em 1.2em;padding:18px 34px 18px 0;position:relative}
+.fmore>summary::-webkit-details-marker{display:none}
+.fmore>summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;border-right:1.5px solid var(--ink-70);border-bottom:1.5px solid var(--ink-70);transform:translateY(-70%) rotate(45deg);transition:transform .3s var(--ease)}
+.fmore[open]>summary::after{transform:translateY(-25%) rotate(-135deg)}
+.fmore__t{font-size:.9rem;font-weight:600;letter-spacing:-.02em}
+.fmore__t small{font-size:.76rem;font-weight:500;color:var(--olive);margin-left:.4em}
+.fmore__d{font-size:.8rem;color:var(--taupe)}
+.fmore[open]>summary{border-bottom:1px solid var(--line)}
+.fmore .frow:last-child{border-bottom:0}
+.fdone{border:1px solid var(--line-2);background:var(--paper);padding:clamp(24px,3vw,40px);margin-top:8px}
+.fdone strong{display:block;font-size:1.25rem;font-weight:600;letter-spacing:-.035em;margin-bottom:.7em}
+.fdone p{font-size:.93rem;line-height:1.8;color:var(--ink-70);max-width:60ch}
+.fdone__steps{list-style:none;margin:1.4em 0;padding:0;border-top:1px solid var(--line)}
+.fdone__steps li{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line);font-size:.9rem;font-weight:500;letter-spacing:-.02em}
+.fdone__steps span{font-family:var(--ff-en);color:var(--olive);min-width:1em}
+.form[hidden]{display:none}
+.jsvc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:2.2em;padding-top:1.6em;border-top:1px solid var(--line)}
+.jsvc .label{margin-right:6px}
+.jsvc a{font-size:.84rem;font-weight:500;letter-spacing:-.02em;padding:.55em 1em;border:1px solid var(--line-2);background:var(--paper);transition:border-color .3s var(--ease)}
+.jsvc a:hover{border-color:var(--ink)}

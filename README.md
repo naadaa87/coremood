@@ -148,6 +148,8 @@ CSS나 JS를 고쳤다면 `assets/js/cm-render.js` 의 `ASSET_V` 값을 바꿔 �
 | 자동 알림 | 관리자에서 저장할 때, 그리고 매일 자동 발행 뒤에도 사이트맵에서 바뀐 주소를 찾아 IndexNow(네이버·빙)로 보냅니다 (`functions/_lib/indexnow.js`, 20분에 한 번 확인) |
 
 | 지역 페이지 | `/area/` 와 `/area/gangnam` · `/area/seoul` · `/area/gyeonggi-incheon` — 원본 `content/areas/*.md`. 지역별 진행 방식, 그 지역의 실제 시공 사례(`data/cases.json` 의 region 앞부분이 front matter `regions` 와 맞는 것), 평당 기준, FAQ. 구조화 데이터 Service(areaServed) + ItemList + FAQPage |
+| 서비스 상세 페이지 | `/services/concept` · `/services/branding` · `/services/space-design` · `/services/construction` · `/services/styling` · `/services/opening-marketing` — 원본 `content/services/*.md`(관리자 화면에서는 고칠 수 없고 파일을 직접 수정). 서비스별 범위·산출물·기간, 관련 시공 사례(front matter `cases`), FAQ. 구조화 데이터 Service + BreadcrumbList + FAQPage. `/services` 와 홈의 서비스 목록이 이 페이지로 연결됩니다 |
+| 홈 자동 블록 | 홈의 **비용 기준**(`<!--@home-cost-->`), **진행 절차 요약**(`<!--@home-process-->`), **자주 묻는 질문**(`<!--@home-faq-->`)은 빌드할 때 견적 기준 · 진행 절차 · `content/pages/faq.md` 에서 만들어 넣습니다. 홈 FAQ에 올릴 질문은 `assets/js/cm-render.js` 의 `HOME_FAQ` 에서 고르고, 홈에도 FAQPage 구조화 데이터가 들어갑니다 |
 | 외부 채널 | 관리자 저널 글 편집 화면의 **블로그용 원고 복사 · 인스타그램 캡션 복사**(전문 대신 요약·소제목별 첫 문단·FAQ·원문 링크로 줄인 원고), 상담 문의 ‘계약·종료’ 건의 **후기 요청 문구**, 설정 점검 ‘4-1. 외부 채널 · AI 검색 노출’ 체크리스트 |
 | 상담 전환 | 모든 페이지 하단 버튼과 지역 페이지에서 **무료 공간 진단**(`/contact?type=diagnosis`) — 상담 문의 유형 ‘무료 공간 진단’으로 접수 |
 

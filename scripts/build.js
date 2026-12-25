@@ -126,6 +126,11 @@ const areas = listMd("content/areas").map((file) => {
   data.slug = data.slug || path.basename(file, ".md");
   return { data, body, file: path.relative(ROOT, file) };
 }).sort((a, b) => (a.data.order || 99) - (b.data.order || 99));
+const services = listMd("content/services").map((file) => {
+  const { data, body } = CM.parseFront(read(file));
+  data.slug = data.slug || path.basename(file, ".md");
+  return { data, body, file: path.relative(ROOT, file) };
+}).sort((a, b) => (a.data.order || 99) - (b.data.order || 99));
 const pageMeta = JSON.parse(read(P("data/pages.json"))).pages;
 const statics = Object.entries(pageMeta).filter(([, meta]) => fs.existsSync(P(meta.file))).map(([key, meta]) => ({ key, meta, html: read(P(meta.file)) }));
 
@@ -152,6 +157,7 @@ const stripPartials = (html) => html.replace(/^[\s\S]*?<\/head>/, "").replace(/<
 statics.forEach((x) => { if (!x.meta.noindex) touch(x.meta.path, stripPartials(x.html) + JSON.stringify([x.meta.title, x.meta.description])); });
 inds.forEach((x) => touch("/industries/" + x.data.slug, read(P(x.file))));
 pages.forEach((x) => touch("/" + x.data.slug, read(P(x.file))));
+services.forEach((x) => touch("/services/" + x.data.slug, read(P(x.file)) + JSON.stringify(cases.filter((c) => (x.data.cases || []).includes(c.slug)).map((c) => [c.slug, c.title, c.summary, c.draft]))));
 areas.forEach((x) => touch("/area/" + x.data.slug, read(P(x.file)) + JSON.stringify(cases.map((c) => [c.slug, c.region, c.summary, c.draft]))));
 touch("/area/", areas.map((x) => [x.data.slug, x.data.title, x.data.lead].join("|")).join("\n") + JSON.stringify(cases.map((c) => [c.slug, c.region, c.draft])));
 touch("/industries/", inds.map((x) => [x.data.slug, x.data.title, x.data.lead, x.data.description].join("|")).join("\n"));
@@ -166,6 +172,7 @@ CM.setData({
   industries: inds.map((x) => ({ slug: x.data.slug, title: x.data.title, keyword: x.data.keyword, lead: x.data.lead || "", description: x.data.description || "", hero: x.data.hero || "" })),
   pages: pageMeta,
   areas: areas.map((x) => Object.assign({}, x.data, { digest: CM.digest(x.body) })),
+  services: services.map((x) => Object.assign({}, x.data, { digest: CM.digest(x.body) })),
   gpages: pages.map((x) => ({ slug: x.data.slug, title: x.data.title, description: x.data.description || "" })),
   faq: faqPage ? CM.md(faqPage.body).faq : [],
   process: processPage ? CM.processSteps(processPage.html) : []
@@ -206,6 +213,15 @@ if (fs.existsSync(P("journal/topic"))) {
 inds.forEach((x) => write("industries/" + x.data.slug + ".html", CM.renderIndustry(x.data, x.body, ctx)));
 write("industries/index.html", CM.renderIndustriesIndex(inds.map((x) => x.data), ctx));
 
+/* ---------- 서비스 상세 페이지 (/services/<slug>) ---------- */
+services.forEach((x) => write("services/" + x.data.slug + ".html", CM.renderService(x.data, x.body, ctx)));
+if (fs.existsSync(P("services"))) {
+  const svcSet = new Set(services.map((x) => x.data.slug));
+  fs.readdirSync(P("services")).filter((f) => f.endsWith(".html")).forEach((f) => {
+    if (!svcSet.has(f.replace(/\.html$/, ""))) { fs.unlinkSync(P("services", f)); removed++; }
+  });
+}
+
 /* ---------- 지역 페이지 (/area/) ---------- */
 areas.forEach((x) => write("area/" + x.data.slug + ".html", CM.renderArea(x.data, x.body, ctx)));
 if (areas.length) write("area/index.html", CM.renderAreasIndex(ctx));
@@ -243,10 +259,11 @@ const index = {
   updated: new Date(NOW).toISOString(),
   posts: CM.sortPosts(allPosts.map((p) => Object.assign({}, p.meta, { status: status(p.meta), file: p.file, fq: CM.digest(p.body).faq.map((f) => f.q), sum: CM.digest(p.body).summary.length }))),
   industries: inds.map((x) => ({ slug: x.data.slug, title: x.data.title, keyword: x.data.keyword, lead: x.data.lead || "", description: x.data.description || "", hero: x.data.hero || "", heroAlt: x.data.heroAlt || "", order: x.data.order || 99, file: x.file })),
-  pages: pages.map((x) => ({ slug: x.data.slug, title: x.data.title, file: x.file }))
+  pages: pages.map((x) => ({ slug: x.data.slug, title: x.data.title, file: x.file })),
+  services: services.map((x) => ({ slug: x.data.slug, title: x.data.title, keyword: x.data.keyword, description: x.data.description || "", order: x.data.order || 99, file: x.file }))
 };
 write("content/index.json", JSON.stringify(index, null, 1) + "\n");
 
 const sched = allPosts.filter((p) => status(p.meta) === "scheduled").length;
 const drafts = allPosts.filter((p) => p.meta.draft).length;
-console.log(`빌드 완료 · 시공 사례 ${liveCaseSet.size} · 레퍼런스 ${archive ? CM.archiveStats(ctx).refs : 0} · 공개 글 ${live.length} · 예약 ${sched} · 임시저장 ${drafts} · 업종 ${inds.length} · 페이지 ${pages.length} · 주제 허브 ${topics.length} · 용어 ${glossary.groups.reduce((n, g) => n + g.terms.length, 0)} · 변경 파일 ${written} · 삭제 ${removed}`);
+console.log(`빌드 완료 · 시공 사례 ${liveCaseSet.size} · 레퍼런스 ${archive ? CM.archiveStats(ctx).refs : 0} · 공개 글 ${live.length} · 예약 ${sched} · 임시저장 ${drafts} · 업종 ${inds.length} · 서비스 ${services.length} · 페이지 ${pages.length} · 주제 허브 ${topics.length} · 용어 ${glossary.groups.reduce((n, g) => n + g.terms.length, 0)} · 변경 파일 ${written} · 삭제 ${removed}`);

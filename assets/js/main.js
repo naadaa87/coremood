@@ -454,6 +454,9 @@
         } else { el.value = v; }
       }
     });
+    // 견적 계산기에서 넘어와 면적·사양이 채워졌으면 접어 둔 선택 항목을 펼쳐 보여 줍니다
+    var fmore = $("[data-fmore]", form);
+    if (fmore && (QS.get("grade") || QS.get("area"))) fmore.open = true;
     var tsHost = document.createElement("div");
     tsHost.className = "cf-turnstile"; tsHost.hidden = true;
     var fsub = $(".fsub", form);
@@ -484,7 +487,12 @@
       sending = true; if (btn) btn.disabled = true;
       say("보내는 중입니다…");
       sendInquiry(data).then(function (r) {
-        if (r.ok) { form.reset(); say("상담 신청이 접수되었습니다. 영업일 기준 하루 안에 담당자가 연락드리겠습니다."); }
+        if (r.ok) {
+          form.reset(); say("상담 신청이 접수되었습니다. 영업일 기준 하루 안에 담당자가 연락드리겠습니다.");
+          // 접수 뒤에는 신청서 자리에 다음 순서를 보여 줍니다
+          var done = $("[data-form-done]");
+          if (done) { form.hidden = true; done.hidden = false; done.scrollIntoView({ block: "center", behavior: "smooth" }); try { done.focus({ preventScroll: true }); } catch (e) {} }
+        }
         else if (r.mailto) say("메일 앱이 열립니다. 창이 뜨지 않으면 spaceblank0100@gmail.com 으로 보내 주세요.");
         else say(FAIL_MSG[r.reason] || "접수하지 못했습니다. 010-2384-9580으로 연락 주세요.");
         tsReset(tsHost);

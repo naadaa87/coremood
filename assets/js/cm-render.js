@@ -6,7 +6,7 @@
   "use strict";
 
   /* ---------- site constants ---------- */
-  var ASSET_V = "20261223"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
+  var ASSET_V = "20261226"; // CSS·JS 를 고치면 이 값을 바꿔 브라우저 캐시를 갱신합니다
   var SITE = {
     url: "https://coremood.kr",
     name: "코어무드",
@@ -124,6 +124,15 @@
       EST_BIZ.map(function (b) { return '<tr><th scope="row">' + b[1] + "</th>" + [10, 20, 30, 40, 50].map(function (a) { return "<td>" + estRange(b[2], 170, a) + "</td>"; }).join("") + "</tr>"; }).join("") +
       '</tbody></table></div>\n    <p class="tiny" style="margin-top:1.4em">코어무드 견적 안내 기준. ' + EST_NOTE + "</p>";
   }
+
+  /* ---------- 서비스 상세 페이지 (/services/<slug>, content/services/*.md) ----------
+     module: 서비스 모듈 키(SERVICES 의 세 번째 값) · modules: 한 페이지가 모듈 여러 개를 맡을 때 · cases: 연결할 시공 사례 slug */
+  var SVC_KEYS = ["title", "slug", "order", "module", "modules", "en", "keyword", "seoTitle", "h1", "lead", "description", "hero", "heroAlt", "tags", "cases"];
+  function serviceList(ctx) { return (dat(ctx, "services") || []).slice().sort(function (a, b) { return (a.order || 99) - (b.order || 99); }); }
+  function serviceUrl(s) { return "/services/" + s.slug; }
+  function serviceOfModule(k) { return serviceList().filter(function (s) { return s.module === k || (s.modules || []).indexOf(k) >= 0; })[0] || null; }
+  // 서비스 모듈의 주소: 상세 페이지가 있으면 그 페이지, 없으면 서비스 페이지 안의 해당 위치
+  function moduleHref(k) { var s = serviceOfModule(k); return s ? serviceUrl(s) : "/services#" + k; }
 
   /* ---------- 사이트 공용 데이터 (빌드·관리자에서 setData 로 넣어 줍니다) ----------
      topics: 주제 허브 · glossary: 용어 사전 · lastmod: 페이지별 수정일 · dims: 이미지 크기
@@ -526,7 +535,7 @@
       contactPoint: [{ "@type": "ContactPoint", telephone: SITE.telIntl, email: SITE.email, contactType: "customer service", areaServed: "KR", availableLanguage: ["Korean"] }],
       hasOfferCatalog: {
         "@type": "OfferCatalog", name: "코어무드 서비스",
-        itemListElement: SERVICES.map(function (x) { return { "@type": "Offer", itemOffered: { "@type": "Service", name: x[0], description: x[1], url: SITE.url + "/services" } }; })
+        itemListElement: SERVICES.map(function (x) { return { "@type": "Offer", itemOffered: { "@type": "Service", name: x[0], description: x[1], url: abs(moduleHref(x[2])) } }; })
       },
       knowsAbout: ["상업공간 인테리어", "상가 인테리어", "매장 인테리어", "공간 브랜딩", "브랜드 개발", "네이밍", "톤앤매너", "가구 스타일링", "카페 인테리어", "음식점 인테리어", "미용실 인테리어", "파티룸 인테리어", "스터디카페 인테리어", "모텔 리모델링", "사무실 인테리어", "인테리어 견적", "네이버 플레이스 마케팅", "매장 창업", "화이트 인테리어", "우드 인테리어", "인더스트리얼 인테리어", "루프톱 인테리어"]
     };
@@ -706,6 +715,22 @@
   }
 
   /* ---------- post page ---------- */
+  // 글의 태그 · 제목과 맞는 서비스 상세 페이지를 본문 끝에 이어 줍니다 (없으면 분류 기준)
+  var SVC_BY_CAT = { branding: ["branding", "concept"], interior: ["space-design", "construction"], marketing: ["opening-marketing"], startup: ["concept", "space-design"], business: ["concept", "construction"] };
+  function postServices(post, ctx) {
+    var list = serviceList(ctx);
+    if (!list.length) return "";
+    var hay = [post.title || "", post.keyword || ""].concat(post.tags || []).join(" ");
+    var scored = list.map(function (s) {
+      var n = 0;
+      (s.tags || []).concat(s.keyword ? [s.keyword] : []).forEach(function (t) { if (t && hay.indexOf(t) >= 0) n++; });
+      return { s: s, n: n };
+    }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 2).map(function (x) { return x.s; });
+    if (!scored.length) scored = (SVC_BY_CAT[post.category] || []).map(function (slug) { return list.filter(function (s) { return s.slug === slug; })[0]; }).filter(Boolean);
+    if (!scored.length) return "";
+    return '<p class="jsvc"><span class="label">관련 서비스</span>' + scored.map(function (s) { return '<a href="' + serviceUrl(s) + '">' + esc(s.title) + "</a>"; }).join("") + "</p>\n";
+  }
+
   function renderPost(post, body, ctx) {
     var r = md(body);
     var c = CATS[post.category] || CATS.interior;
@@ -747,6 +772,7 @@
       '<div class="wrap jbody">\n  <aside class="jside">' + tocHtml + "</aside>\n  <div class=\"prose\">\n" + r.html + "\n" +
       tagChips(post, ctx) +
       '<div class="jauthor"><span class="jauthor__mark">코어무드<span class="dot">.</span></span><div><strong>코어무드 스튜디오</strong><p>컨셉과 무드에서 출발해 브랜드, 공간 기획, 인테리어, 콘텐츠와 마케팅까지 하나의 흐름으로 연결하는 공간 비즈니스 스튜디오입니다. ' + SITE.record + '를 다뤄 왔습니다. <a href="/about">스튜디오 소개</a> · <a href="/portfolio">프로젝트</a></p></div></div>\n' +
+      postServices(post, ctx) +
       '<div class="jshare"><button type="button" class="tlink" data-copy>링크 복사<span aria-hidden="true">↗</span></button><a class="tlink" href="/join">새 글 소식 받기<span aria-hidden="true">→</span></a><a class="tlink" href="/glossary">용어 사전<span aria-hidden="true">→</span></a><a class="tlink" href="/journal/">저널 목록<span aria-hidden="true">→</span></a></div>\n' +
       "  </div>\n</div>\n</article>\n" +
       ((newer || older) ? '<nav class="wrap jpn" aria-label="이전 글, 다음 글">' +
@@ -920,6 +946,10 @@
     (DATA.industries || []).forEach(function (x) {
       var m = industryOf(x.slug) || {};
       add("industry", "/industries/" + x.slug, x.title, x.description || x.lead, [x.keyword, m.name].concat(m.tags || []).filter(Boolean).join(" "));
+    });
+    serviceList(ctx).forEach(function (x) {
+      add("page", serviceUrl(x), x.title, x.description, [x.keyword, "서비스"].concat(x.tags || []).filter(Boolean).join(" "));
+      ((x.digest || {}).faq || []).forEach(function (f, k) { add("faq", serviceUrl(x) + "#faq-" + (k + 1), f.q, clip(f.a, 150), x.title); });
     });
     liveCases(ctx).forEach(function (c) { add("case", caseUrl(c), c.title + " 인테리어 시공 사례", c.summary, [c.biz, c.region, "시공 전후"].concat(c.scope || []).join(" ")); });
     styleList(ctx).forEach(function (s) { add("page", styleUrl(s), s.title, s.description, [s.name, s.keyword, "톤앤매너 사진"].concat(s.tags || []).join(" ")); });
@@ -1383,6 +1413,7 @@
       var d = inds.filter(function (y) { return y.slug === x.slug; })[0] || {};
       rows.push(u("/industries/" + x.slug, lastmodOf("/industries/" + x.slug, ctx.industryLastmod || today), "monthly", "0.8", [d.hero || x.img]));
     });
+    serviceList(ctx).forEach(function (x) { rows.push(u(serviceUrl(x), lastmodOf(serviceUrl(x), today), "monthly", "0.8", [x.hero])); });
     var al = areaList(ctx);
     if (al.length) {
       rows.push(u("/area/", lastmodOf("/area/", today), "monthly", "0.8"));
@@ -1497,6 +1528,8 @@
       "\n" + llmsLink("용어 사전", "/glossary", "상가 인테리어 견적서와 도면, 임대차 계약에서 자주 쓰는 용어 풀이") + "\n\n";
     out += "## 서비스\n\n" + SERVICES.map(function (x) { return llmsLink(x[0], "/services#" + x[2], x[1]); }).join("\n") +
       "\n" + llmsLink("가구 스타일링과 톤앤매너", "/services#styling", "공사가 끝난 뒤 가구와 조명 기구, 패브릭, 소품으로 공간의 분위기를 완성합니다.") + "\n\n";
+    var sv = serviceList(ctx);
+    if (sv.length) out += "## 서비스별 상세 안내\n\n" + sv.map(function (x) { return llmsLink(x.title, serviceUrl(x), x.description); }).join("\n") + "\n\n";
     out += "## 업종별 인테리어 기준\n\n" + (DATA.industries || []).map(function (x) { return llmsLink(x.title, "/industries/" + x.slug, x.description); }).join("\n") + "\n\n";
     var al = areaList(ctx);
     if (al.length) out += "## 지역별 진행 안내\n\n" + al.map(function (a) { return llmsLink(a.title, areaUrl(a), a.description); }).join("\n") + "\n" + llmsLink("지역별 진행 안내 전체", "/area/", "강남 스튜디오 중심으로 서울·경기·인천, 그 밖의 지역 진행 방식") + "\n\n";
@@ -1517,6 +1550,12 @@
     var posts = sortPosts(ctx.posts || []), dg = DATA.digest || {}, st = archiveStats(ctx);
     var out = llmsHead();
     out += "## 서비스\n\n" + SERVICES.map(function (x) { return "- " + x[0] + ": " + x[1]; }).join("\n") + "\n\n";
+    var sv2 = serviceList(ctx);
+    if (sv2.length) out += "## 서비스별 상세 안내\n\n" + sv2.map(function (x) {
+      var g = x.digest || {};
+      return "### " + x.title + "\n\n" + abs(serviceUrl(x)) + "\n\n" + (x.lead || x.description) + "\n" + ((g.summary || []).length ? "\n" + g.summary.map(function (y) { return "- " + y; }).join("\n") + "\n" : "") +
+        ((g.faq || []).length ? "\n" + g.faq.map(function (f) { return "- Q. " + f.q + "\n  A. " + f.a; }).join("\n") + "\n" : "");
+    }).join("\n") + "\n";
     out += llmsCost() + llmsProcess(true);
     var al2 = areaList(ctx);
     if (al2.length) out += "## 지역별 진행 안내\n\n" + al2.map(function (a) {
@@ -1571,7 +1610,7 @@
       return { "@context": "https://schema.org", "@type": type, "@id": abs(meta.path) + "#page", url: abs(meta.path), name: meta.title, description: meta.description, inLanguage: "ko-KR",
         isPartOf: { "@id": SITE.url + "/#site" }, mainEntity: { "@id": SITE.url + "/#org" } };
     };
-    if (key === "index") ld = [orgLd(), siteLd()];
+    if (key === "index") { ld = [orgLd(), siteLd()]; if (homeFaqItems().length) ld.push(faqLd(homeFaqItems())); }
     else if (!meta.noindex) {
       ld = [crumbLd([["홈", "/"], [meta.name, meta.path]])];
       if (key === "about") ld.push(page("AboutPage"), orgLd());
@@ -1588,7 +1627,7 @@
       else if (key === "contact") ld.push(page("ContactPage"), orgLd());
       else if (key === "services") {
         ld.push({ "@context": "https://schema.org", "@type": "ItemList", name: "코어무드 서비스", numberOfItems: SERVICES.length,
-          itemListElement: SERVICES.map(function (x, k) { return { "@type": "ListItem", position: k + 1, item: { "@type": "Service", "@id": SITE.url + "/services#" + x[2], name: x[0], description: x[1], url: SITE.url + "/services#" + x[2], provider: orgRef(), areaServed: country } }; }) });
+          itemListElement: SERVICES.map(function (x, k) { return { "@type": "ListItem", position: k + 1, item: { "@type": "Service", "@id": SITE.url + "/services#" + x[2], name: x[0], description: x[1], url: abs(moduleHref(x[2])), provider: orgRef(), areaServed: country } }; }) });
       } else if (key === "process") {
         var st = processSteps(html);
         if (st.length) ld.push({ "@context": "https://schema.org", "@type": "HowTo", name: "상업공간 인테리어 진행 절차 " + st.length + "단계", description: meta.description, inLanguage: "ko-KR",
@@ -1611,7 +1650,7 @@
   function latestBlock(posts) {
     var list = sortPosts(posts || []).slice(0, 3);
     if (!list.length) return "";
-    return '<section class="sec sec--sand">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">10</span>\n  <div class="shead__body">\n    <span class="shead__en">Journal</span>\n' +
+    return '<section class="sec sec--sand">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">12</span>\n  <div class="shead__body">\n    <span class="shead__en">Journal</span>\n' +
       '    <h2 class="h2 shead__t">매일 아침, 현장의 기준을<br>한 편씩 정리합니다<span class="dot">.</span></h2>\n' +
       '    <p class="lead shead__d">브랜딩, 인테리어, 마케팅, 창업. 견적서를 받기 전과 계약서에 도장을 찍기 전에 읽어 두시면 좋은 글들입니다.</p>\n  </div>\n</div>\n' +
       '    <div class="jgrid">' + list.map(function (p) { return card(p); }).join("") + "</div>\n" +
@@ -1619,7 +1658,7 @@
       '    <div class="btns" style="margin-top:2.6em;gap:1.8em"><a href="/journal/" class="tlink">저널 전체 보기<span aria-hidden="true">→</span></a><a href="/faq" class="tlink">자주 묻는 질문<span aria-hidden="true">→</span></a><a href="/glossary" class="tlink">용어 사전<span aria-hidden="true">→</span></a></div>\n  </div>\n</section>';
   }
   function industriesBlock() {
-    return '<section class="sec">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">09</span>\n  <div class="shead__body">\n    <span class="shead__en">Industries</span>\n' +
+    return '<section class="sec">\n  <div class="wrap">\n    <div class="shead rv">\n  <span class="shead__idx">10</span>\n  <div class="shead__body">\n    <span class="shead__en">Industries</span>\n' +
       '    <h2 class="h2 shead__t">업종마다 먼저 봐야 할 것이<br>따로 있습니다<span class="dot">.</span></h2>\n' +
       '    <p class="lead shead__d">카페는 주문과 픽업의 흐름이, 미용실은 샴푸대 배관이, 숙박은 객실 회전과 방음이 먼저입니다. 업종별로 정리한 설계 기준과 비용 구조를 확인해 보세요.</p>\n  </div>\n</div>\n' +
       '    <div class="ilinks ilinks--home">' + INDUSTRIES.map(function (x) {
@@ -1627,6 +1666,99 @@
       }).join("") + "</div>\n" +
       '    <div style="margin-top:2.6em"><a href="/industries/" class="tlink">업종별 인테리어 전체 보기<span aria-hidden="true">→</span></a></div>\n  </div>\n</section>';
   }
+  /* ---------- 서비스 상세 페이지 ---------- */
+  function renderService(svc, body, ctx) {
+    var r = md(body);
+    var path = serviceUrl(svc);
+    var tags = svc.tags || [];
+    var rel = postsForTags(tags, ctx.posts || [], 3);
+    var mine = (svc.cases || []).map(function (k) { return findCase(ctx, k); }).filter(Boolean);
+    var others = serviceList(ctx).filter(function (x) { return x.slug !== svc.slug; });
+    var build = svc.module === "plan" || svc.module === "interior";
+    var ld = [
+      { "@context": "https://schema.org", "@type": "Service", "@id": abs(path) + "#service", name: svc.title, serviceType: svc.keyword || svc.title, description: svc.description, url: abs(path), image: abs(svc.hero || SITE.ogDefault),
+        provider: orgRef(), areaServed: { "@type": "Country", name: "대한민국" }, category: "상업공간 브랜딩 · 인테리어", audience: { "@type": "BusinessAudience", name: "상업공간 창업자 · 운영자 · 건물주" } },
+      crumbLd([["홈", "/"], ["서비스", "/services"], [svc.title, path]])
+    ];
+    if (r.faq.length) ld.push(faqLd(r.faq));
+    var tocHtml = r.toc.length > 2 ? '<nav class="jtoc" aria-label="목차"><span class="jtoc__t">Contents</span><ol>' + r.toc.map(function (t) { return '<li><a href="#' + t.id + '">' + esc(t.text) + "</a></li>"; }).join("") + "</ol></nav>" : "";
+    return headTag({ title: svc.seoTitle || (svc.title + " | 코어무드"), description: svc.description, path: path, image: svc.hero, keywords: [svc.keyword].concat(tags).filter(Boolean).join(", "), ld: ld }) +
+      '<body data-page="services" class="has-mobcta">\n<!--@header-->\n' + header("services") + "\n<!--/@header-->\n<main id=\"main\">\n" +
+      '<section class="ihero">\n  <div class="wrap">\n    ' + crumbs([["홈", "/"], ["서비스", "/services"], [svc.title, path]]) +
+      '\n    <div class="ihero__grid">\n      <div>\n        <span class="phero__en">Service · ' + esc(svc.en || svc.title) + "</span>\n" +
+      '        <h1 class="d1">' + dot(svc.h1 || svc.title) + "</h1>\n" +
+      '        <p class="lead phero__d">' + esc(svc.lead || svc.description) + "</p>\n" +
+      '        <div class="btns" style="margin-top:2em"><a href="/contact#type=diagnosis" class="btn">무료 공간 진단 신청<span class="btn__ar" aria-hidden="true">→</span></a>' +
+      (build ? '<a href="/estimate" class="btn btn--ghost">개략 공사비 보기</a>' : '<a href="/process" class="btn btn--ghost">진행 절차 보기</a>') + "</div>\n" +
+      '        <p class="hero__note">상담과 방향 제안까지는 비용이 들지 않습니다. 영업일 기준 하루 안에 회신드립니다.</p>\n' +
+      "      </div>\n" +
+      '      <figure class="ihero__fig"><img src="' + attr(svc.hero) + '" alt="' + attr(svc.heroAlt || svc.title) + '"' + srcset(svc.hero) + dim(svc.hero) + ' decoding="async" fetchpriority="high"></figure>\n' +
+      "    </div>\n  </div>\n</section>\n" +
+      '<section class="sec sec--tight">\n<div class="wrap jbody">\n  <aside class="jside">' + tocHtml + "</aside>\n  <div class=\"prose\">\n" + r.html + "\n  </div>\n</div>\n</section>\n" +
+      (mine.length ? '<section class="sec sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">코어무드가 진행한 현장<span class="dot">.</span></h2><a class="tlink" href="/portfolio#cases">시공 사례 전체<span aria-hidden="true">→</span></a></div>\n    <div class="cgrid cgrid--sm">' + mine.slice(0, 3).map(caseCard).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      (rel.length ? '<section class="sec sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">함께 읽으면 좋은 글<span class="dot">.</span></h2><a class="tlink" href="/journal/">저널 전체 보기<span aria-hidden="true">→</span></a></div>\n    <div class="jgrid">' + rel.map(function (p) { return card(p); }).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      (others.length ? '<section class="sec sec--sand sec--tight">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">다른 서비스 보기<span class="dot">.</span></h2><a class="tlink" href="/services">서비스 전체<span aria-hidden="true">→</span></a></div>\n    <div class="ilinks ilinks--big">' +
+        others.map(function (x) { return '<a href="' + serviceUrl(x) + '" class="ilink"><span><strong>' + esc(x.title) + "</strong><small>" + esc(clip(x.lead || x.description, 78)) + '</small></span><span aria-hidden="true">→</span></a>'; }).join("") + "</div>\n  </div>\n</section>\n" : "") +
+      ctaBlock("어디까지 맡길지 함께 정해 드립니다", "예산과 일정, 지금 어디까지 진행하셨는지 알려 주시면 필요한 모듈만 추려 제안드립니다. 상담과 방향 제안까지는 비용이 들지 않습니다.") +
+      "\n</main>\n<!--@footer-->\n" + footer() + "\n<!--/@footer-->\n" + tail();
+  }
+  // 서비스 페이지(/services)에 넣는 상세 페이지 목록
+  function serviceLinks(ctx) {
+    var l = serviceList(ctx);
+    if (!l.length) return "";
+    return '<section class="sec sec--tight" id="detail">\n  <div class="wrap">\n    <div class="jsec-h"><h2 class="h2">서비스별 상세 안내<span class="dot">.</span></h2></div>\n' +
+      '    <p class="lead" style="max-width:62ch;margin-bottom:1.8em">모듈마다 무엇을 맡기고 무엇을 받는지, 어떤 경우에 맞는지 따로 정리했습니다.</p>\n    <div class="ilinks ilinks--big">' +
+      l.map(function (x) { return '<a href="' + serviceUrl(x) + '" class="ilink"><span><strong>' + esc(x.title) + "</strong><small>" + esc(clip(x.lead || x.description, 78)) + '</small></span><span aria-hidden="true">→</span></a>'; }).join("") +
+      "</div>\n  </div>\n</section>";
+  }
+
+  /* ---------- 홈 화면 블록: 비용 기준 · 진행 절차 · 자주 묻는 질문 ----------
+     금액은 견적 안내 기준(EST_GRADES · EST_BIZ), 절차는 진행 절차 페이지, 문답은 content/pages/faq.md 에서 가져옵니다.
+     같은 내용을 두 곳에서 따로 고치지 않도록 홈에는 원본을 요약해 보여 주기만 합니다. */
+  function shead(idx, en, title, desc) {
+    return '    <div class="shead rv">\n  <span class="shead__idx">' + idx + '</span>\n  <div class="shead__body">\n    <span class="shead__en">' + en + "</span>\n" +
+      '    <h2 class="h2 shead__t">' + title + '<span class="dot">.</span></h2>\n' + (desc ? '    <p class="lead shead__d">' + desc + "</p>\n" : "") + "  </div>\n</div>\n";
+  }
+  function homeCost() {
+    return '<section class="sec sec--sand" id="cost">\n  <div class="wrap">\n' +
+      shead("06", "Cost", "비용은 평당 기준에서<br>출발합니다", "개략 공사비는 면적에 마감 사양별 평당 기준을 곱해 범위로 봅니다. 카페 30평을 스탠다드 사양으로 잡으면 " + estRange(1, 170, 30) + " 범위입니다. 업종에 따라 기준이 달라지고, 전기와 배기, 화장실 같은 현장 조건이 금액을 가릅니다.") +
+      '    <div class="hcost rv">' + EST_GRADES.map(function (g, k) {
+        return '<div class="hcost__i"><span class="hcost__k">' + (k < 9 ? "0" : "") + (k + 1) + '</span><strong class="hcost__t">' + g[0] + '</strong><span class="hcost__v">평당 ' + g[1] + "<small>만 원" + (g[0] === "시그니처" ? " · 협의" : "") + "</small></span></div>";
+      }).join("") + "</div>\n" +
+      '    <p class="tiny" style="margin-top:1.4em;max-width:78ch">카페 업종 기준입니다. ' + EST_NOTE + "</p>\n" +
+      '    <div class="tchips tchips--home"><span class="label">업종별 계산</span>' + EST_BIZ.map(function (b) { return '<a class="tchip" href="/estimate#biz=' + b[0] + '">' + b[1] + "</a>"; }).join("") + "</div>\n" +
+      '    <div class="btns" style="margin-top:2.4em"><a href="/estimate" class="btn">내 평수로 계산해 보기<span class="btn__ar" aria-hidden="true">→</span></a><a href="/contact#type=diagnosis" class="btn btn--ghost">현장 조건으로 견적 받기</a></div>\n' +
+      "  </div>\n</section>";
+  }
+  function homeProcess() {
+    var st = DATA.process || [];
+    if (!st.length) return "";
+    return '<section class="sec" id="steps">\n  <div class="wrap">\n' +
+      shead("11", "Process", "문의부터 오픈까지<br>여덟 단계로 진행합니다", "컨셉 방향과 개략 평면, 견적을 받아 보시는 세 번째 단계까지는 비용이 들지 않습니다. 문의부터 오픈까지는 대체로 3~5개월을 잡으시면 무리가 없습니다.") +
+      '    <ol class="hsteps rv">' + st.map(function (x, k) {
+        return '<li class="hsteps__i"><span class="hsteps__n">' + (k < 9 ? "0" : "") + (k + 1) + '</span><strong class="hsteps__t">' + esc(x.name) + "</strong>" + (x.time ? '<span class="hsteps__m">' + esc(x.time) + "</span>" : "") + (k === 2 ? '<span class="hsteps__f">여기까지 무료</span>' : "") + "</li>";
+      }).join("") + "</ol>\n" +
+      '    <div class="btns" style="margin-top:2.4em;gap:1.8em"><a href="/process" class="tlink">단계별로 자세히 보기<span aria-hidden="true">→</span></a><a href="/contact#type=diagnosis" class="tlink">무료 공간 진단 신청<span aria-hidden="true">→</span></a></div>\n' +
+      "  </div>\n</section>";
+  }
+  // 홈에 보여 줄 문답: content/pages/faq.md 의 질문 제목과 같아야 합니다 (없는 질문은 건너뜁니다)
+  var HOME_FAQ = ["코어무드는 어떤 일을 하는 곳인가요?", "상가 인테리어는 평당 얼마인가요?", "인테리어 견적은 무료인가요?", "인테리어 공사 기간은 얼마나 걸리나요?", "임대차 계약 전인데 상담해도 되나요?", "디자인(설계)만 맡길 수 있나요?", "서울이 아닌 지방도 가능한가요?"];
+  function homeFaqItems() {
+    var all = DATA.faq || [];
+    return HOME_FAQ.map(function (q) { return all.filter(function (f) { return f.q === q; })[0]; }).filter(Boolean);
+  }
+  function homeFaq() {
+    var l = homeFaqItems();
+    if (!l.length) return "";
+    return '<section class="sec" id="faq">\n  <div class="wrap">\n' +
+      shead("13", "FAQ", "상담 전에 가장 많이<br>물으시는 것들", "비용과 기간, 상담 방식처럼 처음에 궁금해하시는 질문을 먼저 모았습니다.") +
+      '    <div class="acc rv">' + l.map(function (f) {
+        return '<div class="acc__i"><h3><button class="acc__q" type="button" aria-expanded="false">' + esc(f.q) + '</button></h3><div class="acc__a"><div><p>' + esc(f.a) + "</p></div></div></div>";
+      }).join("") + "</div>\n" +
+      '    <div class="btns" style="margin-top:2.4em;gap:1.8em"><a href="/faq" class="tlink">자주 묻는 질문 ' + (DATA.faq || []).length + '개 전체 보기<span aria-hidden="true">→</span></a><a href="/glossary" class="tlink">용어 사전<span aria-hidden="true">→</span></a></div>\n' +
+      "  </div>\n</section>";
+  }
+
   function injectPartials(html, cur, ctx) {
     ctx = ctx || {};
     html = html
@@ -1643,6 +1775,11 @@
         .replace(/<!--@archive-home-->[\s\S]*?<!--\/@archive-home-->/, function () { return "<!--@archive-home-->\n" + archiveHome(ctx) + "\n<!--/@archive-home-->"; });
     }
     html = html.replace(/<!--@est-tables-->[\s\S]*?<!--\/@est-tables-->/, function () { return "<!--@est-tables-->\n" + estTables() + "\n<!--/@est-tables-->"; });
+    [["home-cost", homeCost], ["home-process", homeProcess], ["home-faq", homeFaq], ["service-links", function () { return serviceLinks(ctx); }]].forEach(function (b) {
+      html = html.replace(new RegExp("<!--@" + b[0] + "-->[\\s\\S]*?<!--\\/@" + b[0] + "-->"), function () { return "<!--@" + b[0] + "-->\n" + b[1]() + "\n<!--/@" + b[0] + "-->"; });
+    });
+    // 서비스 모듈 제목을 상세 페이지로 잇습니다 (data-svc="모듈 키")
+    html = html.replace(/(<a data-svc="([a-z-]+)"[^>]*?href=")[^"]*"/g, function (t, head, k) { return head + moduleHref(k) + '"'; });
     // 직접 작성한 페이지의 사진에도 크기를 넣어 화면이 밀리지 않게 합니다
     var adim = {};
     archiveItems(ctx).forEach(function (x) { if (x.thumb) adim[x.thumb] = [560, 420]; x.photos.concat(x.before ? [x.before] : []).forEach(function (p) { adim[p.src] = [p.w, p.h]; }); });
@@ -1667,7 +1804,10 @@
     SERVICES: SERVICES, EST_GRADES: EST_GRADES, CHANNEL_KEYS: CHANNEL_KEYS, CRAWLERS: CRAWLERS, TOPIC_MIN: TOPIC_MIN, setData: setData, getData: function () { return DATA; }, digest: digest, siteLd: siteLd,
     topicList: topicList, liveTopics: liveTopics, topicPosts: topicPosts, topicUrl: topicUrl, inTopic: inTopic, tokensOf: tokensOf, renderTopic: renderTopic,
     renderGlossary: renderGlossary, renderSearchPage: renderSearchPage, searchIndex: searchIndex, renderRobots: renderRobots, renderLlms: renderLlms, renderLlmsFull: renderLlmsFull,
-    processSteps: processSteps, feedCache: feedCache, htmlText: htmlText
+    processSteps: processSteps, feedCache: feedCache, htmlText: htmlText,
+    // 서비스 상세 페이지 · 홈 화면 블록
+    SVC_KEYS: SVC_KEYS, serviceList: serviceList, serviceUrl: serviceUrl, moduleHref: moduleHref, renderService: renderService,
+    homeCost: homeCost, homeProcess: homeProcess, homeFaq: homeFaq, homeFaqItems: homeFaqItems, HOME_FAQ: HOME_FAQ
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CM;
   else root.CMRender = CM;

@@ -61,7 +61,7 @@
 6. **마무리 소제목**: 정리 대신 독자가 오늘 할 수 있는 다음 행동 한 가지. 관련 페이지(견적 안내, 업종별 페이지, 상담 신청) 링크 1개.
 
 - 분량: 본문 **3,000~5,000자**(공백 포함). 짧고 얕은 글보다 길어도 끝까지 읽히는 글을 씁니다.
-- 내부 링크: **3~5개**. 업종별 페이지(/industries/...), 시공 사례(/projects/... — data/cases.json), 서비스(/services), 견적 안내(/estimate), 진행 절차(/process), 다른 저널 글(/journal/...), 주제별 글 모음(/journal/topic/... — data/topics.json), 용어 사전(/glossary), 지역별 진행 안내(/area/gangnam, /area/seoul, /area/gyeonggi-incheon), 톤앤매너별 실제 공간(/style/white-flower, wood-natural, green-botanical, gold-classic, color-point, black-industrial, terrace-rooftop).
+- 내부 링크: **3~5개**. 업종별 페이지(/industries/...), 시공 사례(/projects/... — data/cases.json), 서비스(/services)와 서비스 상세(/services/concept, branding, space-design, construction, styling, opening-marketing), 견적 안내(/estimate), 진행 절차(/process), 다른 저널 글(/journal/...), 주제별 글 모음(/journal/topic/... — data/topics.json), 용어 사전(/glossary), 지역별 진행 안내(/area/gangnam, /area/seoul, /area/gyeonggi-incheon), 톤앤매너별 실제 공간(/style/white-flower, wood-natural, green-botanical, gold-classic, color-point, black-industrial, terrace-rooftop).
 - 주소 뒤에 조건을 붙일 때는 `?` 대신 `#` 를 씁니다(예: `/estimate#biz=cafe`). 검색엔진이 같은 페이지를 여러 개로 세지 않게 하기 위해서입니다.
 - 지역을 다루는 글(예: 강남 상가)은 해당 지역 페이지로 연결합니다. 지역 페이지는 content/areas/*.md 이며, 그 지역에서 실제로 시공한 사례만 연결합니다(data/cases.json 의 region).
 - 외부 링크는 꼭 필요할 때만(공공기관 안내 페이지 등) 씁니다.
@@ -90,7 +90,7 @@
 
 ## 6. 파일 형식
 
-저널 글은 `content/posts/<slug>.md`, 업종 페이지는 `content/industries/<slug>.md` 입니다.
+저널 글은 `content/posts/<slug>.md`, 업종 페이지는 `content/industries/<slug>.md` , 서비스 상세 페이지는 `content/services/<slug>.md` 입니다.
 
 ```
 ---
