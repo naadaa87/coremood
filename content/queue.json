@@ -648,8 +648,10 @@
       "category": "marketing",
       "keyword": "파티룸 예약",
       "angle": "모임 종류별로 쓰임이 달라지는 구성, 대표 사진과 이용 안내, 예약 채널 정보 통일. 예약률 수치 약속 금지. 태그 앞쪽에 파티룸, 예약",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "party-room-booking-weekday-space",
+      "publishedAt": "2026-12-26T10:00:00+09:00"
     },
     {
       "id": "q74",

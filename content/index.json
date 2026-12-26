@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-25T01:00:00.000Z",
+ "updated": "2026-12-26T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "party-room-booking-weekday-space",
+   "title": "파티룸 예약, 평일과 비수기를 채우는 공간 구성",
+   "date": "2026-12-26T10:00:00+09:00",
+   "updated": "",
+   "category": "marketing",
+   "keyword": "파티룸 예약",
+   "tags": [
+    "파티룸",
+    "예약",
+    "공간대여",
+    "스튜디오"
+   ],
+   "description": "주말 저녁만 차는 파티룸이라면 평일 낮과 비수기를 채울 모임을 공간에서 먼저 정해야 합니다. 모임 종류별 구성, 장면이 바뀌는 가구와 조명, 대표 사진과 예약 채널 정보를 맞추는 법을 정리했습니다.",
+   "cover": "/assets/img/ba-party-gyeongju-after.webp",
+   "coverAlt": "코랄과 블루 소파, 대리석 테이블, 금색 샹들리에가 있는 파티룸 라운지와 안쪽 다이닝 테이블",
+   "og": "/assets/img/og/party-room-booking-weekday-space.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3915,
+   "status": "live",
+   "file": "content/posts/party-room-booking-weekday-space.md",
+   "fq": [
+    "파티룸 평일 예약을 늘리려면 할인부터 해야 하나요?",
+    "기존 파티룸을 여러 모임용으로 바꾸려면 공사를 크게 해야 하나요?",
+    "모임 종류를 너무 많이 받으면 공간 콘셉트가 흐려지지 않나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "billiard-hall-interior-table-lighting",
    "title": "당구장 인테리어, 테이블 자리와 조명을 먼저 정하는 순서",
