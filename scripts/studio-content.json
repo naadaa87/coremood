@@ -1,0 +1,424 @@
+{
+  "caseNames": {
+    "salon": "Sinchon Salon",
+    "cafe": "Incheon Café",
+    "party-hongdae": "Hongdae Lounge",
+    "party-gyeongju": "Gyeongju Lounge",
+    "study": "Seodaemun Study Café",
+    "stay": "Cheonan Stay",
+    "billiard": "Hwaseong Billiards",
+    "dining": "Chungmuro Dining",
+    "studio": "Gangnam Studio"
+  },
+  "storyOrder": [
+    "office-lobby-design-first-impression",
+    "retail-display-height-and-flow",
+    "cafe-branding-start-from-cup",
+    "stay-interior-booking-scene",
+    "tone-and-manner-color-material-voice",
+    "furniture-styling-after-construction-order",
+    "store-information-sign-design",
+    "store-short-form-video-before-opening",
+    "store-photo-shot-list",
+    "brand-manual-for-second-store",
+    "moodboard-guide",
+    "store-lighting-plan"
+  ],
+  "logoImage": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 248 36\" aria-label=\"COREMOOD\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.4\"><path d=\"M26 2H18a16 16 0 1 0 0 32h8M26 9h-8a9 9 0 0 0 0 18h1v-9.5a7 7 0 0 1 14 0v18.2m0-18.2a7 7 0 0 1 14 0v18.2\"/></g><g transform=\"translate(63 6.8)\" stroke=\"currentColor\" fill=\"none\" stroke-width=\"2.9\"><path d=\"M19.7 6.4A9.76 10.15 0 1 0 19.7 16.15\"/><ellipse cx=\"34.5\" cy=\"11.3\" rx=\"10\" ry=\"10.2\"/><path d=\"M50 22.5v-21h8.6c8.8 0 8.8 11.9 0 11.9H50m8.4 0 6.9 9.1M84.6 1.5H71v19.6h13.6M71 11.1h12M90 22.6V1.5h1.1l9.1 13.9 9-13.9h1.1v21.1\"/><ellipse cx=\"125.8\" cy=\"11.3\" rx=\"10\" ry=\"10.2\"/><ellipse cx=\"150\" cy=\"11.3\" rx=\"10\" ry=\"10.2\"/><path d=\"M165.3 1.5v19.6h7.3a9.8 9.8 0 0 0 0-19.6z\"/></g></svg>",
+  "newStudies": [
+    {
+      "code": "G",
+      "key": "pocket",
+      "eng": "Pocket Library",
+      "title": "골목 서재",
+      "area": 60,
+      "py": 18.2,
+      "floors": [
+        "1F"
+      ],
+      "type": "좁고 깊은 점포",
+      "seats": "16석",
+      "rooms": "없음",
+      "summary": "폭 5m의 좁은 매장에 들어서면 가장 안쪽 창까지 한눈에 들어옵니다. 입구에서 결제와 짐 보관을 마치고 중앙 통로를 따라가며 벽면의 칸막이석과 창가 자리 중 한 곳을 고릅니다.",
+      "materials": "오크 · 청록 직물 · 벽면 독서등",
+      "layout": "벽면 칸막이석 12석 · 끝 창가석 4석",
+      "color": "#32655E",
+      "images": 1
+    },
+    {
+      "code": "H",
+      "key": "window",
+      "eng": "Window Gallery",
+      "title": "창가 회랑",
+      "area": 96,
+      "py": 29,
+      "floors": [
+        "2F"
+      ],
+      "type": "가로로 긴 점포",
+      "seats": "20석",
+      "rooms": "4인실 1개",
+      "summary": "16m 길이의 창을 따라 작업대가 이어져 노트북을 펼친 열네 명이 햇빛을 나눠 가집니다. 맞은편 벽에는 고정석을 두고 모임방은 입실 홀에서 바로 드나들도록 했습니다.",
+      "materials": "월넛 · 딥그린 · 수평 블라인드",
+      "layout": "벽면 고정석 6석 · 창가 노트북석 14석",
+      "color": "#43523C",
+      "images": 1
+    },
+    {
+      "code": "I",
+      "key": "corner",
+      "eng": "Corner Studio",
+      "title": "두 갈래 서재",
+      "area": 138,
+      "py": 41.7,
+      "floors": [
+        "4F"
+      ],
+      "type": "ㄱ자 코너 상가",
+      "seats": "34석",
+      "rooms": "4인실 1개",
+      "summary": "ㄱ자로 꺾이는 모서리에 입실 홀을 두고 두 방의 문이 한눈에 보이게 했습니다. 긴 쪽에는 필기 전용 칸막이석을 모으고 짧은 쪽에는 서로 등을 지고 앉는 노트북석을 뒀습니다.",
+      "materials": "차콜 프레임 · 녹청색 · 가죽 질감",
+      "layout": "정숙실 칸막이석 24석 · 노트북석 10석",
+      "color": "#394956",
+      "images": 1
+    },
+    {
+      "code": "J",
+      "key": "wings",
+      "eng": "Garden Wings",
+      "title": "안뜰 라운지",
+      "area": 192,
+      "py": 58.1,
+      "floors": [
+        "3F"
+      ],
+      "type": "ㄷ자 상가",
+      "seats": "28석",
+      "rooms": "4인실 2개",
+      "summary": "안뜰 양옆으로 뻗은 두 공간에 칸막이석과 원탁을 나눠 배치했습니다. 가운데 창을 따라 난 긴 책상에는 여섯 사람이 나란히 앉아 정원을 바라볼 수 있습니다.",
+      "materials": "허니 오크 · 모스 그린 · 테라코타",
+      "layout": "정숙실 14석 · 안뜰 창가 6석 · 원탁 8석",
+      "color": "#B65835",
+      "images": 1
+    },
+    {
+      "code": "K",
+      "key": "column",
+      "eng": "Column Hall",
+      "title": "기둥 사이",
+      "area": 240,
+      "py": 72.6,
+      "floors": [
+        "B1"
+      ],
+      "type": "기둥이 있는 지하층",
+      "seats": "52석",
+      "rooms": "4인실 2개",
+      "summary": "뒤편에 지상으로 열린 선큰이 있는 지하층을 가정해 기둥 여섯 개 사이로 학습실 두 곳과 중앙 홀을 나눴습니다. 가운데 두 기둥을 화단으로 잇고 햇빛이 드는 창 앞에 쉴 자리를 뒀습니다.",
+      "materials": "노출 콘크리트 · 네이비 · 실내 식재",
+      "layout": "개인 칸막이석 28석 · 노트북 작업석 24석",
+      "color": "#314458",
+      "images": 1
+    },
+    {
+      "code": "L",
+      "key": "cloister",
+      "eng": "Cloister Library",
+      "title": "마당을 두른 서재",
+      "area": 304,
+      "py": 92,
+      "floors": [
+        "6F"
+      ],
+      "type": "중정형 상가",
+      "seats": "45석",
+      "rooms": "4인실 2개",
+      "summary": "36㎡ 크기의 중정을 따라 한 바퀴 걸을 수 있는 회랑을 만들었습니다. 동서로 나뉜 열람실의 앞뒤에 문을 두어, 창가나 원탁에 갈 때 다른 사람의 책상 사이를 지나지 않아도 됩니다.",
+      "materials": "격자 목재 · 호두나무 · 따뜻한 회벽",
+      "layout": "서편 16석 · 동편 16석 · 원탁 8석 · 중정 창가 5석",
+      "color": "#865B3F",
+      "images": 1
+    },
+    {
+      "code": "M",
+      "key": "paired",
+      "eng": "Paired Libraries",
+      "title": "위아래 서가",
+      "area": 220,
+      "py": 66.6,
+      "floors": [
+        "2F",
+        "3F"
+      ],
+      "type": "같은 면적의 두 층",
+      "seats": "55석",
+      "rooms": "4인실 2개",
+      "summary": "면적이 같은 두 층을 소리의 크기에 따라 나눴습니다. 노트북과 모임은 2층에 모으고, 필기하는 고객은 2층을 거치지 않고 공용 홀에서 3층 정숙실로 바로 들어갑니다.",
+      "materials": "월넛 · 벽돌색 의자 · 간접조명",
+      "layout": "2층 작업석과 창가석 25석 · 3층 정숙실 30석",
+      "color": "#874434",
+      "images": 2,
+      "levels": [
+        {
+          "floor": "2F",
+          "title": "작업과 모임",
+          "area": 110,
+          "seats": 25,
+          "rooms": 2,
+          "layout": "테이블 작업석 16석 · 창가석 9석"
+        },
+        {
+          "floor": "3F",
+          "title": "필기 전용 정숙실",
+          "area": 110,
+          "seats": 30,
+          "rooms": 0,
+          "layout": "개인 칸막이석 30석"
+        }
+      ]
+    },
+    {
+      "code": "N",
+      "key": "stepped",
+      "eng": "Stepped Garden",
+      "title": "계단식 정원",
+      "area": 348,
+      "py": 105.3,
+      "floors": [
+        "4F",
+        "5F"
+      ],
+      "type": "면적이 다른 두 층",
+      "seats": "51석",
+      "rooms": "4인실 3개",
+      "summary": "넓은 4층은 정원 양옆의 원탁과 모임방 세 곳에 내주고, 5층은 혼자 집중할 수 있는 자리로 채웠습니다. 위층 외벽이 3m 물러나며 열린 전망을 창가 일곱 자리에서 함께 누립니다.",
+      "materials": "연한 목재 · 올리브색 직물 · 실내 식재",
+      "layout": "4층 원형 열람석 16석 · 5층 칸막이석 28석과 전망석 7석",
+      "color": "#7A8051",
+      "images": 2,
+      "levels": [
+        {
+          "floor": "4F",
+          "title": "정원과 세 개의 방",
+          "area": 192,
+          "seats": 16,
+          "rooms": 3,
+          "layout": "원형 열람석 16석"
+        },
+        {
+          "floor": "5F",
+          "title": "몰입실과 전망석",
+          "area": 156,
+          "seats": 35,
+          "rooms": 0,
+          "layout": "몰입실 칸막이석 28석 · 전망석 7석"
+        }
+      ]
+    },
+    {
+      "code": "O",
+      "key": "studyhouse",
+      "eng": "Study House",
+      "title": "세 층 도서관",
+      "area": 495,
+      "py": 149.7,
+      "floors": [
+        "1F",
+        "2F",
+        "3F"
+      ],
+      "type": "세 층의 단독 운영",
+      "seats": "91석",
+      "rooms": "4인실 4개",
+      "summary": "거리에 면한 1층에는 짧은 모임과 대기 공간을, 2층에는 노트북 작업대와 통화 부스를 배치했습니다. 3층은 장기 학습자를 위한 지정석과 시간 단위로 이용하는 자유석을 두 방에 나눠 담았습니다.",
+      "materials": "밝은 원목 · 남색 직물 · 월넛 톤 칸막이",
+      "layout": "1층 라운지 13석 · 2층 작업석 38석 · 3층 지정석과 자유석 40석",
+      "color": "#9B7449",
+      "images": 3,
+      "levels": [
+        {
+          "floor": "1F",
+          "title": "거리와 만나는 입구",
+          "area": 165,
+          "seats": 13,
+          "rooms": 4,
+          "layout": "원탁 열람석 8석 · 창가석 5석"
+        },
+        {
+          "floor": "2F",
+          "title": "노트북과 통화",
+          "area": 165,
+          "seats": 38,
+          "rooms": 0,
+          "layout": "공동 작업석 24석 · 창가석 14석"
+        },
+        {
+          "floor": "3F",
+          "title": "지정석과 자유석",
+          "area": 165,
+          "seats": 40,
+          "rooms": 0,
+          "layout": "지정석 20석 · 자유석 20석"
+        }
+      ]
+    }
+  ],
+  "brandWork": [
+    {
+      "key": "ssople",
+      "title": "쏘플파티룸",
+      "eng": "SSOPLE",
+      "url": "https://ssople.com/",
+      "theme": "브랜드 아이덴티티와 예약 경험",
+      "role": "최시준 대표의 창업 · 브랜드 기획 · 공간 기획 · 운영",
+      "headline": "방마다 다른 분위기, 어디서나 알아보는 얼굴",
+      "summary": "홍대의 첫 파티룸에서 시작한 쏘플은 매장마다 색과 가구가 다릅니다. 대신 캐릭터와 빨간색을 공통의 표식으로 삼아 공간 그래픽과 소품에 반복했습니다.",
+      "marketing": "생일 모임을 준비하는 고객에게는 테이블에 몇 명이 둘러앉을 수 있는지가 중요합니다. 모임 장면이 한눈에 보이게 촬영하고, 앱에서는 지도에서 지점을 찾은 뒤 공간 사진을 살펴보고 예약할 수 있게 했습니다.",
+      "genre": "브랜드 사례",
+      "gallery": [
+        {
+          "src": "brand/ssople-board.webp",
+          "alt": "쏘플의 캐릭터·컬러·사인 적용을 정리한 브랜드 보드",
+          "type": "브랜드 보드"
+        },
+        {
+          "src": "brand/ssople-kit.webp",
+          "alt": "풍선·컵·포장 상자에 로고를 적용한 시안",
+          "type": "굿즈 목업"
+        },
+        {
+          "src": "assets/img/team/ssople-room.webp",
+          "alt": "식탁과 소파를 구분한 파티룸",
+          "type": "공간 사진"
+        },
+        {
+          "src": "brand/ssople-app.webp",
+          "alt": "지점 찾기와 장소 상세 화면이 담긴 기존 쏘플 앱",
+          "type": "서비스 화면 자료"
+        }
+      ],
+      "cover": "brand/ssople-kit.webp"
+    },
+    {
+      "key": "playtion",
+      "title": "플레이션",
+      "eng": "PLAYTION",
+      "url": "https://playtion.kr/",
+      "theme": "캐릭터와 매장 안내",
+      "role": "최시준 대표의 브랜드 기획 · 공간 기획 · 운영",
+      "headline": "직원이 없는 매장에서 먼저 인사하는 캐릭터",
+      "summary": "무인 가챠숍과 게임파티룸을 하나의 브랜드로 묶었습니다. 지나가는 손님이 알아볼 큰 글자와 굵은 윤곽선, 캡슐에서 출발한 캐릭터 ‘플리’가 플레이션의 인상을 만듭니다.",
+      "marketing": "온라인에서는 가챠숍을 빨간색, 게임파티룸을 파란색으로 구분합니다. 가챠숍을 찾는 고객에게는 입고 캘린더와 상품 찾기를, 모임을 준비하는 고객에게는 파티룸 예약을 먼저 보여 줍니다.",
+      "genre": "브랜드 사례",
+      "gallery": [
+        {
+          "src": "brand/playtion-shop.webp",
+          "alt": "플레이션 건대 가챠숍의 빨간 외부 간판",
+          "type": "매장 외관"
+        },
+        {
+          "src": "brand/playtion-wall.webp",
+          "alt": "기기 위에 이어지는 수집과 놀이 메시지",
+          "type": "사인·공간 그래픽"
+        },
+        {
+          "src": "brand/playtion-signature.svg",
+          "alt": "플레이션 캡슐 심볼과 워드마크",
+          "type": "브랜드 페이지 로고"
+        },
+        {
+          "src": "brand/playtion-character.webp",
+          "alt": "손을 흔드는 캡슐 캐릭터 플리",
+          "type": "캐릭터 원화"
+        },
+        {
+          "src": "brand/playtion-party.webp",
+          "alt": "PC 좌석이 나란히 놓인 게임파티룸",
+          "type": "게임파티룸"
+        },
+        {
+          "src": "assets/img/team/playtion.webp",
+          "alt": "플레이션 가챠숍의 캐릭터와 기기 배치 이미지",
+          "type": "브랜드 연출 이미지"
+        }
+      ],
+      "cover": "assets/img/team/playtion.webp"
+    },
+    {
+      "key": "megaspot",
+      "title": "메가스팟",
+      "eng": "MEGASPOT",
+      "url": "https://megaspot.kr/",
+      "theme": "행사 기획과 대관 마케팅",
+      "role": "최시준 대표의 공간 기획 · 브랜드 · 운영",
+      "headline": "대관을 결정하기 전에 행사 당일이 보이도록",
+      "summary": "세미나를 준비하는 사람은 뒷자리에서 스크린이 보일지 궁금하고, 만찬을 준비하는 사람은 테이블 사이로 손님이 오갈 수 있는지 살핍니다. 홀 전경과 좌석 배치, 실제 행사 세팅을 함께 보여 주는 이유입니다.",
+      "marketing": "학생회와 동아리를 위한 단체 대관 페이지에서는 행사 인원에 맞는 홀과 혜택을 안내합니다. 날짜가 정해지기 전에도 예상 인원과 연락처를 남겨 상담으로 이어갈 수 있게 했습니다.",
+      "genre": "브랜드 사례",
+      "gallery": [
+        {
+          "src": "assets/img/team/megaspot.webp",
+          "alt": "벽돌과 펜던트 조명, 프로젝터가 보이는 건대 1호점",
+          "type": "공간 사진"
+        },
+        {
+          "src": "brand/megaspot-setup.webp",
+          "alt": "네이비 테이블보와 흰 장식으로 차린 행사장",
+          "type": "행사 세팅 사진"
+        },
+        {
+          "src": "brand/megaspot-window.webp",
+          "alt": "행사장 창면에 설치된 메가스팟 현수막",
+          "type": "브랜드 사인"
+        },
+        {
+          "src": "brand/megaspot-plan.jpg",
+          "alt": "홀의 좌석과 통로를 위에서 내려다본 구성",
+          "type": "배치 조감도"
+        },
+        {
+          "src": "brand/megaspot-logo.png",
+          "alt": "메가스팟 한영 워드마크",
+          "type": "로고"
+        }
+      ],
+      "cover": "brand/megaspot-setup.webp"
+    },
+    {
+      "key": "restel",
+      "title": "레스텔",
+      "eng": "RESTEL",
+      "url": "https://restel.kr/",
+      "theme": "네이밍과 휴식 콘텐츠",
+      "role": "최시준 대표의 브랜드 기획 · 공간 기획 · 운영",
+      "headline": "약속 사이의 두 시간에 이름을 붙이다",
+      "summary": "도심에서 잠시 누워 쉴 수 있는 곳에 ‘레스텔’이라는 이름을 붙였습니다. 신촌 첫 공간은 낮은 마루와 테이블을 나눠, 함께 온 사람도 한쪽에서는 쉬고 한쪽에서는 차를 마실 수 있습니다.",
+      "marketing": "예약 전에 어떻게 시간을 보낼지 떠올릴 수 있도록 실제 신촌 공간과 차·음악·명상 같은 휴식 콘텐츠를 구분해 소개합니다. 마루 위 매트와 달문 조명, 차를 우리는 장면은 각각 다른 질문에 답합니다.",
+      "genre": "브랜드 사례",
+      "gallery": [
+        {
+          "src": "assets/img/team/restel.webp",
+          "alt": "신촌 첫 공간의 테이블과 좌식 단상",
+          "type": "실제 신촌 공간"
+        },
+        {
+          "src": "brand/restel-mats.webp",
+          "alt": "저상 매트와 달문 모양의 조명",
+          "type": "실제 신촌 공간"
+        },
+        {
+          "src": "brand/restel-logo.svg",
+          "alt": "레스텔의 오션틸 심볼과 워드마크",
+          "type": "로고"
+        },
+        {
+          "src": "brand/restel-tea.webp",
+          "alt": "정원을 바라보며 차를 마시는 휴식 장면",
+          "type": "휴식 콘텐츠 시안"
+        }
+      ],
+      "cover": "brand/restel-mats.webp"
+    }
+  ]
+}

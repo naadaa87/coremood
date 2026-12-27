@@ -250,3 +250,6 @@ write("content/index.json", JSON.stringify(index, null, 1) + "\n");
 const sched = allPosts.filter((p) => status(p.meta) === "scheduled").length;
 const drafts = allPosts.filter((p) => p.meta.draft).length;
 console.log(`빌드 완료 · 시공 사례 ${liveCaseSet.size} · 레퍼런스 ${archive ? CM.archiveStats(ctx).refs : 0} · 공개 글 ${live.length} · 예약 ${sched} · 임시저장 ${drafts} · 업종 ${inds.length} · 페이지 ${pages.length} · 주제 허브 ${topics.length} · 용어 ${glossary.groups.reduce((n, g) => n + g.terms.length, 0)} · 변경 파일 ${written} · 삭제 ${removed}`);
+
+// Render the public portfolio after the editorial sources, search index and structured data are ready.
+require("./studio-build.cjs")({ctx,CM,write,hash,pageMeta,today});
