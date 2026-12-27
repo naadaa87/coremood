@@ -659,8 +659,9 @@
       "category": "interior",
       "keyword": "루프톱 인테리어",
       "angle": "/style/terrace-rooftop 의 r44·r45·r18 레퍼런스 기준: 잔디·우드 데크·자갈로 바닥 나누기, 줄 조명, 그릴 자리. 방수·배수·하중과 사용 범위는 별도 확인. 태그 앞쪽에 바닥, 루프톱",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "memo": "기존 글과 중복: 2026-12-24 카페 테라스 인테리어 글(cafe-terrace-interior-outdoor-seating)이 같은 레퍼런스(r45)와 바닥 구분·줄 조명·그릴 자갈을 이미 다룸. 방수·하중·난간처럼 옥상만의 판단으로 각도를 바꾸면 다시 올릴 수 있음"
     },
     {
       "id": "q53",
@@ -668,8 +669,10 @@
       "category": "startup",
       "keyword": "렌트프리",
       "angle": "공사 기간과 임대료 기산일의 관계, 협의할 때 준비할 공정표, 계약서에 적어 둘 문구. 법률·금액 판단은 단정하지 않고 확인 항목으로. 태그 앞쪽에 렌트프리, 상가 임대차",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "rent-free-negotiation-construction-schedule",
+      "publishedAt": "2026-12-27T10:00:00+09:00"
     },
     {
       "id": "q75",
