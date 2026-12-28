@@ -680,8 +680,10 @@
       "category": "interior",
       "keyword": "렌탈 스튜디오 인테리어",
       "angle": "/projects/gangnam-studio 현장 기준: 밝은 벽과 바닥, 싱크와 화장실, 커튼으로 구역 나누기. /style/white-flower 연결. 태그 앞쪽에 스튜디오, 촬영",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "publishedSlug": "rental-studio-interior-shooting-gathering",
+      "publishedAt": "2026-12-28T10:00:00+09:00"
     },
     {
       "id": "q54",

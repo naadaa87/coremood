@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-27T01:00:00.000Z",
+ "updated": "2026-12-28T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "rental-studio-interior-shooting-gathering",
+   "title": "렌탈 스튜디오 인테리어, 촬영과 모임을 함께 받는 구성",
+   "date": "2026-12-28T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "렌탈 스튜디오 인테리어",
+   "tags": [
+    "스튜디오",
+    "촬영",
+    "공간대여",
+    "파티룸"
+   ],
+   "description": "촬영 손님과 모임 손님을 한 공간에서 함께 받으려는 렌탈 스튜디오라면 벽과 바닥의 색, 물을 쓰는 자리, 공간을 나누는 방식부터 정해야 합니다. 강남 스튜디오 현장을 기준으로 구성 순서와 개략 비용을 정리했습니다.",
+   "cover": "/assets/img/ba-studio-after.webp",
+   "coverAlt": "흰 벽에 꽃 장식과 액자를 걸고 긴 테이블과 풍선, 삼각대를 세팅한 스튜디오",
+   "og": "/assets/img/og/rental-studio-interior-shooting-gathering.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3678,
+   "status": "live",
+   "file": "content/posts/rental-studio-interior-shooting-gathering.md",
+   "fq": [
+    "렌탈 스튜디오는 꼭 흰색으로 해야 하나요?",
+    "렌탈 스튜디오에 싱크가 없어도 되나요?",
+    "촬영용 조명은 스튜디오에서 갖춰 둬야 하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "rent-free-negotiation-construction-schedule",
    "title": "렌트프리 협의, 공사 기간 임대료를 공정표로 이야기하는 법",
