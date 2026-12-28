@@ -9,23 +9,24 @@ const src=(item,small=false)=>api+'asset/'+(small?'sm-':'')+encodeURIComponent(i
 const kinds={all:'설계안',brief:'설계안',exterior:'건물 외관',room:'객실',common:'공용공간',interior:'인테리어',plan:'평면도',iso:'조감도',design:'디자인 · 소재',brand:'브랜딩'};
 function kindName(k){
   if(k==='all'&&isCollection())return '프로젝트';
-  if(k==='interior'&&isRental())return '공간 이미지';
+  if(k==='interior'&&isStudio())return '공간 이미지';
   if(k==='common'&&isBuilding())return '내부 공간';
   return kinds[k];
 }
 const groups=['전체 규모','50평 기본형','다양한 단층','다층 매장'];
-const english={study:'Study Café',stay:'Stay',building:'Buildings',rental:'Space Rental',salon:'Hair Salon',cafe:'Food & Beverage',retail:'Retail',office:'Office'};
+const english={study:'Study Café',stay:'Stay',building:'Buildings',rental:'Space Rental',salon:'Beauty',cafe:'Food & Beverage',retail:'Retail',office:'Office'};
 const drawing=item=>['plan','iso','design','brand','brief'].includes(item.kind);
 const group=p=>!p.code?0:p.levels?3:p.code<='F'?1:2;
 const pick=(p,k)=>p.media.find(a=>a.kind===k)||p.media[0];
 const apiCall=(name,data)=>fetch(api+name,{cache:'no-store',credentials:'same-origin',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
 let data,category,kind='all',shape=0,selection=[],active,chosen,pairKind='plan',comparing=false,quickPair=false,toastTimer,expiry,requestId=0;
-const isFeatured=p=>p.volume==='expand'||p.volume==='rental';
+const isFeatured=p=>p.volume==='expand'||p.volume==='rental'||p.volume==='beauty';
 const projects=()=>data.projects.filter(p=>p.category===category)
   .sort((a,b)=>Number(isFeatured(b))-Number(isFeatured(a)));
 const isBuilding=()=>category==='building';
-const isRental=()=>category==='rental';
-const isCollection=()=>category==='stay'||isBuilding()||isRental();
+const isBeauty=()=>category==='salon';
+const isStudio=()=>category==='rental'||isBeauty();
+const isCollection=()=>category==='stay'||isBuilding()||isStudio();
 const schemes=()=>projects().filter(p=>p.code);
 const segments=['호텔','호스텔','캡슐호텔','모텔'];
 const orders=[['','기본 순서'],['small','면적 작은 순'],['large','면적 큰 순'],['floors','낮은 층수 순'],['capacity','정원 많은 순']];
@@ -38,15 +39,24 @@ const rentalBands=[
   ['l','70~150평 미만',n=>n>=70&&n<150],
   ['xl','150평 이상',n=>n>=150]
 ];
+const beautyBands=[
+  ['','전체 면적',()=>true],
+  ['xs','15평 미만',n=>n<15],
+  ['s','15~25평 미만',n=>n>=15&&n<25],
+  ['m','25~40평 미만',n=>n>=25&&n<40],
+  ['l','40~60평 미만',n=>n>=40&&n<60],
+  ['xl','60평 이상',n=>n>=60]
+];
+const areaBands=()=>isBeauty()?beautyBands:rentalBands;
 let segment='',order='',band='',pairIndices=[0,0];
-const inBand=(p,id=band)=>!id||rentalBands.find(([v])=>id===v)?.[2](p.py);
+const inBand=(p,id=band)=>!id||areaBands().find(([v])=>id===v)?.[2](p.py);
 const inSegment=p=>!segment||segment===(isBuilding()?p.key:p.segment);
 function resetFilters(){
   selection=[];shape=0;kind='all';segment='';order='';band='';quickPair=false;comparing=false;
 }
 function filtered(){
   if(!isCollection())return projects().filter(p=>!shape||group(p)===shape);
-  const list=projects().filter(p=>inSegment(p)&&(!isRental()||inBand(p)));
+  const list=projects().filter(p=>inSegment(p)&&(!isStudio()||inBand(p)));
   if(!order)return list;
   return list.sort((a,b)=>{
     if(!a.code||!b.code)return Number(!!b.code)-Number(!!a.code);
@@ -59,10 +69,11 @@ const number=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
 const area=p=>number(p.py)+'평';
 const capacity=p=>`${number(p.rooms)}실 · 정원 ${number(p.capacity)}명`;
 const capsule=p=>p.segment==='캡슐호텔';
-const rentalSquareMetres=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+'㎡';
+const squareMetres=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+'㎡';
 const rentalCrew=p=>p.segment==='렌탈스튜디오'?'촬영 인원':'배치 인원';
 const specsLine=p=>{
-  if(isRental())return [p.segment,area(p),rentalCrew(p)+' '+number(p.capacity)+'명'].join(' · ');
+  if(isBeauty())return [p.segment,area(p),'시술 '+number(p.capacity)+'자리'].join(' · ');
+  if(category==='rental')return [p.segment,area(p),rentalCrew(p)+' '+number(p.capacity)+'명'].join(' · ');
   const lines=isBuilding()?[area(p),floorCount(p)]:[p.segment,area(p),floorCount(p)];
   if(!isBuilding())lines.push(capsule(p)?'정원 '+number(p.capacity)+'명':number(p.rooms)+'실');
   return lines.join('　·　');
@@ -74,15 +85,15 @@ function floorCount(p){
 }
 const collectionIntro=list=>{
   const range=field=>{const values=list.map(p=>p[field]),lo=Math.min(...values),hi=Math.max(...values);return lo===hi?number(lo):number(lo)+'~'+number(hi)};
-  if(isRental())return `실내 ${range('py')}평　·　${new Set(list.map(p=>p.segment)).size}개 유형　·　설계안 ${list.length}개`;
+  if(isStudio())return `실내 ${range('py')}평　·　${new Set(list.map(p=>p.segment)).size}개 유형　·　설계안 ${list.length}개`;
   return `연면적 ${range('py')}평　·　${range('floors')}층　·　설계안 ${list.length}개`;
 };
 // Only show collections present in this session's catalog.
 function switcher(cats,current){
-  const featured=cats.filter(([k])=>['study','stay','building','rental'].includes(k));
+  const featured=cats.filter(([k])=>['study','stay','building','rental','salon'].includes(k));
   if(featured.length<2)return '';
   return `<nav class="shelves" aria-label="포트폴리오">
-    <div>${featured.map(([id,name])=>`<button data-jump="${id}" aria-pressed="${id===current}">${esc(name)}</button>`).join('')}</div>
+    <div>${featured.map(([id,name])=>`<button data-jump="${id}" aria-pressed="${id===current}">${esc(id==='salon'?'뷰티':name)}</button>`).join('')}</div>
     <label class="category"><span>업종</span><select id="cat" aria-label="업종 선택">${opts(cats,current)}</select></label>
   </nav>`;
 }
@@ -95,13 +106,14 @@ function switchTo(value){
     ($('.shelves [aria-pressed=true]')||$('#cat'))?.focus({preventScroll:true});
   }
 }
-function rentalControls(list){
+function studioControls(list){
   const segments=[...new Set(list.map(p=>p.segment))];
   const group=list.filter(inSegment);
-  const sizes=rentalBands.filter(([id])=>group.some(p=>inBand(p,id)));
-  const sorting=orders.map(([k,t])=>[k,k==='capacity'?'인원 많은 순':t]);
+  const sizes=areaBands().filter(([id])=>group.some(p=>inBand(p,id)));
+  const capacityLabel=isBeauty()?'시술 자리 많은 순':'인원 많은 순';
+  const sorting=orders.map(([k,t])=>[k,k==='capacity'?capacityLabel:t]);
   return `<div class="stay-controls rental-controls">
-    <div class="stay-segments" role="group" aria-label="공간대여 유형">
+    <div class="stay-segments" role="group" aria-label="${isBeauty()?'미용실·뷰티':'공간대여'} 유형">
       ${['',...segments].map(s=>`<button data-segment="${esc(s)}" aria-pressed="${s===segment}">${esc(s)||'전체'} <small>${s?list.filter(p=>p.segment===s).length:list.length}</small></button>`).join('')}
     </div>
     <div class="rental-tools">
@@ -112,7 +124,7 @@ function rentalControls(list){
 }
 function collectionControls(){
   const list=schemes();
-  if(isRental())return rentalControls(list);
+  if(isStudio())return studioControls(list);
   if(isBuilding())return `<div class="stay-controls full-projects">
     <div class="stay-segments" role="group" aria-label="건물 선택">
       ${[{key:'',title:'전체'},...list].map(p=>`<button data-segment="${esc(p.key)}" aria-pressed="${p.key===segment}">${esc(p.title)}</button>`).join('')}
@@ -171,7 +183,7 @@ async function load(){
   const key=query.get('plan');
   const dest=data.projects.find(p=>p.key===key)?.category||query.get('category');
   category=data.cats.some(([id])=>id===dest)?dest:data.cats[0][0];
-  if(isRental()&&!key&&query.get('group')){
+  if(isStudio()&&!key&&query.get('group')){
     const group=query.get('group').toLowerCase();
     segment=schemes().find(p=>p.code.charAt(0).toLowerCase()===group)?.segment||'';
   }
@@ -235,15 +247,16 @@ function card(p,m){
     ${p.code?`<span class="index">${esc(p.code)}</span>`:''}</button>
     <div class="caption"><button data-open="${esc(m.id)}">${esc(title)}${isCollection()&&kind==='all'&&p.code?`<small>${esc(p.type)}</small>`:''}</button>
     ${p.code?`<button class="pick" aria-label="${esc(p.title)} 비교에 추가" data-pick="${esc(p.key)}" aria-pressed="${selection.includes(p.key)}">비교</button>`:''}</div>
-    <p>${esc(label)}</p>${isBuilding()&&kind==='all'&&p.layout?`<p>${esc(p.layout)}</p>`:''}</article>`;
+    <p>${esc(label)}</p>${(isBuilding()||isBeauty())&&kind==='all'&&p.layout?`<p>${esc(p.layout)}</p>`:''}</article>`;
 }
 // Document paths come from the selected project, not from the URL.
-const volume=p=>p.category==='rental'?'rental':p.category==='building'?'building':p.volume==='expand'?'lodging':p.category==='stay'?'stay':'book';
+const volume=p=>p.category==='salon'?'beauty':p.category==='rental'?'rental':p.category==='building'?'building':p.volume==='expand'?'lodging':p.category==='stay'?'stay':'book';
 const pdfLink=(id,label,cls='line-btn',page=0)=>`<a class="${cls}" href="${api}${id}.pdf${page?'#page='+Number(page):''}" target="_blank" rel="noopener">${esc(label)} ${svg('out')}</a>`;
 function books(plans){
   if(category==='study')return pdfLink('book','PDF 48쪽');
   if(!isCollection())return '';
-  if(isRental())return plans.some(p=>p.page)?pdfLink('rental','공간대여 PDF'):'';
+  if(isBeauty())return plans.some(p=>p.page)?pdfLink('beauty','미용실·뷰티 PDF'):'';
+  if(category==='rental')return plans.some(p=>p.page)?pdfLink('rental','공간대여 PDF'):'';
   const parts=plans.filter(p=>p.page).map(volume);
   return [...new Set(parts)].map(id=>{
     const n=parts.filter(v=>v===id).length;
@@ -263,14 +276,16 @@ function levelLinks(p,m){
       if(!a)return '';
       return `<button data-media="${esc(a.id)}" aria-pressed="${m===a}" aria-label="${esc(l.label+' '+l.title+' '+kinds[k])}">${kindName(k)}</button>`;
     }).join('');
-    const size=isRental()&&l.area&&p.levels.length>1?' · '+rentalSquareMetres(l.area):'';
+    const size=isStudio()&&l.area&&p.levels.length>1?' · '+squareMetres(l.area):'';
     return `<li><b>${esc(l.label)}</b><span>${esc(l.title+size)}</span>${buttons}</li>`;
   });
   return `<section class="levels"><h3>층별 구성</h3><ul>${rows.join('')}</ul></section>`;
 }
 // Public project pages stay separate from the client design collection.
-function rentalProjects(){
-  const links=[
+function builtProjects(){
+  const links=isBeauty()?[
+    ['sinchon-hair-salon','salon','신촌 미용실']
+  ]:[
     ['gyeongju-party-room','party-gyeongju','경주 파티룸'],
     ['hongdae-party-room','party-hongdae','홍대 파티룸'],
     ['gangnam-studio','studio','강남 스튜디오']
@@ -291,7 +306,8 @@ function render(){
   const more=(study||collection)&&list.length>num?` · 추가 자료 ${list.length-num}건`:'';
   const intro=study?`18평부터 150평까지　·　설계안 ${num}개`:collection?collectionIntro(plans):list.length?'프로젝트 '+list.length+'개':'';
   archive.classList.toggle('lodging',collection);
-  archive.classList.toggle('rental',isRental());
+  archive.classList.toggle('rental',isStudio());
+  archive.classList.toggle('beauty',isBeauty());
   archive.classList.toggle('whole',isBuilding());
   archive.innerHTML=`${nav}<div class="heading"><div>
     <span class="eyebrow">Project archive　/　${String(cats.findIndex(c=>c[0]===category)+1).padStart(2,'0')}</span>
@@ -303,10 +319,10 @@ function render(){
     ${!nav&&cats.length>1?`<label class="category"><span>업종</span><select id="cat" aria-label="업종 선택">${opts(cats,category)}</select></label>`:''}
     </div></div>
     ${collection?collectionControls():''}
-    ${list.length?`<div class="toolbar"><div class="filters ${collection&&tabs.length===5?'five':collection&&tabs.length===9?'nine':isRental()&&tabs.length===7?'seven':''}">${tabs.map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k==='all'&&!study&&!collection?'프로젝트':kindName(k)}<sup>${items(k).length}</sup></button>`).join('')}</div>
+    ${list.length?`<div class="toolbar"><div class="filters ${collection&&tabs.length===5?'five':collection&&tabs.length===9?'nine':isStudio()&&tabs.length===7?'seven':''}">${tabs.map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k==='all'&&!study&&!collection?'프로젝트':kindName(k)}<sup>${items(k).length}</sup></button>`).join('')}</div>
     ${study?`<select id="shape" aria-label="평수와 공간 구조" ${['design','brand'].includes(kind)&&!shape?'hidden':''}>${opts(groups.map((t,i)=>[i,t]),shape)}</select>`:''}</div>
     <section class="gallery" aria-label="${kindName(kind)}">${visible.map(([p,m])=>card(p,m)).join('')}</section>`:`<div class="empty"><h2>아직 등록된 자료가 없습니다.</h2><p>${cats.length>1?'상단에서 다른 업종을 선택해 주세요.':'미팅 담당자에게 자료 등록을 요청해 주세요.'}</p></div>`}
-    ${isRental()&&list.length?rentalProjects():''}
+    ${isStudio()&&num?builtProjects():''}
     <div class="tray" hidden></div>`;
   const chosenTab=$('.filters [aria-pressed=true]');
   if(chosenTab&&$('.filters').scrollWidth>$('.filters').clientWidth)$('.filters').scrollLeft=Math.max(0,chosenTab.offsetLeft-$('.filters').offsetLeft-90);
@@ -335,10 +351,10 @@ archive.onclick=e=>{
   if(d.jump)return switchTo(d.jump);
   if('segment' in d){
     segment=d.segment;
-    if(isRental()){
+    if(isStudio()){
       band='';
       const group=schemes().find(p=>p.segment===segment)?.code.charAt(0).toLowerCase();
-      history.replaceState(null,'','/meeting?category=rental'+(group?'&group='+encodeURIComponent(group):''));
+      history.replaceState(null,'','/meeting?category='+encodeURIComponent(category)+(group?'&group='+encodeURIComponent(group):''));
     }
     if(!items(kind).length)kind='all';
     render();
@@ -377,12 +393,12 @@ function openView(){
 function specifications(p){
   if(!p.code)return [];
   if(!isCollection())return [['계획 면적',p.py.toFixed(1)+'평 · '+p.area+'㎡'],['개별 이용석',p.seats],['별도 예약실',p.rooms],['좌석 구성',p.layout],['마감',p.materials]];
-  if(isRental())return [
+  if(isStudio())return [
     ['유형',p.segment+' · '+p.type],
-    ['실내 면적',area(p)+' · '+rentalSquareMetres(p.area)],
-    ...(p.terraceArea?[['별도 테라스',rentalSquareMetres(p.terraceArea)]]:[]),
+    ['실내 면적',area(p)+' · '+squareMetres(p.area)],
+    ...(p.terraceArea?[['별도 테라스',squareMetres(p.terraceArea)]]:[]),
     ['사용 층',floorCount(p)],
-    [rentalCrew(p),number(p.capacity)+'명 기준'],
+    isBeauty()?['시술 자리',number(p.capacity)+'자리']:[rentalCrew(p),number(p.capacity)+'명 기준'],
     ['공간 구성',p.layout],
     ['마감',p.materials]
   ];
@@ -403,7 +419,7 @@ function shortCaption(p,m){
 }
 function drawingLinks(p,m){
   if(!isFeatured(p))return '';
-  if(isRental()){
+  if(isStudio()){
     const links=[
       ['brief','설계안'],['interior','공간 이미지'],['iso','전층 조감도'],['design','디자인 · 소재'],['brand','브랜딩']
     ].map(([k,t])=>{
@@ -488,15 +504,15 @@ function compare(){
   const options=pairTabs();
   if(!options.includes(pairKind))pairKind=options.includes('plan')?'plan':options[0];
   const tabs=options.map(k=>`<button data-pair="${k}" aria-pressed="${pairKind===k}">${kindName(k)}</button>`).join('');
-  view.innerHTML=header('두 안 비교')+`<div class="pair ${isCollection()?'stay-pair':''}${isRental()?' rental-pair':''}"><div class="compare-actions">${tabs}</div>
+  view.innerHTML=header('두 안 비교')+`<div class="pair ${isCollection()?'stay-pair':''}${isStudio()?' rental-pair':''}"><div class="compare-actions">${tabs}</div>
     <div class="duo">${selection.map((key,i)=>{
       const p=project(key);
       return `<section><select aria-label="${i+1}번째 설계안" data-select="${i}">${opts(list,key)}</select>
         <div data-frame="${i}">${pairFrame(p,i)}</div>
-        <div class="pair-info">${isCollection()?`<h3>${esc(specsLine(p))}${!isRental()&&p.capacity&&!capsule(p)?'　·　'+number(p.capacity)+'명':''}</h3><p>${esc([p.type,p.layout].filter(Boolean).join(' · '))}</p>`:
+        <div class="pair-info">${isCollection()?`<h3>${esc(specsLine(p))}${!isStudio()&&p.capacity&&!capsule(p)?'　·　'+number(p.capacity)+'명':''}</h3><p>${esc([p.type,p.layout].filter(Boolean).join(' · '))}</p>`:
           `<h3>${p.py.toFixed(1)}평　·　${esc(p.seats)}　·　예약실 ${esc(p.rooms)}</h3><p>${esc(p.layout)}</p>`}
           <p>${esc(p.materials)}</p></div></section>`;
-    }).join('')}</div>${isRental()?'<p class="note">인원은 제안한 좌석 배치 또는 촬영팀 구성 기준입니다.</p>':isCollection()?'':`<p class="note">개별 이용석 수에 예약실 정원은 포함하지 않았습니다.</p>`}</div>`;
+    }).join('')}</div>${isBeauty()?'<p class="note">시술 자리는 한 번에 관리받을 수 있는 고객 수입니다. 미용실 샴푸대와 헤드스파 마무리석은 제외했습니다.</p>':category==='rental'?'<p class="note">인원은 제안한 좌석 배치 또는 촬영팀 구성 기준입니다.</p>':isCollection()?'':`<p class="note">개별 이용석 수에 예약실 정원은 포함하지 않았습니다.</p>`}</div>`;
   openView();
 }
 view.onchange=e=>{

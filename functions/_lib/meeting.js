@@ -76,7 +76,7 @@ export async function enter(req, db) {
   return json({ok:true,expires},200,ticketHeader(token,Math.ceil((expires-now)/1000)));
 }
 
-export const standard = {study:'스터디카페',stay:'숙박',building:'건물 전체',rental:'공간대여',salon:'미용실',cafe:'카페 · 식음',retail:'매장 · 쇼룸',office:'오피스'};
+export const standard = {study:'스터디카페',stay:'숙박',building:'건물 전체',rental:'공간대여',salon:'미용실·뷰티',cafe:'카페 · 식음',retail:'매장 · 쇼룸',office:'오피스'};
 export const categories = async db => ({...standard,...Object.fromEntries((await db.prepare("SELECT k,v FROM cm_room_settings WHERE k LIKE 'cat-%' ORDER BY rowid").all()).results.map(r=>[r.k,r.v]))});
 export const kinds=['interior','plan','iso','design','brand'];
 export const permits = (scope,category) => scope==='all'||scope===category;
@@ -89,6 +89,8 @@ export const expandOffset=2000;
 export const expansion=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(expandOffset,'expand-published','1').first('body')||'null');
 export const rentalOffset=3000;
 export const rentals=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(rentalOffset,'rental-published','1').first('body')||'null');
+export const beautyOffset=4000;
+export const beautyVolume=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(beautyOffset,'beauty-published','1').first('body')||'null');
 export async function catalog(db,session,internal=false){
   const {scope,expires}=session;
   const cats=Object.entries(await categories(db)).filter(([id])=>permits(scope,id));
@@ -109,6 +111,10 @@ export async function catalog(db,session,internal=false){
   if(permits(scope,'rental')){
     const rental=await rentals(db);
     if(rental)projects.push(...rental.projects.filter(p=>p.category==='rental'));
+  }
+  if(permits(scope,'salon')){
+    const beauty=await beautyVolume(db);
+    if(beauty)projects.push(...beauty.projects.filter(p=>p.category==='salon'));
   }
   const items=await db.prepare("SELECT id,title,category,kind,details FROM cm_room_uploads WHERE ?1='all' OR category=?1 ORDER BY created DESC").bind(scope).all();
   const groups=new Map();
