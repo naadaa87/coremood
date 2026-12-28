@@ -87,6 +87,8 @@ export const stayOffset=1000;
 export const stays=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(stayOffset,'stay-published','1').first('body')||'null');
 export const expandOffset=2000;
 export const expansion=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(expandOffset,'expand-published','1').first('body')||'null');
+export const rentalOffset=3000;
+export const rentals=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(rentalOffset,'rental-published','1').first('body')||'null');
 export async function catalog(db,session,internal=false){
   const {scope,expires}=session;
   const cats=Object.entries(await categories(db)).filter(([id])=>permits(scope,id));
@@ -103,6 +105,10 @@ export async function catalog(db,session,internal=false){
       projects.unshift(...addition.projects.filter(p=>permits(scope,p.category)));
       goyoro=internal&&permits(scope,'stay')&&Object.hasOwn(addition.files,'ex-goyoro');
     }
+  }
+  if(permits(scope,'rental')){
+    const rental=await rentals(db);
+    if(rental)projects.push(...rental.projects.filter(p=>p.category==='rental'));
   }
   const items=await db.prepare("SELECT id,title,category,kind,details FROM cm_room_uploads WHERE ?1='all' OR category=?1 ORDER BY created DESC").bind(scope).all();
   const groups=new Map();

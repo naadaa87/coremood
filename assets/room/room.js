@@ -8,7 +8,8 @@ const api='/api/meeting/';
 const src=(item,small=false)=>api+'asset/'+(small?'sm-':'')+encodeURIComponent(item.id);
 const kinds={all:'설계안',brief:'설계안',exterior:'건물 외관',room:'객실',common:'공용공간',interior:'인테리어',plan:'평면도',iso:'조감도',design:'디자인 · 소재',brand:'브랜딩'};
 function kindName(k){
-  if(k==='all'&&isStay())return '프로젝트';
+  if(k==='all'&&isCollection())return '프로젝트';
+  if(k==='interior'&&isRental())return '공간 이미지';
   if(k==='common'&&isBuilding())return '내부 공간';
   return kinds[k];
 }
@@ -19,20 +20,33 @@ const group=p=>!p.code?0:p.levels?3:p.code<='F'?1:2;
 const pick=(p,k)=>p.media.find(a=>a.kind===k)||p.media[0];
 const apiCall=(name,data)=>fetch(api+name,{cache:'no-store',credentials:'same-origin',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
 let data,category,kind='all',shape=0,selection=[],active,chosen,pairKind='plan',comparing=false,quickPair=false,toastTimer,expiry,requestId=0;
+const isFeatured=p=>p.volume==='expand'||p.volume==='rental';
 const projects=()=>data.projects.filter(p=>p.category===category)
-  .sort((a,b)=>Number(b.volume==='expand')-Number(a.volume==='expand'));
+  .sort((a,b)=>Number(isFeatured(b))-Number(isFeatured(a)));
 const isBuilding=()=>category==='building';
-const isStay=()=>category==='stay'||isBuilding();
+const isRental=()=>category==='rental';
+const isCollection=()=>category==='stay'||isBuilding()||isRental();
 const schemes=()=>projects().filter(p=>p.code);
 const segments=['호텔','호스텔','캡슐호텔','모텔'];
 const orders=[['','기본 순서'],['small','면적 작은 순'],['large','면적 큰 순'],['floors','낮은 층수 순'],['capacity','정원 많은 순']];
-let segment='',order='',pairIndices=[0,0];
+// Rental areas describe the designed rooms, not the building's gross floor area.
+const rentalBands=[
+  ['','전체 면적',()=>true],
+  ['xs','20평 미만',n=>n<20],
+  ['s','20~40평 미만',n=>n>=20&&n<40],
+  ['m','40~70평 미만',n=>n>=40&&n<70],
+  ['l','70~150평 미만',n=>n>=70&&n<150],
+  ['xl','150평 이상',n=>n>=150]
+];
+let segment='',order='',band='',pairIndices=[0,0];
+const inBand=(p,id=band)=>!id||rentalBands.find(([v])=>id===v)?.[2](p.py);
+const inSegment=p=>!segment||segment===(isBuilding()?p.key:p.segment);
 function resetFilters(){
-  selection=[];shape=0;kind='all';segment='';order='';quickPair=false;comparing=false;
+  selection=[];shape=0;kind='all';segment='';order='';band='';quickPair=false;comparing=false;
 }
 function filtered(){
-  if(!isStay())return projects().filter(p=>!shape||group(p)===shape);
-  const list=projects().filter(p=>!segment||segment===(isBuilding()?p.key:p.segment));
+  if(!isCollection())return projects().filter(p=>!shape||group(p)===shape);
+  const list=projects().filter(p=>inSegment(p)&&(!isRental()||inBand(p)));
   if(!order)return list;
   return list.sort((a,b)=>{
     if(!a.code||!b.code)return Number(!!b.code)-Number(!!a.code);
@@ -45,7 +59,10 @@ const number=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:1});
 const area=p=>number(p.py)+'평';
 const capacity=p=>`${number(p.rooms)}실 · 정원 ${number(p.capacity)}명`;
 const capsule=p=>p.segment==='캡슐호텔';
-const building=p=>{
+const rentalSquareMetres=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+'㎡';
+const rentalCrew=p=>p.segment==='렌탈스튜디오'?'촬영 인원':'배치 인원';
+const specsLine=p=>{
+  if(isRental())return [p.segment,area(p),rentalCrew(p)+' '+number(p.capacity)+'명'].join(' · ');
   const lines=isBuilding()?[area(p),floorCount(p)]:[p.segment,area(p),floorCount(p)];
   if(!isBuilding())lines.push(capsule(p)?'정원 '+number(p.capacity)+'명':number(p.rooms)+'실');
   return lines.join('　·　');
@@ -55,13 +72,14 @@ function floorCount(p){
   const base=p.levels?.filter(l=>/^B\d/.test(l.id)).length;
   return (base?`지하 ${base}층 · 지상 `:'')+number(p.floors)+'층';
 }
-const stayIntro=list=>{
+const collectionIntro=list=>{
   const range=field=>{const values=list.map(p=>p[field]),lo=Math.min(...values),hi=Math.max(...values);return lo===hi?number(lo):number(lo)+'~'+number(hi)};
+  if(isRental())return `실내 ${range('py')}평　·　${new Set(list.map(p=>p.segment)).size}개 유형　·　설계안 ${list.length}개`;
   return `연면적 ${range('py')}평　·　${range('floors')}층　·　설계안 ${list.length}개`;
 };
 // Only show collections present in this session's catalog.
 function switcher(cats,current){
-  const featured=cats.filter(([k])=>['study','stay','building'].includes(k));
+  const featured=cats.filter(([k])=>['study','stay','building','rental'].includes(k));
   if(featured.length<2)return '';
   return `<nav class="shelves" aria-label="포트폴리오">
     <div>${featured.map(([id,name])=>`<button data-jump="${id}" aria-pressed="${id===current}">${esc(name)}</button>`).join('')}</div>
@@ -77,8 +95,24 @@ function switchTo(value){
     ($('.shelves [aria-pressed=true]')||$('#cat'))?.focus({preventScroll:true});
   }
 }
-function stayControls(){
+function rentalControls(list){
+  const segments=[...new Set(list.map(p=>p.segment))];
+  const group=list.filter(inSegment);
+  const sizes=rentalBands.filter(([id])=>group.some(p=>inBand(p,id)));
+  const sorting=orders.map(([k,t])=>[k,k==='capacity'?'인원 많은 순':t]);
+  return `<div class="stay-controls rental-controls">
+    <div class="stay-segments" role="group" aria-label="공간대여 유형">
+      ${['',...segments].map(s=>`<button data-segment="${esc(s)}" aria-pressed="${s===segment}">${esc(s)||'전체'} <small>${s?list.filter(p=>p.segment===s).length:list.length}</small></button>`).join('')}
+    </div>
+    <div class="rental-tools">
+      <select id="band" aria-label="실내 면적 선택">${opts(sizes,band)}</select>
+      <select id="order" aria-label="설계안 정렬">${opts(sorting,order)}</select>
+    </div>
+  </div>`;
+}
+function collectionControls(){
   const list=schemes();
+  if(isRental())return rentalControls(list);
   if(isBuilding())return `<div class="stay-controls full-projects">
     <div class="stay-segments" role="group" aria-label="건물 선택">
       ${[{key:'',title:'전체'},...list].map(p=>`<button data-segment="${esc(p.key)}" aria-pressed="${p.key===segment}">${esc(p.title)}</button>`).join('')}
@@ -127,7 +161,7 @@ async function load(){
   // The design sheets and material studies share a storage type.
   // Give the project briefs their own gallery and comparison tab.
   for(const p of result.projects){
-    if(p.volume!=='expand')continue;
+    if(!isFeatured(p))continue;
     for(const media of p.media){
       if(media.kind==='design'&&media.id.endsWith('-brief'))media.kind='brief';
     }
@@ -137,6 +171,10 @@ async function load(){
   const key=query.get('plan');
   const dest=data.projects.find(p=>p.key===key)?.category||query.get('category');
   category=data.cats.some(([id])=>id===dest)?dest:data.cats[0][0];
+  if(isRental()&&!key&&query.get('group')){
+    const group=query.get('group').toLowerCase();
+    segment=schemes().find(p=>p.code.charAt(0).toLowerCase()===group)?.segment||'';
+  }
   clearTimeout(expiry);
   const left=data.expires-Date.parse(res.headers.get('date')||new Date().toUTCString());
   expiry=setTimeout(()=>clearRoom('열람 시간이 끝났습니다. 다시 입장해 주세요.'),Math.max(1000,Math.min(7200000,left)));
@@ -190,21 +228,22 @@ function card(p,m){
   let label;
   if(p.extra)label=p.summary;
   else if(!p.code)label=kind==='all'?kinds[m.kind]:p.title;
-  else if(isStay())label=kind==='all'?building(p):`${p.title}　·　${p.segment}　·　${area(p)}`;
+  else if(isCollection())label=kind==='all'?specsLine(p):`${p.title}　·　${p.segment}　·　${area(p)}`;
   else label=kind==='all'?`${p.type}　·　${p.py.toFixed(1)}평　·　${p.seats}`:`${p.title}　·　${p.py.toFixed(1)}평`;
   return `<article class="tile"><button class="art ${drawing(m)?'drawing':''}" data-open="${esc(m.id)}" aria-label="${esc(p.title+' '+m.caption)} 크게 보기">
     <img src="${src(m,true)}" loading="lazy" decoding="async" alt="${esc(m.caption)}">
     ${p.code?`<span class="index">${esc(p.code)}</span>`:''}</button>
-    <div class="caption"><button data-open="${esc(m.id)}">${esc(title)}${isStay()&&kind==='all'&&p.code?`<small>${esc(p.type)}</small>`:''}</button>
+    <div class="caption"><button data-open="${esc(m.id)}">${esc(title)}${isCollection()&&kind==='all'&&p.code?`<small>${esc(p.type)}</small>`:''}</button>
     ${p.code?`<button class="pick" aria-label="${esc(p.title)} 비교에 추가" data-pick="${esc(p.key)}" aria-pressed="${selection.includes(p.key)}">비교</button>`:''}</div>
     <p>${esc(label)}</p>${isBuilding()&&kind==='all'&&p.layout?`<p>${esc(p.layout)}</p>`:''}</article>`;
 }
 // Document paths come from the selected project, not from the URL.
-const volume=p=>p.category==='building'?'building':p.volume==='expand'?'lodging':p.category==='stay'?'stay':'book';
+const volume=p=>p.category==='rental'?'rental':p.category==='building'?'building':p.volume==='expand'?'lodging':p.category==='stay'?'stay':'book';
 const pdfLink=(id,label,cls='line-btn',page=0)=>`<a class="${cls}" href="${api}${id}.pdf${page?'#page='+Number(page):''}" target="_blank" rel="noopener">${esc(label)} ${svg('out')}</a>`;
 function books(plans){
   if(category==='study')return pdfLink('book','PDF 48쪽');
-  if(!isStay())return '';
+  if(!isCollection())return '';
+  if(isRental())return plans.some(p=>p.page)?pdfLink('rental','공간대여 PDF'):'';
   const parts=plans.filter(p=>p.page).map(volume);
   return [...new Set(parts)].map(id=>{
     const n=parts.filter(v=>v===id).length;
@@ -224,18 +263,35 @@ function levelLinks(p,m){
       if(!a)return '';
       return `<button data-media="${esc(a.id)}" aria-pressed="${m===a}" aria-label="${esc(l.label+' '+l.title+' '+kinds[k])}">${kindName(k)}</button>`;
     }).join('');
-    return `<li><b>${esc(l.label)}</b><span>${esc(l.title)}</span>${buttons}</li>`;
+    const size=isRental()&&l.area&&p.levels.length>1?' · '+rentalSquareMetres(l.area):'';
+    return `<li><b>${esc(l.label)}</b><span>${esc(l.title+size)}</span>${buttons}</li>`;
   });
   return `<section class="levels"><h3>층별 구성</h3><ul>${rows.join('')}</ul></section>`;
 }
+// Public project pages stay separate from the client design collection.
+function rentalProjects(){
+  const links=[
+    ['gyeongju-party-room','party-gyeongju','경주 파티룸'],
+    ['hongdae-party-room','party-hongdae','홍대 파티룸'],
+    ['gangnam-studio','studio','강남 스튜디오']
+  ];
+  return `<section class="built-work" aria-labelledby="built-title">
+    <header><h2 id="built-title">코어무드 시공 전후</h2><em lang="en">Before &amp; After</em></header>
+    ${links.map(([page,photo,title])=>`<a href="/projects/${page}" target="_blank" rel="noopener noreferrer" aria-label="${title} 시공 전후 보기 (새 창)">
+      <span>${['before','after'].map(s=>`<img loading="lazy" decoding="async" alt="" src="/assets/img/ba-${photo}-${s}.webp">`).join('')}</span>
+      ${title} ${svg('out')}
+    </a>`).join('')}
+  </section>`;
+}
 function render(){
   const study=category==='study',cats=data.cats,name=cats.find(([v])=>v===category)[1];
-  const list=projects(),plans=schemes(),num=plans.length,stay=isStay()&&num>0;
+  const list=projects(),plans=schemes(),num=plans.length,collection=isCollection()&&num>0;
   const nav=switcher(cats,category);
   const visible=items(kind),tabs=Object.keys(kinds).filter(k=>items(k).length);
-  const more=(study||stay)&&list.length>num?` · 추가 자료 ${list.length-num}건`:'';
-  const intro=study?`18평부터 150평까지　·　설계안 ${num}개`:stay?stayIntro(plans):list.length?'프로젝트 '+list.length+'개':'';
-  archive.classList.toggle('lodging',stay);
+  const more=(study||collection)&&list.length>num?` · 추가 자료 ${list.length-num}건`:'';
+  const intro=study?`18평부터 150평까지　·　설계안 ${num}개`:collection?collectionIntro(plans):list.length?'프로젝트 '+list.length+'개':'';
+  archive.classList.toggle('lodging',collection);
+  archive.classList.toggle('rental',isRental());
   archive.classList.toggle('whole',isBuilding());
   archive.innerHTML=`${nav}<div class="heading"><div>
     <span class="eyebrow">Project archive　/　${String(cats.findIndex(c=>c[0]===category)+1).padStart(2,'0')}</span>
@@ -246,10 +302,11 @@ function render(){
     ${num>1?`<button class="solid" data-compare>${svg('compare')} 두 안 비교</button>`:''}
     ${!nav&&cats.length>1?`<label class="category"><span>업종</span><select id="cat" aria-label="업종 선택">${opts(cats,category)}</select></label>`:''}
     </div></div>
-    ${stay?stayControls():''}
-    ${list.length?`<div class="toolbar"><div class="filters ${stay&&tabs.length===5?'five':stay&&tabs.length===9?'nine':''}">${tabs.map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k==='all'&&!study&&!stay?'프로젝트':kindName(k)}<sup>${items(k).length}</sup></button>`).join('')}</div>
+    ${collection?collectionControls():''}
+    ${list.length?`<div class="toolbar"><div class="filters ${collection&&tabs.length===5?'five':collection&&tabs.length===9?'nine':isRental()&&tabs.length===7?'seven':''}">${tabs.map(k=>`<button data-kind="${k}" aria-pressed="${k===kind}">${k==='all'&&!study&&!collection?'프로젝트':kindName(k)}<sup>${items(k).length}</sup></button>`).join('')}</div>
     ${study?`<select id="shape" aria-label="평수와 공간 구조" ${['design','brand'].includes(kind)&&!shape?'hidden':''}>${opts(groups.map((t,i)=>[i,t]),shape)}</select>`:''}</div>
     <section class="gallery" aria-label="${kindName(kind)}">${visible.map(([p,m])=>card(p,m)).join('')}</section>`:`<div class="empty"><h2>아직 등록된 자료가 없습니다.</h2><p>${cats.length>1?'상단에서 다른 업종을 선택해 주세요.':'미팅 담당자에게 자료 등록을 요청해 주세요.'}</p></div>`}
+    ${isRental()&&list.length?rentalProjects():''}
     <div class="tray" hidden></div>`;
   const chosenTab=$('.filters [aria-pressed=true]');
   if(chosenTab&&$('.filters').scrollWidth>$('.filters').clientWidth)$('.filters').scrollLeft=Math.max(0,chosenTab.offsetLeft-$('.filters').offsetLeft-90);
@@ -267,9 +324,10 @@ archive.onchange=e=>{
   const {id,value}=e.target;
   if(id==='cat')return switchTo(value);
   if(id==='shape'){shape=+value;if(!items(kind).length)kind='all'}
+  if(id==='band'){band=value;if(!items(kind).length)kind='all'}
   if(id==='order')order=value;
   render();
-  if(id==='order')$('#order')?.focus({preventScroll:true});
+  if(id==='order'||id==='band')$('#'+id)?.focus({preventScroll:true});
 };
 archive.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -277,6 +335,11 @@ archive.onclick=e=>{
   if(d.jump)return switchTo(d.jump);
   if('segment' in d){
     segment=d.segment;
+    if(isRental()){
+      band='';
+      const group=schemes().find(p=>p.segment===segment)?.code.charAt(0).toLowerCase();
+      history.replaceState(null,'','/meeting?category=rental'+(group?'&group='+encodeURIComponent(group):''));
+    }
     if(!items(kind).length)kind='all';
     render();
     $('.stay-segments [aria-pressed=true]').focus({preventScroll:true});
@@ -295,7 +358,7 @@ archive.onclick=e=>{
   if('compare' in d){
     quickPair=!selection.length;
     const pref=filtered().filter(p=>p.code&&(kind==='all'||p.media.some(m=>m.kind===kind))).map(p=>p.key);
-    if(!isStay()&&!shape&&pref.includes('blue'))pref.splice(1,0,'blue');
+    if(!isCollection()&&!shape&&pref.includes('blue'))pref.splice(1,0,'blue');
     selection=Array.from(new Set([...selection,...pref,...schemes().map(p=>p.key)])).slice(0,2);
     pairKind=pairTabs().includes(kind)?kind:'plan';
     tray();compare();
@@ -313,7 +376,16 @@ function openView(){
 }
 function specifications(p){
   if(!p.code)return [];
-  if(!isStay())return [['계획 면적',p.py.toFixed(1)+'평 · '+p.area+'㎡'],['개별 이용석',p.seats],['별도 예약실',p.rooms],['좌석 구성',p.layout],['마감',p.materials]];
+  if(!isCollection())return [['계획 면적',p.py.toFixed(1)+'평 · '+p.area+'㎡'],['개별 이용석',p.seats],['별도 예약실',p.rooms],['좌석 구성',p.layout],['마감',p.materials]];
+  if(isRental())return [
+    ['유형',p.segment+' · '+p.type],
+    ['실내 면적',area(p)+' · '+rentalSquareMetres(p.area)],
+    ...(p.terraceArea?[['별도 테라스',rentalSquareMetres(p.terraceArea)]]:[]),
+    ['사용 층',floorCount(p)],
+    [rentalCrew(p),number(p.capacity)+'명 기준'],
+    ['공간 구성',p.layout],
+    ['마감',p.materials]
+  ];
   const info=[
     ['유형',p.segment+' · '+p.type],
     ['계획 연면적',area(p)+' · '+number(p.area)+'㎡'],
@@ -330,7 +402,18 @@ function shortCaption(p,m){
   return label?label+' '+kindName(m.kind):m.caption;
 }
 function drawingLinks(p,m){
-  if(p.volume!=='expand')return '';
+  if(!isFeatured(p))return '';
+  if(isRental()){
+    const links=[
+      ['brief','설계안'],['interior','공간 이미지'],['iso','전층 조감도'],['design','디자인 · 소재'],['brand','브랜딩']
+    ].map(([k,t])=>{
+      const options=p.media.filter(img=>img.kind===k);
+      const a=k==='iso'?options.find(img=>!img.level&&p.levels?.length>1):
+        k==='brand'?options.find(img=>img.id.endsWith('-sign'))||options[0]:options[0];
+      return a?`<button data-media="${esc(a.id)}" aria-pressed="${a===m}">${t} ${svg('out')}</button>`:'';
+    });
+    return `<div class="drawing-links">${links.join('')}</div>`;
+  }
   const shortcuts=[['brief','설계안'],['stack','전층 조감도'],['mat','디자인 · 소재'],['sign','브랜딩']];
   const links=shortcuts.map(([suffix,label])=>{
     const a=p.media.find(img=>img.id.endsWith('-'+suffix));
@@ -345,7 +428,7 @@ function detail(p,m=p.media[0]){
   const sequence=kind!=='all'&&kind===m.kind?items(kind).map(([,item])=>item):p.media;
   const position=sequence.findIndex(item=>item.id===m.id)+1;
   const info=specifications(p);
-  const levels=isStay()?levelLinks(p,m):p.levels?.map(l=>`<button class="floor" data-media="${esc(p.media.find(a=>a.kind==='plan'&&a.caption.startsWith(l.floor))?.id)}"><b>${esc(l.floor)}</b> ${esc(l.title)} · ${esc(l.seats)}석 ${svg('out')}</button>`).join('')||'';
+  const levels=isCollection()?levelLinks(p,m):p.levels?.map(l=>`<button class="floor" data-media="${esc(p.media.find(a=>a.kind==='plan'&&a.caption.startsWith(l.floor))?.id)}"><b>${esc(l.floor)}</b> ${esc(l.title)} · ${esc(l.seats)}석 ${svg('out')}</button>`).join('')||'';
   const list=filtered();
   view.innerHTML=header(`${p.code?'<span class="plan-word">PLAN </span>'+esc(p.code)+'<span class="plan-slash">/</span>':''}${title}`,p.page?pdfLink(volume(p),'PDF '+Number(p.page)+'쪽','inline',p.page):'')+`<div class="single">
     <div class="stage"><button class="main-pic" data-zoom="${esc(m.id)}" aria-label="이미지 확대"><img src="${src(m)}" alt="${esc(m.caption)}"><span>${svg('zoom')}</span></button>
@@ -393,7 +476,7 @@ function pairFrame(p,i){
   const m=matches[pairIndices[i]]||p.media[0];
   const multiple=matches.length>1;
   return `<button class="main-pic" data-zoom="${esc(m.id)}" aria-label="${esc(p.title)} 이미지 확대"><img src="${src(m)}" alt="${esc(p.title+' '+m.caption)}"><span>${svg('zoom')}</span></button>
-    ${isStay()||multiple?`<div class="pair-caption">${multiple?`<button aria-label="${i+1}번째 안 이전 이미지" data-browse="${i}" data-delta="-1">${svg('arrow','back')}</button>`:''}
+    ${isCollection()||multiple?`<div class="pair-caption">${multiple?`<button aria-label="${i+1}번째 안 이전 이미지" data-browse="${i}" data-delta="-1">${svg('arrow','back')}</button>`:''}
       <span>${esc(m.caption)}${multiple?` <small>${pairIndices[i]+1} / ${matches.length}</small>`:''}</span>
       ${multiple?`<button aria-label="${i+1}번째 안 다음 이미지" data-browse="${i}" data-delta="1">${svg('arrow')}</button>`:''}
     </div>`:''}`;
@@ -401,19 +484,19 @@ function pairFrame(p,i){
 function compare(){
   comparing=true;
   pairIndices=[0,0];
-  const list=schemes().map(p=>[p.key,p.code+'　'+p.title+(isStay()?' · '+p.segment:'')]);
+  const list=schemes().map(p=>[p.key,p.code+'　'+p.title+(isCollection()?' · '+p.segment:'')]);
   const options=pairTabs();
   if(!options.includes(pairKind))pairKind=options.includes('plan')?'plan':options[0];
   const tabs=options.map(k=>`<button data-pair="${k}" aria-pressed="${pairKind===k}">${kindName(k)}</button>`).join('');
-  view.innerHTML=header('두 안 비교')+`<div class="pair ${isStay()?'stay-pair':''}"><div class="compare-actions">${tabs}</div>
+  view.innerHTML=header('두 안 비교')+`<div class="pair ${isCollection()?'stay-pair':''}${isRental()?' rental-pair':''}"><div class="compare-actions">${tabs}</div>
     <div class="duo">${selection.map((key,i)=>{
       const p=project(key);
       return `<section><select aria-label="${i+1}번째 설계안" data-select="${i}">${opts(list,key)}</select>
         <div data-frame="${i}">${pairFrame(p,i)}</div>
-        <div class="pair-info">${isStay()?`<h3>${esc(building(p))}${p.capacity&&!capsule(p)?'　·　'+number(p.capacity)+'명':''}</h3><p>${esc([p.type,p.layout].filter(Boolean).join(' · '))}</p>`:
+        <div class="pair-info">${isCollection()?`<h3>${esc(specsLine(p))}${!isRental()&&p.capacity&&!capsule(p)?'　·　'+number(p.capacity)+'명':''}</h3><p>${esc([p.type,p.layout].filter(Boolean).join(' · '))}</p>`:
           `<h3>${p.py.toFixed(1)}평　·　${esc(p.seats)}　·　예약실 ${esc(p.rooms)}</h3><p>${esc(p.layout)}</p>`}
           <p>${esc(p.materials)}</p></div></section>`;
-    }).join('')}</div>${isStay()?'':`<p class="note">개별 이용석 수에 예약실 정원은 포함하지 않았습니다.</p>`}</div>`;
+    }).join('')}</div>${isRental()?'<p class="note">인원은 제안한 좌석 배치 또는 촬영팀 구성 기준입니다.</p>':isCollection()?'':`<p class="note">개별 이용석 수에 예약실 정원은 포함하지 않았습니다.</p>`}</div>`;
   openView();
 }
 view.onchange=e=>{
