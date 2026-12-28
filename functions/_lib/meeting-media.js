@@ -1,4 +1,4 @@
-import {beautyOffset,beautyVolume,rentalOffset,rentals,expandOffset,expansion,stayOffset,stays,book,fail,headers,permits} from './meeting.js';
+import {foodOffset,foodVolume,beautyOffset,beautyVolume,rentalOffset,rentals,expandOffset,expansion,stayOffset,stays,book,fail,headers,permits} from './meeting.js';
 function decode(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
   const str=atob(s),arr=new Uint8Array(str.length);
@@ -32,8 +32,10 @@ export async function media(req,db,scope,id,internal=false){
   const lodging=/^(?:sm-)?st-/.test(id);
   const more=/^(?:sm-)?ex-/.test(id);
   const rent=/^(?:sm-)?rt-/.test(id);
+  const cafe=/^(?:sm-)?fd-/.test(id);
   const salon=/^(?:sm-)?bt-/.test(id);
-  const [load,basePart,allowed,filename]=salon?[beautyVolume,beautyOffset,['salon'],'Beauty']
+  const [load,basePart,allowed,filename]=cafe?[foodVolume,foodOffset,['cafe'],'Food-and-Beverage']
+    :salon?[beautyVolume,beautyOffset,['salon'],'Beauty']
     :rent?[rentals,rentalOffset,['rental'],'Rental']
     :more?[expansion,expandOffset,['stay','building'],id.slice(3)]
     :lodging?[stays,stayOffset,['stay'],'Stay']
@@ -45,7 +47,7 @@ export async function media(req,db,scope,id,internal=false){
   const {files,chunk}=volume;
   if(!Object.hasOwn(files,id))return fail(404);
   const [offset,n,ext,category]=files[id],pdf=ext==='pdf';
-  if((salon||rent||more)&&(!allowed.includes(category)||!permits(scope,category)))return fail(404);
+  if((cafe||salon||rent||more)&&(!allowed.includes(category)||!permits(scope,category)))return fail(404);
   const range=pdf&&req.headers.get('range');
   const bounds=byteRange(range,n);
   if(!bounds)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+n}});

@@ -20,12 +20,13 @@ const group=p=>!p.code?0:p.levels?3:p.code<='F'?1:2;
 const pick=(p,k)=>p.media.find(a=>a.kind===k)||p.media[0];
 const apiCall=(name,data)=>fetch(api+name,{cache:'no-store',credentials:'same-origin',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});
 let data,category,kind='all',shape=0,selection=[],active,chosen,pairKind='plan',comparing=false,quickPair=false,toastTimer,expiry,requestId=0;
-const isFeatured=p=>p.volume==='expand'||p.volume==='rental'||p.volume==='beauty';
+const isFeatured=p=>['expand','rental','beauty','food'].includes(p.volume);
 const projects=()=>data.projects.filter(p=>p.category===category)
   .sort((a,b)=>Number(isFeatured(b))-Number(isFeatured(a)));
 const isBuilding=()=>category==='building';
 const isBeauty=()=>category==='salon';
-const isStudio=()=>category==='rental'||isBeauty();
+const isFood=()=>category==='cafe';
+const isStudio=()=>Object.hasOwn(studios,category);
 const isCollection=()=>category==='stay'||isBuilding()||isStudio();
 const schemes=()=>projects().filter(p=>p.code);
 const segments=['호텔','호스텔','캡슐호텔','모텔'];
@@ -47,16 +48,37 @@ const beautyBands=[
   ['l','40~60평 미만',n=>n>=40&&n<60],
   ['xl','60평 이상',n=>n>=60]
 ];
-const areaBands=()=>isBeauty()?beautyBands:rentalBands;
-let segment='',order='',band='',pairIndices=[0,0];
-const inBand=(p,id=band)=>!id||areaBands().find(([v])=>id===v)?.[2](p.py);
+const foodBands=[
+  ['','전체 면적',()=>true],
+  ['xs','15평 미만',n=>n<15],
+  ['s','15~30평 미만',n=>n>=15&&n<30],
+  ['m','30~50평 미만',n=>n>=30&&n<50],
+  ['l','50~100평 미만',n=>n>=50&&n<100],
+  ['xl','100평 이상',n=>n>=100]
+];
+const seatBands=[
+  ['','전체 좌석',()=>true],
+  ['takeout','포장 전용',n=>n===0],
+  ['xs','1~15석',n=>n>0&&n<=15],
+  ['s','16~39석',n=>n>=16&&n<40],
+  ['m','40~79석',n=>n>=40&&n<80],
+  ['l','80석 이상',n=>n>=80]
+];
+const studios={
+  rental:{name:'공간대여',pdf:'rental',bands:rentalBands,sort:'인원 많은 순'},
+  salon:{name:'미용실·뷰티',pdf:'beauty',bands:beautyBands,sort:'시술 자리 많은 순'},
+  cafe:{name:'카페·식음료',pdf:'food',bands:foodBands,sort:'좌석 많은 순'}
+};
+let segment='',order='',band='',seatBand='',pairIndices=[0,0];
+const inBand=(p,id=band)=>!id||studios[category].bands.find(([v])=>id===v)?.[2](p.py);
+const inSeatBand=(p,id=seatBand)=>!id||seatBands.find(([v])=>id===v)?.[2](p.capacity);
 const inSegment=p=>!segment||segment===(isBuilding()?p.key:p.segment);
 function resetFilters(){
-  selection=[];shape=0;kind='all';segment='';order='';band='';quickPair=false;comparing=false;
+  selection=[];shape=0;kind='all';segment='';order='';band='';seatBand='';quickPair=false;comparing=false;
 }
 function filtered(){
   if(!isCollection())return projects().filter(p=>!shape||group(p)===shape);
-  const list=projects().filter(p=>inSegment(p)&&(!isStudio()||inBand(p)));
+  const list=projects().filter(p=>inSegment(p)&&(!isStudio()||inBand(p))&&(!isFood()||inSeatBand(p)));
   if(!order)return list;
   return list.sort((a,b)=>{
     if(!a.code||!b.code)return Number(!!b.code)-Number(!!a.code);
@@ -71,7 +93,9 @@ const capacity=p=>`${number(p.rooms)}실 · 정원 ${number(p.capacity)}명`;
 const capsule=p=>p.segment==='캡슐호텔';
 const squareMetres=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+'㎡';
 const rentalCrew=p=>p.segment==='렌탈스튜디오'?'촬영 인원':'배치 인원';
+const foodSeats=p=>p.capacity===0?'포장 전용':number(p.capacity)+'석';
 const specsLine=p=>{
+  if(isFood())return [p.segment,area(p),foodSeats(p)].join(' · ');
   if(isBeauty())return [p.segment,area(p),'시술 '+number(p.capacity)+'자리'].join(' · ');
   if(category==='rental')return [p.segment,area(p),rentalCrew(p)+' '+number(p.capacity)+'명'].join(' · ');
   const lines=isBuilding()?[area(p),floorCount(p)]:[p.segment,area(p),floorCount(p)];
@@ -90,7 +114,7 @@ const collectionIntro=list=>{
 };
 // Only show collections present in this session's catalog.
 function switcher(cats,current){
-  const featured=cats.filter(([k])=>['study','stay','building','rental','salon'].includes(k));
+  const featured=cats.filter(([k])=>['study','stay','building','rental','salon','cafe'].includes(k));
   if(featured.length<2)return '';
   return `<nav class="shelves" aria-label="포트폴리오">
     <div>${featured.map(([id,name])=>`<button data-jump="${id}" aria-pressed="${id===current}">${esc(id==='salon'?'뷰티':name)}</button>`).join('')}</div>
@@ -107,17 +131,19 @@ function switchTo(value){
   }
 }
 function studioControls(list){
+  const studio=studios[category];
   const segments=[...new Set(list.map(p=>p.segment))];
   const group=list.filter(inSegment);
-  const sizes=areaBands().filter(([id])=>group.some(p=>inBand(p,id)));
-  const capacityLabel=isBeauty()?'시술 자리 많은 순':'인원 많은 순';
-  const sorting=orders.map(([k,t])=>[k,k==='capacity'?capacityLabel:t]);
+  const sizes=studio.bands.filter(([id])=>group.some(p=>inBand(p,id)));
+  const seats=isFood()?seatBands.filter(([id])=>group.some(p=>inBand(p)&&inSeatBand(p,id))):[];
+  const sorting=orders.map(([k,t])=>[k,k==='capacity'?studio.sort:t]);
   return `<div class="stay-controls rental-controls">
-    <div class="stay-segments" role="group" aria-label="${isBeauty()?'미용실·뷰티':'공간대여'} 유형">
+    <div class="stay-segments" role="group" aria-label="${studio.name} 유형">
       ${['',...segments].map(s=>`<button data-segment="${esc(s)}" aria-pressed="${s===segment}">${esc(s)||'전체'} <small>${s?list.filter(p=>p.segment===s).length:list.length}</small></button>`).join('')}
     </div>
     <div class="rental-tools">
       <select id="band" aria-label="실내 면적 선택">${opts(sizes,band)}</select>
+      ${isFood()?`<select id="seatBand" aria-label="실내 좌석 수 선택">${opts(seats,seatBand)}</select>`:''}
       <select id="order" aria-label="설계안 정렬">${opts(sorting,order)}</select>
     </div>
   </div>`;
@@ -192,6 +218,15 @@ async function load(){
   expiry=setTimeout(()=>clearRoom('열람 시간이 끝났습니다. 다시 입장해 주세요.'),Math.max(1000,Math.min(7200000,left)));
   room.hidden=false;gate.hidden=true;pin.value='';digits();render();
   if(key&&project(key))detail(project(key));
+  else if(isFood()&&!key&&!query.has('group')&&query.has('pair')){
+    const pair=query.get('pair').split('-');
+    if(pair.length===2&&pair[0]!==pair[1]&&pair.every(id=>schemes().some(p=>p.key===id&&p.volume==='food'))){
+      selection=pair;
+      quickPair=true;
+      pairKind='plan';
+      tray();compare();
+    }
+  }
 }
 async function validate(){
   if(!data)return;
@@ -247,16 +282,23 @@ function card(p,m){
     ${p.code?`<span class="index">${esc(p.code)}</span>`:''}</button>
     <div class="caption"><button data-open="${esc(m.id)}">${esc(title)}${isCollection()&&kind==='all'&&p.code?`<small>${esc(p.type)}</small>`:''}</button>
     ${p.code?`<button class="pick" aria-label="${esc(p.title)} 비교에 추가" data-pick="${esc(p.key)}" aria-pressed="${selection.includes(p.key)}">비교</button>`:''}</div>
-    <p>${esc(label)}</p>${(isBuilding()||isBeauty())&&kind==='all'&&p.layout?`<p>${esc(p.layout)}</p>`:''}</article>`;
+    <p>${esc(label)}</p>${(isBuilding()||isBeauty()||isFood())&&kind==='all'&&p.layout?`<p>${esc(p.layout)}</p>`:''}</article>`;
 }
 // Document paths come from the selected project, not from the URL.
-const volume=p=>p.category==='salon'?'beauty':p.category==='rental'?'rental':p.category==='building'?'building':p.volume==='expand'?'lodging':p.category==='stay'?'stay':'book';
+function volume(p){
+  if(Object.hasOwn(studios,p.category))return studios[p.category].pdf;
+  if(p.category==='building')return 'building';
+  if(p.volume==='expand')return 'lodging';
+  return p.category==='stay'?'stay':'book';
+}
 const pdfLink=(id,label,cls='line-btn',page=0)=>`<a class="${cls}" href="${api}${id}.pdf${page?'#page='+Number(page):''}" target="_blank" rel="noopener">${esc(label)} ${svg('out')}</a>`;
 function books(plans){
   if(category==='study')return pdfLink('book','PDF 48쪽');
   if(!isCollection())return '';
-  if(isBeauty())return plans.some(p=>p.page)?pdfLink('beauty','미용실·뷰티 PDF'):'';
-  if(category==='rental')return plans.some(p=>p.page)?pdfLink('rental','공간대여 PDF'):'';
+  if(isStudio()){
+    const studio=studios[category];
+    return plans.some(p=>p.page)?pdfLink(studio.pdf,studio.name+' PDF'):'';
+  }
   const parts=plans.filter(p=>p.page).map(volume);
   return [...new Set(parts)].map(id=>{
     const n=parts.filter(v=>v===id).length;
@@ -283,7 +325,10 @@ function levelLinks(p,m){
 }
 // Public project pages stay separate from the client design collection.
 function builtProjects(){
-  const links=isBeauty()?[
+  const links=isFood()?[
+    ['incheon-cafe','cafe','인천 카페'],
+    ['chungmuro-restaurant','dining','충무로 음식점']
+  ]:isBeauty()?[
     ['sinchon-hair-salon','salon','신촌 미용실']
   ]:[
     ['gyeongju-party-room','party-gyeongju','경주 파티룸'],
@@ -308,6 +353,7 @@ function render(){
   archive.classList.toggle('lodging',collection);
   archive.classList.toggle('rental',isStudio());
   archive.classList.toggle('beauty',isBeauty());
+  archive.classList.toggle('food',isFood());
   archive.classList.toggle('whole',isBuilding());
   archive.innerHTML=`${nav}<div class="heading"><div>
     <span class="eyebrow">Project archive　/　${String(cats.findIndex(c=>c[0]===category)+1).padStart(2,'0')}</span>
@@ -340,10 +386,18 @@ archive.onchange=e=>{
   const {id,value}=e.target;
   if(id==='cat')return switchTo(value);
   if(id==='shape'){shape=+value;if(!items(kind).length)kind='all'}
-  if(id==='band'){band=value;if(!items(kind).length)kind='all'}
+  if(id==='band'){
+    band=value;
+    if(seatBand&&!filtered().length){
+      seatBand='';
+      toast('이 면적에는 해당 좌석 수의 설계안이 없어 전체 좌석을 표시합니다.');
+    }
+    if(!items(kind).length)kind='all';
+  }
+  if(id==='seatBand'){seatBand=value;if(!items(kind).length)kind='all'}
   if(id==='order')order=value;
   render();
-  if(id==='order'||id==='band')$('#'+id)?.focus({preventScroll:true});
+  if(['order','band','seatBand'].includes(id))$('#'+id)?.focus({preventScroll:true});
 };
 archive.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -352,7 +406,7 @@ archive.onclick=e=>{
   if('segment' in d){
     segment=d.segment;
     if(isStudio()){
-      band='';
+      band='';seatBand='';
       const group=schemes().find(p=>p.segment===segment)?.code.charAt(0).toLowerCase();
       history.replaceState(null,'','/meeting?category='+encodeURIComponent(category)+(group?'&group='+encodeURIComponent(group):''));
     }
@@ -398,7 +452,7 @@ function specifications(p){
     ['실내 면적',area(p)+' · '+squareMetres(p.area)],
     ...(p.terraceArea?[['별도 테라스',squareMetres(p.terraceArea)]]:[]),
     ['사용 층',floorCount(p)],
-    isBeauty()?['시술 자리',number(p.capacity)+'자리']:[rentalCrew(p),number(p.capacity)+'명 기준'],
+    isFood()?['실내 좌석',foodSeats(p)]:isBeauty()?['시술 자리',number(p.capacity)+'자리']:[rentalCrew(p),number(p.capacity)+'명 기준'],
     ['공간 구성',p.layout],
     ['마감',p.materials]
   ];
@@ -497,11 +551,18 @@ function pairFrame(p,i){
       ${multiple?`<button aria-label="${i+1}번째 안 다음 이미지" data-browse="${i}" data-delta="1">${svg('arrow')}</button>`:''}
     </div>`:''}`;
 }
+function comparisonNote(){
+  if(isFood())return '좌석 수는 실내 테이블과 바에 배치한 의자를 기준으로 합니다. 대기석과 야외 좌석은 제외했습니다.';
+  if(isBeauty())return '시술 자리는 한 번에 관리받을 수 있는 고객 수입니다. 미용실 샴푸대와 헤드스파 마무리석은 제외했습니다.';
+  if(category==='rental')return '인원은 제안한 좌석 배치 또는 촬영팀 구성 기준입니다.';
+  return isCollection()?'':'개별 이용석 수에 예약실 정원은 포함하지 않았습니다.';
+}
 function compare(){
   comparing=true;
   pairIndices=[0,0];
   const list=schemes().map(p=>[p.key,p.code+'　'+p.title+(isCollection()?' · '+p.segment:'')]);
   const options=pairTabs();
+  const note=comparisonNote();
   if(!options.includes(pairKind))pairKind=options.includes('plan')?'plan':options[0];
   const tabs=options.map(k=>`<button data-pair="${k}" aria-pressed="${pairKind===k}">${kindName(k)}</button>`).join('');
   view.innerHTML=header('두 안 비교')+`<div class="pair ${isCollection()?'stay-pair':''}${isStudio()?' rental-pair':''}"><div class="compare-actions">${tabs}</div>
@@ -512,7 +573,7 @@ function compare(){
         <div class="pair-info">${isCollection()?`<h3>${esc(specsLine(p))}${!isStudio()&&p.capacity&&!capsule(p)?'　·　'+number(p.capacity)+'명':''}</h3><p>${esc([p.type,p.layout].filter(Boolean).join(' · '))}</p>`:
           `<h3>${p.py.toFixed(1)}평　·　${esc(p.seats)}　·　예약실 ${esc(p.rooms)}</h3><p>${esc(p.layout)}</p>`}
           <p>${esc(p.materials)}</p></div></section>`;
-    }).join('')}</div>${isBeauty()?'<p class="note">시술 자리는 한 번에 관리받을 수 있는 고객 수입니다. 미용실 샴푸대와 헤드스파 마무리석은 제외했습니다.</p>':category==='rental'?'<p class="note">인원은 제안한 좌석 배치 또는 촬영팀 구성 기준입니다.</p>':isCollection()?'':`<p class="note">개별 이용석 수에 예약실 정원은 포함하지 않았습니다.</p>`}</div>`;
+    }).join('')}</div>${note?`<p class="note">${esc(note)}</p>`:''}</div>`;
   openView();
 }
 view.onchange=e=>{
