@@ -1,4 +1,4 @@
-import {stayOffset,stays,book,fail,headers,permits} from './meeting.js';
+import {expandOffset,expansion,stayOffset,stays,book,fail,headers,permits} from './meeting.js';
 function decode(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
   const str=atob(s),arr=new Uint8Array(str.length);
@@ -20,7 +20,7 @@ function byteRange(header,n){
   const end=m[1]&&m[2]?Math.min(n-1,+m[2]):n-1;
   return start<=end&&start<n?[start,end]:null;
 }
-export async function media(req,db,scope,id){
+export async function media(req,db,scope,id,internal=false){
   if(!/^[a-z0-9-]{1,54}$/.test(id))return fail(404);
   const head=req.method==='HEAD';
   if(/^(sm-)?u-/.test(id)){
@@ -30,19 +30,22 @@ export async function media(req,db,scope,id){
     return new Response(head?null:decode(row.img),{headers:{...headers,'Content-Type':'image/jpeg'}});
   }
   const lodging=/^(?:sm-)?st-/.test(id);
-  if(!permits(scope,lodging?'stay':'study'))return fail(404);
-  const volume=lodging?await stays(db):await book(db);
+  const more=/^(?:sm-)?ex-/.test(id);
+  if(more?(!permits(scope,'stay')&&!permits(scope,'building')):!permits(scope,lodging?'stay':'study'))return fail(404);
+  if(id==='ex-goyoro'&&!internal)return fail(404);
+  const volume=more?await expansion(db):lodging?await stays(db):await book(db);
   if(!volume)return fail(404);
   const {files,chunk}=volume;
   if(!Object.hasOwn(files,id))return fail(404);
-  const [offset,n,ext]=files[id],pdf=ext==='pdf';
+  const [offset,n,ext,category]=files[id],pdf=ext==='pdf';
+  if(more&&(!['stay','building'].includes(category)||!permits(scope,category)))return fail(404);
   const range=pdf&&req.headers.get('range');
   const bounds=byteRange(range,n);
   if(!bounds)return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+n}});
   const [from,to]=bounds;
   const out={...headers,'Content-Type':pdf?'application/pdf':'image/'+ext,'Content-Length':String(to-from+1)};
   if(pdf){
-    out['Content-Disposition']=lodging?'inline; filename="COREMOOD-Stay.pdf"':'inline; filename="COREMOOD-Study-Cafe.pdf"';
+    out['Content-Disposition']=more?'inline; filename="COREMOOD-'+id.slice(3)+'.pdf"':lodging?'inline; filename="COREMOOD-Stay.pdf"':'inline; filename="COREMOOD-Study-Cafe.pdf"';
     out['Accept-Ranges']='bytes';
     if(range)out['Content-Range']='bytes '+from+'-'+to+'/'+n;
   }
@@ -53,7 +56,7 @@ export async function media(req,db,scope,id){
   const stream=new ReadableStream({
     async pull(controller){
       const i=Math.floor(cursor/chunk),end=Math.min(stop,(i+1)*chunk);
-      const bytes=await portion(db,i+(lodging?stayOffset:0),cursor-i*chunk,end-i*chunk);
+      const bytes=await portion(db,i+(more?expandOffset:lodging?stayOffset:0),cursor-i*chunk,end-i*chunk);
       controller.enqueue(bytes);
       cursor=end;
       if(cursor===stop)controller.close();

@@ -76,7 +76,7 @@ export async function enter(req, db) {
   return json({ok:true,expires},200,ticketHeader(token,Math.ceil((expires-now)/1000)));
 }
 
-export const standard = {study:'스터디카페',stay:'숙박',rental:'공간대여',salon:'미용실',cafe:'카페 · 식음',retail:'매장 · 쇼룸',office:'오피스'};
+export const standard = {study:'스터디카페',stay:'숙박',building:'건물 전체',rental:'공간대여',salon:'미용실',cafe:'카페 · 식음',retail:'매장 · 쇼룸',office:'오피스'};
 export const categories = async db => ({...standard,...Object.fromEntries((await db.prepare("SELECT k,v FROM cm_room_settings WHERE k LIKE 'cat-%' ORDER BY rowid").all()).results.map(r=>[r.k,r.v]))});
 export const kinds=['interior','plan','iso','design','brand'];
 export const permits = (scope,category) => scope==='all'||scope===category;
@@ -85,7 +85,9 @@ export const book = async db => JSON.parse(await db.prepare('SELECT body FROM cm
 // publishes it only after the entire checksummed transfer has finished.
 export const stayOffset=1000;
 export const stays=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(stayOffset,'stay-published','1').first('body')||'null');
-export async function catalog(db,session){
+export const expandOffset=2000;
+export const expansion=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(expandOffset,'expand-published','1').first('body')||'null');
+export async function catalog(db,session,internal=false){
   const {scope,expires}=session;
   const cats=Object.entries(await categories(db)).filter(([id])=>permits(scope,id));
   const study=permits(scope,'study');
@@ -94,6 +96,14 @@ export async function catalog(db,session){
     const records=await stays(db);
     if(records)projects.push(...records.projects);
   }
+  let goyoro=false;
+  if(permits(scope,'stay')||permits(scope,'building')){
+    const addition=await expansion(db);
+    if(addition){
+      projects.unshift(...addition.projects.filter(p=>permits(scope,p.category)));
+      goyoro=internal&&permits(scope,'stay')&&Object.hasOwn(addition.files,'ex-goyoro');
+    }
+  }
   const items=await db.prepare("SELECT id,title,category,kind,details FROM cm_room_uploads WHERE ?1='all' OR category=?1 ORDER BY created DESC").bind(scope).all();
   const groups=new Map();
   for(const a of items.results){
@@ -101,5 +111,5 @@ export async function catalog(db,session){
     if(!groups.has(key)) groups.set(key,{category:a.category,key:'u-'+a.id,title:a.title,summary:a.details,media:[]});
     groups.get(key).media.push({id:'u-'+a.id,kind:a.kind,caption:a.details||a.title});
   }
-  return json({projects:[...projects,...groups.values()],extra,cats,study,expires});
+  return json({projects:[...projects,...groups.values()],extra,cats,study,goyoro,expires});
 }
