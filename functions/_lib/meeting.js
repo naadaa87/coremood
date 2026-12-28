@@ -81,11 +81,19 @@ export const categories = async db => ({...standard,...Object.fromEntries((await
 export const kinds=['interior','plan','iso','design','brand'];
 export const permits = (scope,category) => scope==='all'||scope===category;
 export const book = async db => JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=0').first('body'));
+// The second volume is kept in a disjoint numeric range. A single marker
+// publishes it only after the entire checksummed transfer has finished.
+export const stayOffset=1000;
+export const stays=async db=>JSON.parse(await db.prepare('SELECT body FROM cm_room_book WHERE part=? AND EXISTS (SELECT 1 FROM cm_room_settings WHERE k=? AND v=?)').bind(stayOffset,'stay-published','1').first('body')||'null');
 export async function catalog(db,session){
   const {scope,expires}=session;
   const cats=Object.entries(await categories(db)).filter(([id])=>permits(scope,id));
   const study=permits(scope,'study');
   const {projects,extra}=study?await book(db):{projects:[],extra:[]};
+  if(permits(scope,'stay')){
+    const records=await stays(db);
+    if(records)projects.push(...records.projects);
+  }
   const items=await db.prepare("SELECT id,title,category,kind,details FROM cm_room_uploads WHERE ?1='all' OR category=?1 ORDER BY created DESC").bind(scope).all();
   const groups=new Map();
   for(const a of items.results){

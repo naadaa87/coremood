@@ -25,7 +25,8 @@ export async function onRequest(ctx){
     if(path==='session')return json({expires:session.expires});
     if(path==='catalog')return await catalog(db,session);
     if(path==='book.pdf')return await media(req,db,session.scope,'book');
-    if(path.startsWith('asset/')&&path!=='asset/book')return await media(req,db,session.scope,path.slice(6));
+    if(path==='stay.pdf')return await media(req,db,session.scope,'st-book');
+    if(path.startsWith('asset/')&&path!=='asset/book'&&path!=='asset/st-book')return await media(req,db,session.scope,path.slice(6));
     return fail(404);
   }catch{
     return fail(503);

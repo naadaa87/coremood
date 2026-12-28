@@ -203,3 +203,75 @@ dialog::backdrop{background:#191512}
  .heading h1{font-size:1.76rem}.heading .eyebrow{letter-spacing:.08em}
  .compare-actions button{padding:0 11px}
 }
+
+/* Hospitality collection */
+.lodging .heading{margin-bottom:30px}
+.stay-controls,.stay-segments,.pair-caption{display:flex;align-items:center}
+.stay-controls{justify-content:space-between;gap:12px;margin-bottom:17px}
+.stay-segments{gap:8px}
+.stay-segments button{border:1px solid var(--line);border-radius:22px;padding:0 20px;gap:10px;font-size:1rem;min-height:40px}
+.stay-segments button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+.stay-segments small,.pair-caption small{font:normal .75rem var(--roman);opacity:.73}
+.stay-controls select{min-height:40px;font-size:.94rem;padding-right:6px}
+.lodging .gallery{margin-top:25px}
+.lodging .caption small{font-size:.85rem;font-weight:400;letter-spacing:-.02em;color:var(--mute)}
+.lodging .caption button:first-child{flex-wrap:wrap;gap:4px 12px}
+.lodging .caption .pick{flex-shrink:0}
+.lodging .art .index{font-size:.82rem;font-weight:500}
+.lodging .art.drawing .index{top:0;left:0;background:var(--ink);color:white}
+.operations{border-bottom:1px solid var(--line);padding:17px 0 16px;font-size:.96rem;line-height:1.6}
+.operations strong{font-weight:560}
+.operations p{margin-top:4px;color:var(--mute)}
+.stay-pair .duo .main-pic{height:min(34vw,48dvh)}
+.pair-caption{justify-content:center;min-height:46px;font-size:.93rem;line-height:1.35;text-align:center;gap:5px;border-bottom:1px solid var(--line)}
+.pair-caption span{flex:1}
+.pair-caption button{min-width:42px}
+.pair-caption small{margin-left:8px}
+.stay-pair .pair-info{margin-top:13px}
+.stay-pair .pair-info h3{font-size:clamp(.95rem,1.26vw,1.4rem)}
+.zoom-area.closer img{width:400%;height:400%}
+@media(max-width:1050px){
+ .lodging .heading{margin-bottom:24px}
+ .lodging .toolbar{border-bottom:none}
+ .lodging .gallery{margin-top:21px}
+ .stay-segments button{padding-inline:16px;font-size:.94rem}
+ .lodging .caption button:first-child{flex:1;gap:4px 10px;line-height:1.25}
+ .lodging .caption{align-items:center;gap:6px;margin-bottom:6px}
+}
+@media(max-width:700px){
+ .lodging .heading{margin-bottom:16px}
+ .lodging .heading p{font-size:clamp(.79rem,3.5vw,.94rem)}
+ .stay-controls{gap:8px;margin-bottom:12px}
+ .stay-segments{gap:5px}
+ .stay-segments button{padding-inline:12px;min-height:37px;font-size:.9rem}
+ .stay-controls select{padding-right:0;min-height:37px;font-size:.84rem}
+ .lodging .filters.five{grid-template-columns:repeat(5,1fr);gap:1px}
+ .lodging .filters.five button{flex-direction:column;gap:2px;min-height:58px}
+ .lodging .filters.five sup{transform:none}
+ .lodging .gallery{margin-top:17px}
+ .lodging .caption small{font-size:.81rem}
+ .stay-pair .compare-actions{gap:3px}
+ .stay-pair .compare-actions button{padding-inline:12px}
+ .stay-pair .duo .main-pic{height:min(53vw,32dvh)}
+ .stay-pair .duo{gap:20px}
+ .stay-pair .pair-info{margin-top:10px}
+ .stay-pair .pair-info h3{font-size:.89rem}
+ .pair-caption{font-size:.84rem;min-height:37px}
+ .zoom-bar{gap:12px;font-size:.87rem}
+}
+@media(max-width:510px){
+ .stay-segments small{display:none}
+ .stay-segments button{padding-inline:clamp(8px,2.65vw,13px);font-size:.84rem}
+}
+@media(max-width:370px){
+ .stay-segments button{padding-inline:7px;font-size:.79rem}
+ .stay-controls select{font-size:.77rem}
+ .stay-pair .compare-actions button{padding-inline:9px;font-size:.82rem}
+ .stay-pair .pair-info h3{font-size:.81rem}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .stay-pair .duo .main-pic{height:54dvh}
+}
+
+.zoom-area img{user-select:none}
+@media(pointer:fine){.zoom-area.large{cursor:grab}.zoom-area.large:active{cursor:grabbing}}

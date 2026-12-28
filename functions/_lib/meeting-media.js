@@ -1,4 +1,4 @@
-import {book,fail,headers,permits} from './meeting.js';
+import {stayOffset,stays,book,fail,headers,permits} from './meeting.js';
 function decode(s) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s);
   const str=atob(s),arr=new Uint8Array(str.length);
@@ -29,8 +29,11 @@ export async function media(req,db,scope,id){
     if(!row)return fail(404);
     return new Response(head?null:decode(row.img),{headers:{...headers,'Content-Type':'image/jpeg'}});
   }
-  if(!permits(scope,'study'))return fail(404);
-  const {files,chunk}=await book(db);
+  const lodging=/^(?:sm-)?st-/.test(id);
+  if(!permits(scope,lodging?'stay':'study'))return fail(404);
+  const volume=lodging?await stays(db):await book(db);
+  if(!volume)return fail(404);
+  const {files,chunk}=volume;
   if(!Object.hasOwn(files,id))return fail(404);
   const [offset,n,ext]=files[id],pdf=ext==='pdf';
   const range=pdf&&req.headers.get('range');
@@ -39,7 +42,7 @@ export async function media(req,db,scope,id){
   const [from,to]=bounds;
   const out={...headers,'Content-Type':pdf?'application/pdf':'image/'+ext,'Content-Length':String(to-from+1)};
   if(pdf){
-    out['Content-Disposition']='inline; filename="COREMOOD-Study-Cafe.pdf"';
+    out['Content-Disposition']=lodging?'inline; filename="COREMOOD-Stay.pdf"':'inline; filename="COREMOOD-Study-Cafe.pdf"';
     out['Accept-Ranges']='bytes';
     if(range)out['Content-Range']='bytes '+from+'-'+to+'/'+n;
   }
@@ -50,7 +53,7 @@ export async function media(req,db,scope,id){
   const stream=new ReadableStream({
     async pull(controller){
       const i=Math.floor(cursor/chunk),end=Math.min(stop,(i+1)*chunk);
-      const bytes=await portion(db,i,cursor-i*chunk,end-i*chunk);
+      const bytes=await portion(db,i+(lodging?stayOffset:0),cursor-i*chunk,end-i*chunk);
       controller.enqueue(bytes);
       cursor=end;
       if(cursor===stop)controller.close();
