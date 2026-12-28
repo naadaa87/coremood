@@ -223,3 +223,15 @@ header nav{gap:clamp(20px,2.75vw,60px)}
  .sector-head .textlink{margin-top:15px}
 }
 
+.meeting-nav{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:.91rem;white-space:nowrap}
+.meeting-nav:hover span{text-decoration:underline;text-underline-offset:5px}
+.client-room{display:grid;grid-template-columns:47fr 53fr;align-items:center;gap:7vw}
+.client-room img{width:100%;aspect-ratio:1.32;object-fit:cover}
+.client-room h2.display{font-size:clamp(3.4rem,6vw,9rem);margin:.2em 0 .34em}
+.client-room p{max-width:28em;color:var(--muted);font-size:clamp(1rem,1.19vw,1.42rem)}
+.client-room .pill{margin-top:32px;min-height:50px}
+@media(min-width:931px){header nav{position:static;transform:none;gap:clamp(17px,2.28vw,48px)}.top-actions{gap:clamp(14px,1.7vw,35px)}}
+@media(min-width:931px) and (max-width:1050px){header nav{gap:16px;font-size:.86rem}.top-actions .inquiry{padding-inline:12px}.meeting-nav{font-size:.84rem}}
+@media(max-width:700px){.client-room{grid-template-columns:1fr}.client-room img{aspect-ratio:1.8}.meeting-nav{font-size:.8rem;gap:4px}}
+@media(max-width:540px){.meeting-nav span{display:none}.meeting-nav{justify-content:center;width:32px}.meeting-nav svg{width:19px;height:21px}.top-actions{gap:9px}}
+@media(max-width:370px){header .logo{width:117px}.top-actions{gap:6px}.top-actions .inquiry{padding-inline:8px}}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>미팅 자료실 관리 | 코어무드</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/studio-pretendard.css?v=cm2">
+<link rel="stylesheet" href="/assets/room/room.css?v=1">
+<script defer src="/admin/room.js?v=1"></script>
+<style>
+main{max-width:1200px;margin:auto;padding:55px var(--in)}
+h1{margin-bottom:15px;font-size:37px}
+h2{font-size:24px;margin:0 0 16px;font-weight:580}
+p,li{line-height:1.6}p{font-size:15px;color:#635950}p a{text-decoration:underline}
+section,form{padding:25px;background:white;border:1px solid var(--line);margin:18px auto 0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
+label{display:block;color:#5a514b;font-size:15px}
+input,select,textarea{display:block;min-height:44px;padding:10px 12px;border:1px solid #cec6bd;border-radius:4px;width:100%;margin:8px 0 14px;font-size:16px;background:#fcfbf8}
+form .solid{font-size:15px;border-radius:5px}
+#status{position:sticky;z-index:3;top:0;background:var(--red);color:white;padding:15px 20px;margin-top:18px;line-height:1.5}
+#status:empty{display:none}
+ul{padding:0;margin:12px 0 0;list-style:none}
+li{padding:11px 0;display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid var(--line)}
+li small{display:block;color:#766956}
+li button{color:var(--red);font-size:14px;flex-shrink:0;text-decoration:underline}
+.bar{justify-content:space-between;font-size:14px}
+.bar a:last-child{color:var(--red)}
+@media(max-width:640px){main{padding:28px 16px}section,form{padding:18px}h1{font-size:29px}h2{font-size:21px}.bar .logo{width:106px}}
+</style>
+</head>
+<body>
+<header class="bar"><a href="/admin/"><img class="logo" src="/assets/studio/coremood.svg" alt="코어무드 관리자"></a><a href="/admin/">관리자 홈</a><a href="/meeting" target="_blank" rel="noopener">자료실 열기 ↗</a></header>
+<main>
+<h1>미팅 자료실 관리</h1>
+<p id="notice">관리자 로그인을 확인하고 있습니다.</p>
+<div id="status" role="status"></div>
+<div id="work" hidden>
+<form id="issue" autocomplete="off">
+<h2>열람 번호 발급</h2>
+<div class="fields">
+<label>관리용 이름<input name="label" maxlength="50" placeholder="예) 성수동 A안 미팅" required></label>
+<label>비밀번호 4자리<input type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" name="pin" required autocomplete="new-password"></label>
+<label>열람 업종<select name="scope" required></select></label>
+<label>유효 기간<select name="hours"><option value="1">1시간</option><option value="6">6시간</option><option value="24" selected>하루</option><option value="72">3일</option><option value="168">7일</option><option value="720">30일</option><option value="0">만료 없음 (내부용)</option></select></label>
+</div>
+<p>전체 전화번호는 입력하지 마세요. 이미 사용 중인 번호는 중복 발급할 수 없습니다. 번호를 변경할 때는 새 번호를 발급하고 기존 번호를 해지하세요. 한 번 입장하면 최대 2시간 동안 볼 수 있습니다.</p><br>
+<button class="solid">번호 발급</button>
+</form>
+<section><h2>발급 내역</h2><p>비밀번호는 다시 표시되지 않습니다. 해지하면 해당 번호의 기존 접속도 중단됩니다.</p><ul id="codes"></ul></section>
+<form id="category">
+<h2>업종 추가</h2>
+<label>업종명<input name="label" maxlength="22" placeholder="예) 피트니스" required></label><button class="solid">업종 추가</button>
+</form>
+<form id="upload">
+<h2>사진과 도면 등록</h2>
+<p>같은 업종에서 프로젝트명을 동일하게 입력하면 하나의 묶음으로 열립니다. 자료 유형별로 나눠 등록해 주세요. 기존 스터디카페 15개 설계안은 별도로 보관됩니다.</p><br>
+<div class="fields">
+<label>업종<select name="category" required></select></label>
+<label>프로젝트명<input name="label" maxlength="50" required placeholder="예) 연남 스테이"></label>
+<label>자료 유형<select name="kind"><option value="interior">인테리어</option><option value="plan">평면도</option><option value="iso">조감도</option><option value="design">디자인 · 소재</option><option value="brand">브랜딩</option></select></label>
+</div>
+<label>이미지 설명<input name="details" maxlength="220" placeholder="미팅 화면에 표시할 설명"></label>
+<label>이미지 선택 (JPG · PNG · WebP, 한 번에 최대 12장)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple required></label>
+<p>원본은 따로 보관해 주세요. 업로드 전에 브라우저에서 긴 변을 최대 2,400px로 조정합니다. 공개 홈페이지와 분리해 저장하며 해당 업종 또는 전체 권한을 가진 모든 고객이 볼 수 있습니다.</p><br>
+<button class="solid">자료 등록</button>
+</form>
+<section><h2>추가한 자료</h2><ul id="list"></ul></section>
+</div>
+</main></body>
+</html>

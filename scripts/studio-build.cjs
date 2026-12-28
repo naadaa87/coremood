@@ -36,7 +36,7 @@ function prepareData(ctx,CM) {
  // Keep imported text literal even in template interpolations. JSON strings never become JS source in the build.
  function brandAsset(src){return src.startsWith("brand/")?'/assets/studio/'+src:'/'+src}
  const protect=(_,v)=>typeof v==='string'?safeText(v):v;
- return 'const DB='+JSON.stringify(DB,protect)+';\nconst logoImage='+JSON.stringify(editorial.logoImage)+';\nconst newStudies='+JSON.stringify(editorial.newStudies)+',brandWork='+JSON.stringify(brands)+';\n'
+ return 'const DB='+JSON.stringify(DB,protect)+';\nconst logoImage='+JSON.stringify(editorial.logoImage)+';\nconst brandWork='+JSON.stringify(brands)+';\n'
 }
 function renderContext(data,app){
  const elements={};
@@ -45,7 +45,7 @@ function renderContext(data,app){
  const env=vm.createContext({document:doc,window:{addEventListener(){}},location:{search:'',hash:''},URLSearchParams,scrollY:0,innerHeight:900});
  vm.runInContext(data,env);
  vm.runInContext(app,env);
- const manifest=vm.runInContext('({studies,directions,services,offerings,brandWork,archive:DB.archive.items,cases:DB.cases})',env);
+ const manifest=vm.runInContext('({directions,services,offerings,brandWork,archive:DB.archive.items,cases:DB.cases})',env);
  return {manifest,render(route){
   doc.body.dataset.route=route;
   vm.runInContext('render()',env);
@@ -59,7 +59,7 @@ module.exports=function buildStudio({ctx,CM,write,hash,pageMeta,today}){
  write(asset+'data.js',data);
  const app=read(asset+'app.js');
  const {render,manifest:m}=renderContext(data,app);
- const {studies,directions,brandWork,services,offerings,archive,cases}=m;
+ const {directions,brandWork,services,offerings,archive,cases}=m;
  const extras=[],routes=new Map();
  const ver=f=>hash(read(f));
  const version=(name)=>'/'+asset+name+'?v='+ver(asset+name);
@@ -79,10 +79,9 @@ module.exports=function buildStudio({ctx,CM,write,hash,pageMeta,today}){
  }
  add('/branding','brands','branding','브랜딩과 오픈 마케팅','쏘플파티룸, 플레이션, 메가스팟, 레스텔의 브랜딩과 마케팅 사례를 통해 이름과 공간, 예약 채널을 연결하는 방법을 소개합니다.',brandWork[0].cover);
  for(const b of brandWork)add('/brands/'+b.key,'brands/'+b.key,'branding',b.title+' · '+b.theme,b.summary,b.cover);
- add('/lab','lab','portfolio','스터디카페 설계 비교','열다섯 개의 가상 점포 설계안을 둘씩 비교합니다. 전용 면적, 개별 좌석과 예약실 수, 투시도와 평면도, 층별 조감도를 확인하세요.',studies[0].cover);
  add('/style-archive','projects/archive','portfolio','스타일 아카이브','색과 소재, 공간 유형에 따라 분류한 코어무드 인테리어 레퍼런스입니다.',archive[0]?.cover);
  for(const a of archive)add('/references/'+a.key,'style/'+a.key,'portfolio',a.tone+' · '+a.space+' '+a.no,a.note,a.cover);
- for(const c of [...directions,...studies])add('/concepts/'+c.key,'work/'+c.key,'portfolio',c.title+' · '+c.biz+' 디자인 시안',c.summary,c.cover);
+ for(const c of directions)add('/concepts/'+c.key,'work/'+c.key,'portfolio',c.title+' · '+c.biz+' 디자인 시안',c.summary,c.cover);
  offerings.forEach(([slug,,,,,,,,,image],i)=>add('/service/'+slug,'services/'+slug,'services',services[i][1],services[i][2],image));
  const collection={url:'/collection',title:'디자인 자료실',description:'김준형 실장의 국내외 디자인 경력과 공간 스타일링, 가구, 설계 제안을 소개합니다.'};
  extras.push(collection);
@@ -91,7 +90,7 @@ module.exports=function buildStudio({ctx,CM,write,hash,pageMeta,today}){
  for(const dir of areaPaths){
   for(const n of fs.readdirSync(file(dir))){
    const rel=(dir?dir+'/':'')+n;
-   if(!n.endsWith('.html')||routes.has(rel))continue;
+   if(rel==='meeting.html'||!n.endsWith('.html')||routes.has(rel))continue;
    const old=read(rel);
    const html=refreshLegacy(old).replace(/<link rel="stylesheet" href="\/assets\/studio\/legacy\.css[^"]*">\n?/g,'').replace('</head>',legacyStyle+'\n</head>');
    write(rel,favicon(html));

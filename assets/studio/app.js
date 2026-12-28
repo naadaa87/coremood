@@ -12,7 +12,6 @@ function pathFor(to) {
   case 'brands':return key?'/brands/'+key:'/branding';
   case 'journal':return '/journal/'+key;
   case 'contact':return '/contact'+(key?'?ref='+encodeURIComponent(key):'')+(key==='estimate'?'&amp;biz='+estimate.biz+'&amp;grade='+encodeURIComponent(grade[estimate.tier][0])+'&amp;area='+estimate.area:'');
-  case 'lab':return '/lab'+(key?'?plan='+encodeURIComponent(key):'');
   default:return '/'+to;
  }
 }
@@ -24,7 +23,6 @@ function currentRoute(){
   const chosen=legacy[hash]||entry||q.get('view');
   return [page,['concept','built','archive'].includes(chosen)?chosen:'',q.get('industry')||''];
  }
- if(page==='lab')return [page,q.get('plan')||''];
  if(page==='contact')return [page,q.get('ref')||''];
  if(page==='estimate'&&!route){
    const data=hash.includes('=')?new URLSearchParams(hash):q;
@@ -53,7 +51,7 @@ function pricingGuide(){
  return `<div id="cost-table" class="subsec">${sectionHead('Price <em>Guide</em>')}<h3>마감 사양별 평당 기준 금액</h3>${table(columns,f=>grade.map(g=>Math.round(f*g[1])))}<h3>스탠다드 마감 기준 면적별 공사비</h3>${table(['10평','20평','30평','40평','50평','80평','100평'],f=>[10,20,30,40,50,80,100].map(a=>Math.round(grade[2][1]*f*a)))}<p>단위는 만 원이며 시그니처는 협의 후 결정됩니다. 부가세, 가구·집기와 인허가 비용은 별도입니다.</p></div>`
 }
 function journalFor(i){return DB.features[i]||DB.articles[i%DB.articles.length]}
-const resources=`<div class="site-links"><a href="/team">전문가 소개</a><a href="/industries/">업종별 안내</a><a href="/area/">지역별 안내</a><a href="/collection">디자인 포트폴리오</a><a href="/style/">스타일 가이드</a><a href="/process">진행 절차</a><a href="/glossary">용어 사전</a><a href="/search">사이트 검색</a><a href="/join">소식 받기</a></div>`;
+const resources=`<div class="site-links"><a href="/meeting">미팅 자료실</a><a href="/team">전문가 소개</a><a href="/industries/">업종별 안내</a><a href="/area/">지역별 안내</a><a href="/collection">디자인 포트폴리오</a><a href="/style/">스타일 가이드</a><a href="/process">진행 절차</a><a href="/glossary">용어 사전</a><a href="/search">사이트 검색</a><a href="/join">소식 받기</a></div>`;
 
 
 const $=(s,el=document)=>el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
@@ -71,60 +69,6 @@ const pageHead=(title,txt,kicker='')=>`<div class="page-head">${kicker?`<div cla
 const nav=[['projects','Projects','프로젝트'],['services','Services','서비스'],['brands','Branding','브랜딩 · 마케팅'],['studio','Studio','스튜디오'],['journal','Journal','저널']];
 const business=[['cafe','카페 · 베이커리',1],['dining','음식점 · 주점',1.1],['bar','바 · 라운지',1.28],['retail','리테일 · 쇼룸',1.04],['office','오피스 · 사무공간',.86],['study','스터디카페 · 학원',.82],['beauty','미용 · 뷰티',.96],['stay','숙박 · 스테이',1.35],['party','파티룸 · 스튜디오',.9]];
 const grade=[['에센셜',70,'기존 시설을 살려 꼭 필요한 부분만 손봅니다.'],['베이직',110,'기존 구조를 유지하고 마감과 조명을 바꿉니다.'],['스탠다드',170,'동선과 조명을 다시 설계하고 주요 마감을 교체합니다.'],['프리미엄',220,'천연 소재와 제작 가구의 비중을 높입니다.'],['시그니처',280,'특수 마감과 맞춤 제작 위주로, 세부 금액은 별도 협의합니다.']];
-const studies=[
- ['garden','Garden Library','가든 라이브러리','28석','4인실 2개','가운데에 작은 정원을 두고 원형 테이블과 창가 좌석을 나눴습니다. 책에서 눈을 떼면 맞은편 사람 대신 나무가 보입니다.','#6c753e'],
- ['hanok','Hanok Study','한옥 서재','32석','4인실 1개','한지 너머로 빛이 드는 가운데 서재와 양쪽의 독립 열람실을 구분했습니다. 혼자 공부하다가도 문을 열면 긴 테이블에 자연스럽게 합류할 수 있습니다.','#975339'],
- ['walnut','Walnut Library','월넛 서재','32석','6인실 1개','오래 앉아 공부하는 사람을 위해 시선이 머무는 높이까지 나무 칸막이를 올렸습니다. 큰 테이블과 녹색 독서등이 있는 공용 열람실도 함께 둡니다.','#4f3027'],
- ['oak','Oak Lounge','오크 라운지','44석','4인실 1개','필기하는 방과 키보드를 쓸 수 있는 방을 나눠 소음이 섞이지 않게 했습니다. 오크와 차분한 녹색을 쓰고 책상마다 간접조명을 더했습니다.','#b28e63'],
- ['white','White Focus','화이트 포커스','43석','4인실 1개','양옆 시선이 닿지 않는 1인석을 중심에 배치했습니다. 창가에는 키보드를 쓸 수 있는 별실을 둬 조용한 열람실과 구분했습니다.','#d9d4c9'],
- ['blue','Blue Work Club','블루 워크클럽','28석','4인실 3개','혼자 일하는 자리와 대화가 필요한 프로젝트룸 세 곳을 복도로 나눴습니다. 콘크리트의 회색 면 사이로 짙은 파란색 가구가 길을 안내합니다.','#163d89']
-].map(([key,eng,title,seats,rooms,summary,color])=>({key,eng,title,seats,rooms,summary,color,genre:'설계안',biz:'스터디카페',estimateBiz:'study',cover:design(key),gallery:['','2','3','-plan','-iso'].map((p,i)=>({src:design(key+p),alt:title+' '+['공간 투시도','실내 상세','좌석 상세','평면도','조감도'][i]}))}));
-const baseline=[{"code": "A", "key": "oak", "area": 165, "py": 49.9, "layout": "정숙실 32석 · 노트북실 12석", "materials": "라이트 오크 · 올리브 패브릭 · 간접조명", "type": "필기와 노트북", "seats": "44석", "rooms": "4인실 1개"}, {"code": "B", "key": "walnut", "area": 165, "py": 49.9, "layout": "몰입석 12석 · 공동 열람실 20석", "materials": "월넛 · 버건디 가죽 · 황동과 녹색 유리", "type": "장기 학습과 독서", "seats": "32석", "rooms": "6인실 1개"}, {"code": "C", "key": "white", "area": 165, "py": 49.9, "layout": "칸막이석 36석 · 창가석 7석", "materials": "자작나무 · 회색 펠트 · 확산형 조명", "type": "개인 수험석", "seats": "43석", "rooms": "4인실 1개"}, {"code": "D", "key": "garden", "area": 165, "py": 49.9, "layout": "창가석 12석 · 원형 열람석 16석", "materials": "내추럴 오크 · 테라코타 · 실내 식재", "type": "정원과 창가", "seats": "28석", "rooms": "4인실 2개"}, {"code": "E", "key": "blue", "area": 165, "py": 49.9, "layout": "공동 작업석 20석 · 창가석 8석", "materials": "브러시드 메탈 · 코발트 블루 · 흡음 패널", "type": "작업과 팀 회의", "seats": "28석", "rooms": "4인실 3개"}, {"code": "F", "key": "hanok", "area": 165, "py": 49.9, "layout": "양쪽 서재 24석 · 가운데 대청 8석", "materials": "짙은 목재 · 한지 질감 · 베이지 직물", "type": "서재와 차 라운지", "seats": "32석", "rooms": "4인실 1개"}];
-
-studies.forEach(v=>Object.assign(v,baseline.find(b=>b.key===v.key)));
-for(const v of newStudies){
- const gallery=Array.from({length:v.images},(_,i)=>({src:design(v.key+(i?i+1:'')),alt:v.title+' · '+(v.levels?.[i]?v.levels[i].floor+' '+v.levels[i].title:'실내')+' 투시도'}));
- for(const l of [null,...(v.levels||[])])for(const type of ['plan','iso']){
-  gallery.push({src:design(v.key+(l?'-'+l.floor.toLowerCase():'')+'-'+type),alt:v.title+' · '+(l?l.floor+' ':v.levels?'전체 ':'')+(type==='plan'?'평면도':'조감도')});
- }
- studies.push({...v,genre:'설계안',biz:'스터디카페',estimateBiz:'study',cover:design(v.key),gallery});
-}
-const ordered=[...studies].sort((a,b)=>a.code.localeCompare(b.code));
-const labGroups=[['50평 · 기본형','같은 50평, 여섯 가지 서재','165㎡의 스터디카페를 여섯 가지로 설계했습니다. 좌석과 예약실 구성을 살펴보세요.'],['점포 형태별','기둥, 창, 모서리의 쓰임','18평의 좁은 점포부터 92평의 중정형 매장까지, 점포 모양에 맞춰 동선을 바꿨습니다.'],['두 층 이상','층마다 다른 소리의 크기','대화와 집중, 통화가 필요한 자리를 층으로 나눴습니다. 상세 화면에서 층별 평면도를 볼 수 있습니다.']];
-let pair=['oak','garden'],pairMode=1;
-const modeLabels=['투시도','평면도','조감도'];
-const viewIndex=(v,mode)=>mode===0?0:v.gallery.findIndex(p=>p.src===design(v.key+(mode===1?'-plan':'-iso')));
-const compareArea=v=>v.area+'㎡ · 약 '+v.py+'평';
-const getPlan=k=>ordered.find(v=>v.key===k);
-const book=`<a class="textlink" href="/assets/studio/COREMOOD_Study_Cafe.pdf" target="_blank" rel="noopener">설계 포트폴리오 PDF　48p ${plus}</a>`;
-function labPanel(full){
- const v=studies[labIndex],group=Math.floor(labIndex/6),n=viewIndex(v,labMode);
- const groupSet=studies.slice(group*6,group*6+6);
- const [label,heading,body]=labGroups[group];
- return `${full?`<div class="tabs group-tabs">${labGroups.map(([text],i)=>`<button data-group="${i}" aria-pressed="${i===group}">${text}</button>`).join('')}</div>`:''}
- <div class="lab-view"><div><h3>${heading}</h3><p>${body}</p></div><div class="options">${groupSet.map((item,i)=>`<button data-lab="${group*6+i}" aria-pressed="${item===v}"><i style="background:${item.color}"></i>${item.title}</button>`).join('')}</div>
- <div class="lab-stats"><div><small>개별 이용석</small><strong>${v.seats}</strong></div><div><small>별도 예약실</small><strong>${v.rooms}</strong></div></div>${link('work/'+v.key,'이 설계안 자세히 보기')}</div>
- <div><button class="lab-pic ${labMode?'drawing':''}" data-zoom="${n}" aria-label="${v.title} ${modeLabels[labMode]} 확대">${img(v.gallery[n].src,v.gallery[n].alt,true)}<span class="expand">${plus}</span></button>
- <div class="lab-cap"><span>${v.eng}</span><div>${modeLabels.map((text,i)=>`<button aria-pressed="${labMode===i}" data-mode="${i}">${text}</button>`).join('')}</div></div>${full?`<p class="lab-desc"><strong>${compareArea(v)}　/　${v.type}</strong>${v.summary}</p>`:''}</div>`;
-}
-function pairPanel(){
- const list=ordered.map(v=>[v.key,v.code+' · '+v.title]),plans=pair.map(getPlan);
- return `<div class="pair-grid">${plans.map((v,i)=>`<label><span>${i?'두 번째':'첫 번째'} 설계안</span>${selectBox('pair'+i,list,v.key)}</label>`).join('')}
- ${plans.map((v,i)=>`<button data-pairzoom="${i}" class="lab-pic ${pairMode?'drawing':''}">${img(v.gallery[viewIndex(v,pairMode)].src,v.title+' '+modeLabels[pairMode]+' 확대')}<i class="expand">${plus}</i></button>`).join('')}
- ${[['면적',compareArea],['이용석 · 예약실',v=>v.seats+' · '+v.rooms],['공간의 특징',v=>v.type],['세부 구성',v=>v.layout],['소재와 색',v=>v.materials]].map(([n,fn])=>plans.map(v=>`<div class="pair-cell"><small>${n}</small>${fn(v)}</div>`).join('')).join('')}
- ${plans.map(v=>link('work/'+v.key,v.title+' 보기')).join('')}</div>
- <div class="pair-note"><p>이용석 수에는 예약실 좌석이 포함되지 않습니다. 모든 설계안은 가상 점포를 위한 제안이며 실내 이미지는 AI로 제작했습니다.</p>${link('contact/pair-'+pair.join('-'),'두 안을 참고해 문의')}</div>`
-}
-function labPage(key){
- let p=getPlan(key);
- if(p){labIndex=studies.indexOf(p);if(!pair.includes(key))pair[0]=key}
- return `<div class="wrap page">${pageHead('Design <em>Study</em>','스터디카페 15개 설계안입니다. 가상의 점포를 기준으로 기획한 평면도와 조감도, AI 실내 시안을 비교해 보세요.')}<div class="study-links"><button data-scroll="sidebyside" class="pill filled">두 설계안 비교 ${plus}</button>${book}</div><div class="home-lab">${labPanel(true)}</div>
- <div class="subsec" id="sidebyside">${sectionHead('Side <em>by</em> Side')}${tabs(modeLabels.map((m,i)=>[i,m]),pairMode,'pairmode')}<div class="paired">${pairPanel()}</div></div>
- <div class="subsec">${sectionHead('All <em>Plans</em>')}<div class="grid entries">${ordered.map(v=>card(v)).join('')}</div></div></div>${miniCTA()}`
-}
-function extraPlans(v){
- return `<p>${v.layout}</p>${v.levels?`<dl class="worklist levels">${v.levels.map(l=>`<div><dt>${l.floor} · ${l.area}㎡</dt><dd>${l.title}<br>${l.layout}${l.rooms?' · 예약실 '+l.rooms+'개':''}</dd></div>`).join('')}</dl>`:''}<small>가상 점포를 바탕으로 제작한 설계 제안입니다. 실내 이미지는 AI 시각화이며 개별 이용석에 예약실 좌석은 포함하지 않았습니다.</small>${link('lab/'+v.key,'이 설계안과 비교하기')}`
-}
 const scopes=[
  ['계약 전','후보지에 원하는 좌석과 설비가 들어갈지 검토합니다. 주소와 임대 도면이 있으면 좋습니다.',[0,2]],
  ['신규 오픈','이름과 공간을 함께 정한 뒤, 공사가 끝나기 전에 촬영과 예약 채널을 준비합니다.',[0,1,2,3,4,5]],
@@ -138,8 +82,6 @@ function scopeSection(){return `<div class="scope"><h2>지금 어느 단계에 �
 function inquirySetup(key){
  const sector=sectors.find(v=>key==='industry-'+v[0]);
  if(sector)return {desc:sector[1]+' 상담',items:[0,2],biz:sector[2].length===1?sector[2][0]||'other':''};
- let plans=key?.startsWith('pair-')?key.slice(5).split('-').map(getPlan):[];
- if(plans.length===2&&plans.every(Boolean))return {desc:plans.map(v=>v.title+' ('+v.py+'평)').join(' · '),biz:'study',items:[0,2]};
  let s=scopes.find((v,i)=>key==='plan-'+i);
  if(s)return {desc:s[0]+' 상담',items:s[2]};
  const i=offerings.findIndex(x=>key==='svc-'+x[0]);
@@ -162,7 +104,7 @@ const stillImages=[{src:design('still'),alt:'스틸 라운지의 티 바와 창�
 const covers=[
  ['Space <em>&amp;</em><br>Branding','상업공간의 기획과 시공부터','브랜딩과 오픈 마케팅까지 함께합니다.','projects','프로젝트 보기'],
  ['Brand<br><em>Identity</em>','공간의 색과 질감을','손님이 가져가는 물건에 담습니다.','brands','브랜딩 사례 보기'],
- ['Interior<br><em>Design</em>','같은 면적에서 달라지는 좌석과 동선.','열다섯 가지 설계안을 비교해 보세요.','lab','설계안 비교하기'],
+ ['Interior<br><em>Design</em>','로비부터 객실로 이어지는 길까지,','머무는 시간을 설계합니다.','work/hotel','호텔 로비 시안 보기'],
  ['Launch <em>&amp;</em><br>Content','처음 본 사진 한 장에서','첫 방문으로 이어지는 과정을 설계합니다.','services/marketing','홍보 마케팅 보기']
 ];
 function coverText(){
@@ -194,7 +136,7 @@ function brandDetail(b){
 function stillStory(){return `<div class="story"><div class="story-row"><button data-zoom="1" class="zoom">${img(design('pack'),stillImages[1].alt)}<i class="expand">${plus}</i></button><div><h2 class="display">Identity</h2><h3>한 잔의 시간을 집으로</h3><p>매장에서 마신 차를 집에서도 같은 농도로 우릴 수 있게 작은 카드를 함께 건넵니다. 종이의 색은 카운터를 닮은 미색으로, 찻잎을 감싸는 상자는 짙은 적갈색으로 정했습니다.</p>${link('services/branding','브랜드 디자인 업무')}</div></div>
  <div class="story-row reverse"><button data-zoom="2" class="zoom">${img(design('tea'),stillImages[2].alt)}<i class="expand">${plus}</i></button><div><h2 class="display">First <em>Visit</em></h2><h3>오후의 첫 잔을 예약하는 법</h3><p>찻물이 잔에 닿는 순간을 세로 화면에 담고, 다음 장에서 혼자 앉을 수 있는 바와 두 사람이 마주 앉는 자리를 보여 줍니다. 마지막 장에서 원하는 좌석과 시간을 고르도록 제안합니다.</p><div class="sample"><small>오픈 캠페인 문구 시안</small><p>“첫 잔은 저희가, 두 번째 잔은 직접 우려 보세요. 오후의 티 바에서 만나요.”</p></div>${link('services/marketing','홍보와 오픈 준비')}</div></div></div>`}
 const offerings=[
- ['strategy','아직 계약 전이라면, 도면 위에서 영업하는 하루를 그려 봅니다.','후보지 주소, 희망 업종, 임대 조건과 목표 오픈일','입구와 주변 유동을 살피고, 주요 고객층과 이용 시간을 정합니다.','좌석과 매대, 창고를 배치하고 운영 인원이 소화할 수 있는지 확인합니다.','상권·고객 검토 요약, 공간 콘셉트와 배치 대안, 우선 투자 항목','lab','스터디카페 15개 설계 비교',3,design('wings')],
+ ['strategy','아직 계약 전이라면, 도면 위에서 영업하는 하루를 그려 봅니다.','후보지 주소, 희망 업종, 임대 조건과 목표 오픈일','입구와 주변 유동을 살피고, 주요 고객층과 이용 시간을 정합니다.','좌석과 매대, 창고를 배치하고 운영 인원이 소화할 수 있는지 확인합니다.','상권·고객 검토 요약, 공간 콘셉트와 배치 대안, 우선 투자 항목','meeting','미팅 자료실에서 설계안 비교',3,art('m-core')],
  ['branding','거리의 간판과 손안의 예약 화면에서 같은 가게로 읽혀야 합니다.','브랜드 이름이나 후보, 주요 고객, 기존 로고와 인쇄물','이름과 소개 문장을 다듬고 색과 서체를 정합니다.','작은 프로필 사진과 큰 간판에 로고를 적용해 거리별 가독성을 확인합니다.','로고와 색상 규정, 사인 시안, 패키지 또는 채널별 응용 디자인','work/still','스틸 라운지 디자인 제안',2,design('pack')],
  ['interior','첫 도면에서 손님과 직원의 동선을 나눠 봅니다.','현장 사진과 도면, 필요한 좌석 수, 유지할 설비 목록','실측 후 기둥과 계단, 급배수 위치를 표시하고 두 가지 이상의 동선을 검토합니다.','가구 높이와 조명 위치를 정하고, 주요 시점에서 공간이 어떻게 보이는지 확인합니다.','평면·입면도, 조명 및 마감 계획, 주요 공간의 3D 시안','work/salon','신촌 미용실 시공 전후',11,art('s-plan')],
  ['construction','공사 중에 결정한 내용이 인수하는 날까지 남도록 관리합니다.','현장 주소, 작업 가능 시간, 건물 공사 규정, 설계 자료','철거 전 보존 범위를 정하고 설비와 마감 공정의 순서를 맞춥니다.','마감 샘플과 제작 가구를 대조하고, 점등·급배수와 문 여닫힘을 현장에서 확인합니다.','공정표와 항목별 견적, 주요 변경 내역, 인수 점검표','work/cafe','인천 카페 시공 전후',6,art('s-interior')],
@@ -207,7 +149,7 @@ function serviceDetail(i){
  return `<div class="wrap page"><div class="detail-head"><a href="${pathFor(`services`)}" class="eyebrow">Services</a><h1 class="display">${eng}</h1><p>${title}</p></div>
  <div class="service-split"><div>${img(pic,title+' 디자인 방향 예시',true)}${['branding','marketing','strategy'].includes(key)?'<small>AI 콘셉트 시안</small>':''}</div><div><h2>${head}</h2>
  <dl class="worklist">${[['상담 전 준비',prep],['진행 방식',a+' '+b],['결과물 예시',deliver]].map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="credit">세부 작업과 납품 항목은 상담 후 견적서에 명시합니다.</p>${link('contact/svc-'+key,'이 서비스 문의','pill filled')}</div></div>
- <div class="subsec related">${sectionHead('In <em>Practice</em>')}<div class="grid"><a href="${pathFor(`${ref}`)}" class="work"><div class="crop">${img(key==='strategy'?design('oak-plan'):key==='branding'?design('still'):key==='marketing'?brandWork[2].cover:key==='styling'?directions[1].cover:DB.cases[i-2]?.cover||pic,more)}</div><div class="caption"><h3>${more}</h3>${plus}</div></a>${journalFor(j)?journalCard(journalFor(j)):''}</div></div>
+ <div class="subsec related">${sectionHead('In <em>Practice</em>')}<div class="grid"><a href="${pathFor(`${ref}`)}" class="work"><div class="crop">${img(key==='strategy'?art('s-plan'):key==='branding'?design('still'):key==='marketing'?brandWork[2].cover:key==='styling'?directions[1].cover:DB.cases[i-2]?.cover||pic,more)}</div><div class="caption"><h3>${more}</h3>${plus}</div></a>${journalFor(j)?journalCard(journalFor(j)):''}</div></div>
  <div class="end-links">${link('services','전체 서비스')}${link('services/'+offerings[next][0],'다음 서비스 · '+services[next][1])}</div></div>${miniCTA()}`;
 }
 const directorPieces=[['hotel','베이징 지식산업센터 레지던스 호텔','브랜딩 · 설계 · 감리'],['wedome','wedome 베이커리','브랜드 매뉴얼 · 매장 리뉴얼 총괄'],['salon','SALON de PARK','베이징 3개 매장 브랜딩 · 인테리어']];
@@ -217,9 +159,9 @@ function priorWorks(){
 }
 
 
-const heroItems=[directions[0],{...directions[0],cover:design('pack'),biz:'패키지'},studies[0],{...directions[0],cover:design('tea'),biz:'홍보 콘텐츠'}];
+const heroItems=[directions[0],{...directions[0],cover:design('pack'),biz:'패키지'},directions[3],{...directions[0],cover:design('tea'),biz:'홍보 콘텐츠'}];
 
-const spaces=[...DB.cases,...studies,...directions];
+const spaces=[...DB.cases,...directions];
 const services=[
  ['Strategy','공간 기획','문을 열기 전, 누가 어떤 이유로 이곳을 찾을지부터 정합니다. 상권을 걸어 보고 시간대별 손님의 움직임과 매장 운영 방식을 평면에 옮깁니다.','상권 조사 · 고객 여정 · 공간 콘셉트','m-core'],
  ['Branding','브랜드 디자인','간판을 멀리서 봤을 때, 잔을 손에 들었을 때, 예약 화면을 열었을 때. 한 브랜드로 읽히도록 이름과 로고, 색, 서체의 기준을 만듭니다.','네이밍 · 로고와 서체 · 사인과 인쇄물','s-brand'],
@@ -233,9 +175,9 @@ const sectionHead=(en,go,txt)=>`<div class="section-head"><h2 class="display">${
 const card=(v,eager=false)=>`<a class="work" href="${pathFor(`work/${v.key}`)}"><div class="crop">${img(v.cover,v.title+' '+v.genre,eager)}<span class="expand">${plus}</span></div><div class="caption"><div><h3>${v.title}</h3><p>${v.seats?v.code+"　/　"+v.py+"평 · "+v.seats:v.eng}</p></div><span>${v.genre}</span></div></a>`;
 const journalCard=(a)=>`<a class="entry" href="${pathFor(`journal/${a.slug}`)}"><div class="crop">${img(a.cover,a.coverAlt)}</div><small>${a.category} <span>${a.date}</span></small><h3>${a.title}</h3></a>`;
 const miniCTA=()=>`<section class="cta"><div class="eyebrow">Contact</div><div><h2>어떤 공간을 준비하고 계신가요?</h2>${link('contact','프로젝트 문의','pill')}</div></section>`;
-let heroIndex=0,labIndex=0,labMode=0,photos=[],photoIndex=0,route='',estimate={area:40,biz:'cafe',tier:2},filter='',postFilter='전체';
-header.innerHTML=`${logo}<nav>${nav.map(([url,en,kr])=>`<a href="${pathFor(`${url}`)}" title="${kr}" data-nav="${url}">${en}</a>`).join('')}</nav><div class="top-actions"><a class="inquiry" href="${pathFor(`contact`)}">프로젝트 문의</a><button id="menu-button" aria-label="전체 메뉴 열기" aria-haspopup="dialog"><i></i><i></i></button></div>`;
-menu.innerHTML=`<div class="menu-inner"><div class="row">${logo}${closeBtn}</div><div class="menu-cols"><div>${[...nav,['contact','Contact','프로젝트 문의']].map(([url,en,kr])=>`<a href="${pathFor(`${url}`)}" class="menu-item">${en}<small>${kr}</small></a>`).join('')}</div><aside><a href="/search">사이트 검색</a><a href="/team">팀 소개</a><a href="/industries/">업종별 안내</a><a href="/process">진행 절차</a><a href="${pathFor(`projects/archive`)}">스타일 아카이브</a><a href="${pathFor(`lab`)}">스터디카페 설계 비교</a><a href="${pathFor(`estimate`)}">예상 공사비</a><a href="${pathFor(`faq`)}">자주 묻는 질문</a><div>${contactInfo}</div></aside></div></div>`;
+let heroIndex=0,photos=[],photoIndex=0,route='',estimate={area:40,biz:'cafe',tier:2},filter='',postFilter='전체';
+header.innerHTML=`${logo}<nav>${nav.map(([url,en,kr])=>`<a href="${pathFor(`${url}`)}" title="${kr}" data-nav="${url}">${en}</a>`).join('')}</nav><div class="top-actions"><a class="meeting-nav" href="/meeting" aria-label="미팅 자료실"><svg width="17" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4.7" y="10" width="14.6" height="11.5" rx="2"/><path d="M7.7 10V7a4.3 4.3 0 0 1 8.6 0v3M12 14v3.5"/></svg><span>미팅 자료실</span></a><a class="inquiry" href="${pathFor(`contact`)}">프로젝트 문의</a><button id="menu-button" aria-label="전체 메뉴 열기" aria-haspopup="dialog"><i></i><i></i></button></div>`;
+menu.innerHTML=`<div class="menu-inner"><div class="row">${logo}${closeBtn}</div><div class="menu-cols"><div>${[...nav,['contact','Contact','프로젝트 문의']].map(([url,en,kr])=>`<a href="${pathFor(`${url}`)}" class="menu-item">${en}<small>${kr}</small></a>`).join('')}</div><aside><a href="/search">사이트 검색</a><a href="/team">팀 소개</a><a href="/industries/">업종별 안내</a><a href="/process">진행 절차</a><a href="${pathFor(`projects/archive`)}">스타일 아카이브</a><a href="${pathFor(`meeting`)}">미팅 자료실</a><a href="${pathFor(`estimate`)}">예상 공사비</a><a href="${pathFor(`faq`)}">자주 묻는 질문</a><div>${contactInfo}</div></aside></div></div>`;
 footer.innerHTML=`<div class="foot-in"><div>${logo}<p>Space Design & Branding Studio</p></div><div>${contactInfo}<p>서울특별시 강남구 영동대로 602, 6층</p></div><div><a href="${pathFor(`estimate`)}">예상 공사비</a><a href="${pathFor(`faq`)}">자주 묻는 질문</a><a href="${pathFor(`contact`)}">프로젝트 문의</a></div></div>${resources}<div class="foot-end"><span>© COREMOOD</span><button data-top>맨 위로</button></div>`;
 const home=()=>`<section class="hero" data-scene="${heroIndex}" aria-label="코어무드 디자인 시안" tabindex="0">
  <div class="hero-bg">${heroItems.map((v,i)=>`<img aria-hidden="${i!==heroIndex}" class="slide ${i===heroIndex?'show':''}" alt="${v.title} 디자인 시안" src="${v.cover}" fetchpriority="${i===heroIndex?'high':'low'}" decoding="async">`).join('')}</div>
@@ -245,10 +187,10 @@ const home=()=>`<section class="hero" data-scene="${heroIndex}" aria-label="코�
  <div class="hero-tag" aria-live="polite">${heroTag()}</div></div>
  </section>
  ${credentials()}
- <section id="selected" class="wrap selections">${sectionHead('Selected <em>Works</em>','projects','전체 프로젝트')}<div class="grid works home-grid">${[...new Set([DB.cases.find(v=>v.featured)||DB.cases[0],directions[0],studies[1],...DB.cases.filter(v=>v.featured),...DB.cases,directions[1]].filter(Boolean))].slice(0,4).map(v=>card(v)).join('')}</div></section>
+ <section id="selected" class="wrap selections">${sectionHead('Selected <em>Works</em>','projects','전체 프로젝트')}<div class="grid works home-grid">${[...new Set([DB.cases.find(v=>v.featured)||DB.cases[0],directions[0],...DB.cases.filter(v=>v.featured),...DB.cases,directions[1]].filter(Boolean))].slice(0,4).map(v=>card(v)).join('')}</div></section>
  ${spotlight()}
  <section class="wrap space case-links">${sectionHead('Brand <em>Stories</em>','brands','브랜딩 · 마케팅 전체')}<p>최시준 대표가 직접 기획하고 운영한 브랜드입니다.</p><div class="grid brand-grid">${[brandWork[0],brandWork[2]].map(brandCard).join('')}</div></section>
- <section class="wrap space tinted">${sectionHead('Design <em>Study</em>','lab','설계안 15개 비교')}<div class="home-lab">${labPanel(false)}</div></section>
+ <section class="wrap space tinted client-room"><a href="/meeting">${img(art('s-plan'),'도면과 마감재를 펼친 설계 테이블')}</a><div><div class="eyebrow">Private Access</div><h2 class="display">Meeting <em>Room</em></h2><p>같은 평수라도 좌석과 통로를 어떻게 배치하느냐에 따라 공간은 달라집니다. 상담에서 함께 볼 평면도와 조감도, 인테리어 시안을 한곳에 모았습니다.</p>${link('meeting','미팅 자료실 입장','pill')}</div></section>
  <section class="wrap space">${sectionHead('Services','services','서비스와 진행 절차')}${svcPanel()}</section>
  <section class="wrap space tinted">${sectionHead('Journal','journal','저널 전체 보기')}<div class="grid entries">${DB.articles.slice(0,3).map(journalCard).join('')}</div></section>${miniCTA()}`;
 function heroTag(){let v=heroItems[heroIndex];return `<a href="${pathFor(`work/${v.key}`)}"><span><strong>${v.eng}</strong><small>${v.biz} · ${v.genre==='설계안'?'설계안':'콘셉트 시안'}</small></span><i class="circle">${plus}</i></a>`}
@@ -264,7 +206,7 @@ function svcPanel(){return `<div class="svc"><div class="svc-im">${img(art(servi
 
 
 const portfolioMenu=[['','전체'],['built','시공 사례'],['concept','콘셉트 · 설계안'],['archive','스타일 아카이브']];
-const mix=[...new Set([DB.cases[0],studies[1],directions[0],DB.cases[1],studies[0],DB.cases[2],DB.cases[4],directions[1],directions[2],DB.cases[7],DB.cases[5],studies[2],studies[3],DB.cases[3],DB.cases[8],directions[4],directions[3],DB.cases[6],studies[4],studies[5],...DB.cases,...studies.slice(6)].filter(Boolean))];
+const mix=[...new Set([DB.cases[0],directions[0],DB.cases[1],DB.cases[2],DB.cases[4],directions[1],directions[2],DB.cases[7],DB.cases[5],DB.cases[3],DB.cases[8],directions[4],directions[3],DB.cases[6],...DB.cases].filter(Boolean))];
 function tabs(arr,val,attr){return `<div class="tabs">${arr.map(([key,name])=>`<button data-${attr}="${key}" aria-pressed="${key===val}">${name}</button>`).join('')}</div>`}
 
 const sectors=[
@@ -282,7 +224,7 @@ function industryList(kind,items,sel){
  const cases=chosen?items.filter(v=>chosen[2].includes(v.estimateBiz)):items;
 
  const choose=selectBox('sector',[['','모든 업종'],...available.map(s=>[s[0],s[1]])],chosen?.[0]);
- return `<div class="industry-filter"><label>업종별 보기 ${choose}</label><div class="industry-end"><small>${cases.length}개 프로젝트</small>${(chosen?.[0]==='study'||!chosen&&kind!=='built')?link('lab','스터디카페 15안 비교'):''}</div></div>
+ return `<div class="industry-filter"><label>업종별 보기 ${choose}</label><div class="industry-end"><small>${cases.length}개 프로젝트</small>${(chosen?.[0]==='study'||!chosen&&kind!=='built')?link('meeting','미팅 자료실'):''}</div></div>
  ${chosen?`<div class="sector-head"><p>${chosen[3]}</p>${link('contact/industry-'+chosen[0],'이 업종으로 문의')}</div>`:''}
  <div class="grid works">${cases.map((v,i)=>card(v,i<2)).join('')}</div>`
 }
@@ -290,27 +232,27 @@ function industryList(kind,items,sel){
 function projects(kind,industry=''){
  if(kind==='all')kind='';
 
- const showStyles=kind==='archive',list=showStyles?DB.archive.items.filter(v=>!filter||v.family===filter):kind==='built'?DB.cases:kind==='concept'?[...studies,...directions]:mix;
+ const showStyles=kind==='archive',list=showStyles?DB.archive.items.filter(v=>!filter||v.family===filter):kind==='built'?DB.cases:kind==='concept'?[...directions]:mix;
  return `<div class="wrap page">${pageHead('Projects',showStyles?'공간의 분위기를 색과 소재별로 모았습니다.':'시공 현장과 코어무드가 제안하는 공간 디자인을 살펴보세요.')}
- <div class="tabs project-tabs">${portfolioMenu.map(([k,name])=>`<a ${k===kind?'aria-current="page"':''} href="${pathFor(`projects${k?'/'+k:''}`)}">${name}</a>`).join('')}<a href="${pathFor(`brands`)}">브랜딩 · 마케팅</a><a href="/collection">디자인 자료실</a></div>
+ <div class="tabs project-tabs">${portfolioMenu.map(([k,name])=>`<a ${k===kind?'aria-current="page"':''} href="${pathFor(`projects${k?'/'+k:''}`)}">${name}</a>`).join('')}<a href="${pathFor(`brands`)}">브랜딩 · 마케팅</a><a href="/collection">디자인 자료실</a><a href="/meeting">미팅 자료실</a></div>
  ${showStyles?tabs([['','모든 스타일'],...DB.archive.families.map(f=>[f.key,f.name])],filter,'tone')+`<div class="grid entries archive">${list.map((v,i)=>`<a href="${pathFor(`style/${v.key}`)}" class="work acard"><div class="crop">${img(v.thumb,v.tone,i<3)}</div><div class="caption"><div><h3>${v.tone}</h3><p>${v.space}${v.region?' · '+v.region:''}</p></div>${palette(v)}</div></a>`).join('')}</div>`:industryList(kind,list,industry)}
  </div>${miniCTA()}`
 }
 function palette(v){return `<div class="palette" aria-label="색상 조합">${v.palette.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>`}
 function gallery(arr,offset=0){return `<div class="grid gallery">${arr.map(({src,alt},i)=>`<button data-zoom="${offset+i}" class="zoom"><span class="crop ${src.includes('-plan.')||src.includes('-iso.')?'drawing':''}">${img(src,alt)}<i class="expand">${plus}</i></span>${alt?`<small>${alt}</small>`:''}</button>`).join('')}</div>`}
 function detail(v,isStyle){
- const built=!!v.before&&!isStyle,study=!!v.seats;
- const photoset=isStyle?[...v.photos.map((p,i)=>({...p,alt:v.tone+' · '+v.space+' '+(i+1)})),...(v.before?[{...v.before,alt:v.tone+' · 시공 전'}]:[])]:built?[...v.gallery.filter(g=>g.kind==='after'),...v.gallery.filter(g=>g.kind==='before')]:study?v.gallery:v.key==='still'?stillImages:[{src:v.cover,alt:v.title+' 콘셉트 시안'}];
+ const built=!!v.before&&!isStyle;
+ const photoset=isStyle?[...v.photos.map((p,i)=>({...p,alt:v.tone+' · '+v.space+' '+(i+1)})),...(v.before?[{...v.before,alt:v.tone+' · 시공 전'}]:[])]:built?[...v.gallery.filter(g=>g.kind==='after'),...v.gallery.filter(g=>g.kind==='before')]:v.key==='still'?stillImages:[{src:v.cover,alt:v.title+' 콘셉트 시안'}];
  photos=photoset;
  const top=`<div class="detail-head"><a class="eyebrow" href="${pathFor(`projects${isStyle?'/archive':''}`)}">${isStyle?'Style Archive':'Projects'}</a><h1 class="display">${isStyle?v.en:v.eng}</h1><div class="row"><p>${v.title} <span>${isStyle?v.space:v.genre==='콘셉트'?'콘셉트 시안':v.genre}</span></p>${isStyle?palette(v):''}</div></div>`;
  const pic=`<button class="wide-shot zoom" data-zoom="0" aria-label="대표 이미지 확대">${img(photoset[0].src,photoset[0].alt,true)}<i class="expand">${plus}</i></button>`;
- const facts=isStyle?[['공간',v.space],['주요 요소',v.items.join(' · ')]]:built?[['위치',v.region],['업종',v.biz],['공정',v.scope.join(' · ')]]:study?[['면적',compareArea(v)],['특징',v.type],['소재',v.materials],['좌석',v.seats],['예약실',v.rooms]]:[['공간',v.biz],['소재와 빛',v.material]];
+ const facts=isStyle?[['공간',v.space],['주요 요소',v.items.join(' · ')]]:built?[['위치',v.region],['업종',v.biz],['공정',v.scope.join(' · ')]]:[['공간',v.biz],['소재와 빛',v.material]];
  const comp=`<div class="comparison" style="--cut:42%">${built?img(v.after,v.title+' 시공 후',true)+img(v.before,v.title+' 시공 전',true,'before'):''}<div class="compare-caption"><span>시공 전</span><span>시공 후</span></div><div class="split"><i>${arrow(-1)}${arrow(1)}</i></div><input type="range" aria-label="시공 전후 비교" min="0" max="100" value="42" id="compare"></div>`;
- const related=isStyle?DB.archive.items:built?DB.cases:study?studies:directions;
+ const related=isStyle?DB.archive.items:built?DB.cases:directions;
  const next=related[(related.indexOf(v)+1)%related.length];
  return `<div class="wrap page detail">${top}${built?comp:pic}
  <div class="intro"><dl>${facts.map(([key,val])=>`<div><dt>${key}</dt><dd>${val}</dd></div>`).join('')}</dl><div><h2>${isStyle?v.note:v.summary}</h2>
- ${built?`<p>${v.story[1].join(' ')}</p>`:study?extraPlans(v):isStyle?'':`<p>${v.story}</p><small>${v.key==='still'?'공간과 패키지, 홍보 콘텐츠를 함께 기획한 가상 브랜드입니다. 세 장의 이미지는 AI로 제작한 디자인 시안입니다.':'공간의 디자인 방향을 보여주는 콘셉트 시안입니다.'}</small>`}</div></div>
+ ${built?`<p>${v.story[1].join(' ')}</p>`:isStyle?'':`<p>${v.story}</p><small>${v.key==='still'?'공간과 패키지, 홍보 콘텐츠를 함께 기획한 가상 브랜드입니다. 세 장의 이미지는 AI로 제작한 디자인 시안입니다.':'공간의 디자인 방향을 보여주는 콘셉트 시안입니다.'}</small>`}</div></div>
  ${built?`<div class="subsec"><h2 class="display">After</h2>${gallery(photoset.filter(g=>g.kind==='after'))}</div><div class="subsec"><h2 class="display">Before</h2><p>${v.story[0].join(' ')}</p>${gallery(photoset.filter(g=>g.kind==='before'),photoset.filter(g=>g.kind==='after').length)}</div>`:v.key==='still'?stillStory():photoset.length>1?gallery(photoset.slice(1),1):''}
  ${isStyle&&v.link?.startsWith('/projects/')?`<div class="subsec"><a class="textlink" href="${esc(v.link)}">관련 시공 사례 ${plus}</a></div>`:''}
  <div class="end-links">${link(isStyle?'projects/archive':'projects',isStyle?'스타일 목록':'전체 프로젝트')}${link((isStyle?'style/':'work/')+next.key,'다음 작업 · '+next.title)}</div></div>
@@ -438,14 +380,13 @@ function render(){
   case 'style':output=st?detail(st,true):projects('archive');break;
   case 'studio':output=studio();break;
 
-  case 'lab':output=labPage(key);break;
   case 'estimate':output=pricePage();break;
   case 'contact':output=contact(key);break;
   case 'faq':output=`<div class="wrap page">${pageHead('FAQ','첫 상담부터 오픈 준비까지 자주 묻는 질문을 모았습니다.')}${disclosure(qaList)}<div class="end-links">${link('services','서비스 살펴보기')}${link('estimate','예상 공사비 계산')}</div></div>${miniCTA()}`;break;
-  default:route='';if(labIndex>=6){labIndex=0;labMode=0}output=home();
+  default:route='';output=home();
  }
  main.innerHTML=output;
- const active=['work','style','lab'].includes(page)?'projects':page;
+ const active=['work','style','meeting'].includes(page)?'projects':page;
  $$('header nav a').forEach(el=>{if(el.dataset.nav===active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
  theme()
 }
@@ -466,27 +407,15 @@ document.addEventListener('click',async e=>{
  box.scrollTo((box.scrollWidth-box.clientWidth)*.5,(box.scrollHeight-box.clientHeight)*.5)
  }
  if(d.photo)openImage(photoIndex+Number(d.photo));
- if(d.zoom!==undefined){if(el.closest('.home-lab'))photos=studies[labIndex].gallery;openImage(+d.zoom)}
+ if(d.zoom!==undefined){openImage(+d.zoom)}
 
  if('print' in d){window.print();return}
- if(d.group!==undefined){
-   labIndex=Number(d.group)*6;
-   const panel=$('.home-lab');panel.innerHTML=labPanel(true);$('[data-group][aria-pressed=true]',panel).focus({preventScroll:true});return;
- }
- if('pairzoom' in d){photos=pair.map(k=>{const v=getPlan(k);return v.gallery[viewIndex(v,pairMode)]});openImage(+d.pairzoom);return}
- for(const key of ['stage','phase','pairmode']){
+ for(const key of ['stage','phase']){
   if(!(key in d))continue;
   $$('[data-'+key+']').forEach(b=>b.setAttribute('aria-pressed',b===el));
   if(key==='stage'){stage=+d[key];$('#scope').innerHTML=scopePanel()}
   if(key==='phase'){phase=+d[key];$('#launch').innerHTML=launchPanel()}
-  if(key==='pairmode'){pairMode=+d[key];$('.paired').innerHTML=pairPanel()}
   return;
- }
- if(d.lab!==undefined||d.mode!==undefined){
-   if(d.lab!==undefined)labIndex=+d.lab;else labMode=+d.mode;
-   const panel=$('.home-lab');panel.innerHTML=labPanel(route==='lab');
-   if(d.lab!==undefined&&innerWidth<701&&$('.lab-pic').getBoundingClientRect().bottom>innerHeight-20){$('.options',panel).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'})}
-   $(d.lab!==undefined?'[data-lab][aria-pressed=true]':'[data-mode][aria-pressed=true]',panel).focus({preventScroll:true})
  }
  if(d.post||d.tone!==undefined){
    const attr=d.post?'post':'tone';if(d.post)postFilter=d.post;else filter=d.tone;
@@ -507,10 +436,6 @@ document.addEventListener('change',e=>{
   history.replaceState(null,'',url);
   const y=scrollY;render();window.scrollTo(0,y);$('#sector').focus({preventScroll:true});return;
  }
- if(!['pair0','pair1'].includes(e.target.id))return;
- const k=+e.target.id.slice(-1),val=e.target.value;
- if(pair[1-k]===val)pair[1-k]=pair[k];
- pair[k]=val;$('.paired').innerHTML=pairPanel();$('#pair'+k).focus({preventScroll:true});
 });
 document.addEventListener('input',e=>{
  const t=e.target;

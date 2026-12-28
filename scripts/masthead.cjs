@@ -10,7 +10,7 @@ const primary = [
   ["/journal/", "Journal", "저널", ["journal"]]
 ];
 const more = [
-  ["/lab", "설계안 비교", "Design Study"],
+  ["/meeting", "미팅 자료실", "Meeting Room"],
   ["/join", "소식 받기", "Newsletter"]
 ];
 const wordmark = '<a href="/" class="logo" aria-label="코어무드 홈으로"><img src="/assets/studio/coremood.svg" width="248" height="36" alt="COREMOOD"></a>';
@@ -29,6 +29,7 @@ function refreshLegacy(html) {
     return header.replace(/<nav class="mnav__list"[^>]*>(.*?)<\/nav>/, (_, items) => {
       // Keep newly added secondary links on subsequent CMS builds.
       const links = new Map(Array.from(items.matchAll(/<a href="([^"]+)"[^>]*>.*?<\/a>/g), m => [m[1], m[0]]));
+      links.delete("/lab");
       const main = [...primary, ["/contact", "Contact", "프로젝트 문의"]]
         .map(([href, name, label]) => {
           const current = (links.get(href) || "").includes('aria-current="page"');
@@ -42,7 +43,7 @@ function refreshLegacy(html) {
     });
   }).replace(/<!--@footer-->[\s\S]*?<!--\/@footer-->/, part => {
     const footer = markLogo(part).replace(/(<div class="ftr__brand">[\s\S]*?<p [^>]*>)[^<]*(<\/p>)/, "$1Space Design &amp; Branding Studio$2");
-    const added = [["/branding", "브랜딩 · 마케팅"], ["/lab", "설계안 비교"]]
+    const added = [["/branding", "브랜딩 · 마케팅"], ["/meeting", "미팅 자료실"]]
       .filter(([href]) => !footer.includes(`href="${href}"`))
       .map(([href, name]) => `<li><a href="${href}">${name}</a></li>`).join("");
     return footer.replace('<li><a href="/process">', added + '<li><a href="/process">');

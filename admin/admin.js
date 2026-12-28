@@ -205,7 +205,7 @@
 
   /* ---------- shell ---------- */
   var NAV = [
-    ["", "운영"], ["dashboard", "대시보드"], ["kpi", "KPI 지표"], ["inquiries", "상담 문의"], ["members", "회원"],
+    ["", "운영"], ["dashboard", "대시보드"], ["kpi", "KPI 지표"], ["inquiries", "상담 문의"], ["members", "회원"], ["meeting", "미팅 자료실"],
     ["", "콘텐츠"], ["posts", "저널 글"], ["queue", "발행 계획"], ["cases", "시공 사례"], ["industries", "업종 페이지"],
     ["", "사이트"], ["pages", "페이지 SEO"], ["images", "이미지"], ["settings", "사이트 설정"],
     ["", "도움말"], ["setup", "설정 점검"], ["help", "사용 안내"]
@@ -216,6 +216,7 @@
     app.innerHTML = '<div class="mtop"><span class="mark">코어무드<i>.</i></span><button type="button" id="mnav">메뉴</button></div>' +
       '<div class="shell"><aside class="side" id="side"><span class="mark">코어무드<i>.</i></span><span class="side__en">Site Admin</span><nav>' +
       NAV.map(function (n) {
+        if (n[0] === "meeting") return '<a href="/admin/meeting"><span>미팅 자료실</span></a>';
         if (!n[0]) return '<span class="side__g">' + n[1] + "</span>";
         return '<a href="#/' + n[0] + '"' + (n[0] === key ? ' class="on"' : "") + "><span>" + n[1] + "</span>" + (n[0] === "inquiries" ? newCount : "") + "</a>";
       }).join("") +

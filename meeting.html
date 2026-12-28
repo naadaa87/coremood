@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#faf8f4">
+<title>미팅 자료실 | 코어무드 COREMOOD</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/fonts/studio-pretendard.css?v=cm2">
+<link rel="stylesheet" href="/assets/room/room.css?v=1">
+<script defer src="/assets/room/room.js?v=1"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h19m-8-8 8 8-8 8"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5H6M19 5v13"/></symbol>
+<symbol id="compare" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="1"/><path d="M12 4v16"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M3 15v6h6"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</defs></svg>
+<main id="gate">
+  <div class="cover">
+    <a href="/" aria-label="코어무드 홈"><img class="logo" alt="COREMOOD" src="/assets/studio/coremood.svg"></a>
+    <div><span class="eyebrow">Client access</span><div class="display">Meeting <em>Room</em></div></div>
+  </div>
+  <div class="entry">
+    <a class="home" href="/"><svg class="icon back"><use href="#arrow"/></svg> 홈으로</a>
+    <form id="entryForm" autocomplete="off">
+      <div class="badge"><svg class="icon"><use href="#lock"/></svg></div>
+      <h1>미팅 자료실</h1>
+      <p>코어무드와 함께 검토할 자료를 모았습니다.<br>안내받으신 네 자리 번호를 입력해 주세요.</p>
+      <label class="digits">
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" maxlength="4" aria-label="미팅 비밀번호 네 자리" aria-describedby="msg" required>
+        <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+      </label>
+      <button id="enter" class="solid">자료실 입장 <svg class="icon"><use href="#arrow"/></svg></button>
+      <p id="msg" role="status"></p>
+      <noscript>브라우저에서 자바스크립트를 켜 주세요.</noscript>
+    </form>
+    <small class="copyright">COREMOOD　 /　 Space Design &amp; Branding Studio</small>
+  </div>
+</main>
+<div id="room" hidden>
+  <header class="bar">
+    <a href="/" aria-label="코어무드 홈"><img class="logo" alt="COREMOOD" src="/assets/studio/coremood.svg"></a>
+    <span class="divider"></span><span class="room-name">미팅 자료실</span>
+    <div class="filler"></div>
+    <button id="leave"><svg class="icon"><use href="#lock"/></svg>미팅 종료</button>
+  </header>
+  <main id="archive"></main>
+  <footer><span>COREMOOD　 /　 PRIVATE COLLECTION</span><button id="top">맨 위로 ↑</button></footer>
+</div>
+<dialog id="viewer" aria-label="자료 상세 보기"></dialog>
+<dialog id="zoomed" aria-label="원본 확대 보기"></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
