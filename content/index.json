@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-28T01:00:00.000Z",
+ "updated": "2026-12-29T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "study-cafe-renewal-seat-layout",
+   "title": "스터디카페 리뉴얼, 비는 좌석부터 보고 구성을 다시 짜는 기준",
+   "date": "2026-12-29T10:00:00+09:00",
+   "updated": "",
+   "category": "business",
+   "keyword": "스터디카페 리뉴얼",
+   "tags": [
+    "스터디카페",
+    "리뉴얼",
+    "좌석",
+    "독서실"
+   ],
+   "description": "스터디카페 리뉴얼은 마감을 바꾸기 전에 어떤 좌석이 비는지부터 봐야 합니다. 이용 기록으로 좌석 유형을 나눠 보는 법, 좌석을 줄여 휴게 공간이나 스터디룸으로 바꾸는 판단, 영업을 이어 가며 구역별로 공사하는 순서를 정리했습니다.",
+   "cover": "/assets/img/ba-study-after.webp",
+   "coverAlt": "통창을 따라 칸막이 1인석과 펜던트 조명을 길게 배치한 스터디카페",
+   "og": "/assets/img/og/study-cafe-renewal-seat-layout.jpg",
+   "draft": false,
+   "minutes": 8,
+   "chars": 3832,
+   "status": "live",
+   "file": "content/posts/study-cafe-renewal-seat-layout.md",
+   "fq": [
+    "스터디카페 리뉴얼은 얼마나 자주 해야 하나요?",
+    "영업하면서 스터디카페 공사를 할 수 있나요?",
+    "좌석을 줄이면 매출이 줄지 않나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "rental-studio-interior-shooting-gathering",
    "title": "렌탈 스튜디오 인테리어, 촬영과 모임을 함께 받는 구성",

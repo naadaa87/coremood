@@ -691,8 +691,10 @@
       "category": "business",
       "keyword": "스터디카페 리뉴얼",
       "angle": "이용 기록으로 비는 좌석 유형 찾기, 좌석을 줄여 휴게·스터디룸으로 바꾸는 판단, 영업을 이어 가는 순차 공사. 태그 앞쪽에 스터디카페, 리뉴얼",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "study-cafe-renewal-seat-layout",
+      "publishedAt": "2026-12-29T10:00:00+09:00"
     },
     {
       "id": "q76",
