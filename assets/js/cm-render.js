@@ -500,7 +500,7 @@
       '    <div class="ftr__ch"><span class="ftr__t">Area</span>' + areaList().map(function (a) { return '<a href="' + areaUrl(a) + '">' + esc(a.title) + "</a>"; }).join("") + "</div>\n" +
       '    <div class="ftr__ch"><span class="ftr__t">Style</span>' + styleList().map(function (s) { return '<a href="' + styleUrl(s) + '">' + esc(s.title) + "</a>"; }).join("") + "</div>\n" +
       (channelList().length ? '    <div class="ftr__ch"><span class="ftr__t">Channels</span>' + channelList().map(function (c) { return '<a href="' + attr(c.url) + '" target="_blank" rel="noopener me">' + c.name + "</a>"; }).join("") + "</div>\n" : "") +
-      '    <div class="ftr__biz">상호 ' + SITE.corp + " <i>|</i> 브랜드 " + SITE.full + " <i>|</i> 대표 " + SITE.ceo + " <i>|</i> " + SITE.address + " <i>|</i> 전화 " + SITE.tel + " <i>|</i> " + SITE.email + "</div>\n" +
+      '    <div class="ftr__biz">상호 <a href="https://blankgroup.kr/" target="_blank" rel="noopener">' + SITE.corp + "</a> <i>|</i> 브랜드 " + SITE.full + " <i>|</i> 대표 " + SITE.ceo + " <i>|</i> " + SITE.address + " <i>|</i> 전화 " + SITE.tel + " <i>|</i> " + SITE.email + "</div>\n" +
       '    <div class="ftr__bot">\n      <span class="ftr__cp">© <span data-year>2026</span> ' + SITE.full + '. All rights reserved.</span>\n' +
       '      <span class="ftr__cp en" style="letter-spacing:.16em;text-transform:uppercase">' + SITE.sloganEn + "</span>\n    </div>\n  </div>\n</footer>\n" +
       '<div class="mobcta">\n  <a href="' + SITE.telLink + '" class="btn btn--ghost">전화 상담</a>\n  <a href="/contact" class="btn">상담 신청</a>\n</div>';
