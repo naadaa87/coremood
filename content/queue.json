@@ -702,8 +702,10 @@
       "category": "interior",
       "keyword": "에폭시 바닥",
       "angle": "/projects/sinchon-hair-salon(광택 에폭시 홀)과 /style/black-industrial#r10(대리석 무늬 에폭시) 기준: 바탕 상태, 양생 기간, 미끄럼, 햇빛 반사. 태그 앞쪽에 바닥, 바닥재",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "publishedSlug": "epoxy-floor-substrate-gloss",
+      "publishedAt": "2026-12-30T10:00:00+09:00"
     },
     {
       "id": "q55",
