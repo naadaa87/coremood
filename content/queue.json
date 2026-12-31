@@ -713,8 +713,10 @@
       "category": "branding",
       "keyword": "미용실 브랜딩",
       "angle": "어떤 손님의 어떤 시술에 강한 곳인지 한 문장으로 정하고 이름·컬러·거울 앞 장면으로 옮기는 순서. 태그 앞쪽에 미용실 브랜딩, 미용실",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "salon-branding-one-sentence-first",
+      "publishedAt": "2026-12-31T10:00:00+09:00"
     },
     {
       "id": "q77",
