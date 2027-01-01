@@ -724,8 +724,10 @@
       "category": "interior",
       "keyword": "좁은 상가 인테리어",
       "angle": "/projects/hongdae-party-room 현장 기준: 폭보다 긴 공간, 창과 평행한 배치, 가운데 긴 테이블, 발코니 활용. 태그 앞쪽에 좌석, 동선",
-      "status": "pending",
-      "addedAt": "2026-12-23T01:00:00+09:00"
+      "status": "done",
+      "addedAt": "2026-12-23T01:00:00+09:00",
+      "publishedSlug": "narrow-long-store-interior-window-layout",
+      "publishedAt": "2027-01-01T10:00:00+09:00"
     },
     {
       "id": "q56",

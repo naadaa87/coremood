@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-31T01:00:00.000Z",
+ "updated": "2027-01-01T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "narrow-long-store-interior-window-layout",
+   "title": "길고 좁은 상가 인테리어, 창과 가구를 나란히 놓는 이유",
+   "date": "2027-01-01T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "좁은 상가 인테리어",
+   "tags": [
+    "좌석",
+    "동선",
+    "상가 인테리어",
+    "파티룸"
+   ],
+   "description": "폭보다 길이가 긴 상가를 어떻게 나눌지 고민될 때, 가구를 창과 나란히 놓고 가운데 큰 테이블 하나로 동선을 한 줄로 정리하는 방법을 홍대 파티룸 현장을 기준으로 정리했습니다.",
+   "cover": "/assets/img/ba-party-hongdae-after.webp",
+   "coverAlt": "짙은 녹색 벽과 긴 테이블, 창밖 가로수가 보이는 홍대 파티룸 내부",
+   "og": "/assets/img/og/narrow-long-store-interior-window-layout.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3133,
+   "status": "live",
+   "file": "content/posts/narrow-long-store-interior-window-layout.md",
+   "fq": [
+    "폭이 좁은 상가는 가벽으로 나누는 게 낫나요?",
+    "좁은 공간에 어두운 벽색을 써도 되나요?",
+    "창이 짧은 벽 한쪽에만 있으면 어떻게 배치하나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "salon-branding-one-sentence-first",
    "title": "미용실 브랜딩, 이름과 간판보다 먼저 정할 한 가지",
