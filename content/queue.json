@@ -735,8 +735,10 @@
       "category": "interior",
       "keyword": "인테리어 하자 보수",
       "angle": "준공 검수 체크리스트, 하자와 사용 중 손상의 구분, 보수 요청 방법과 기록. 기간은 계약서 기준으로 확인하도록 안내. 태그 앞쪽에 인테리어 하자, 인테리어 계약서",
-      "status": "pending",
-      "addedAt": "2026-11-26T23:55:00+09:00"
+      "status": "done",
+      "addedAt": "2026-11-26T23:55:00+09:00",
+      "publishedSlug": "interior-defect-repair-handover-check",
+      "publishedAt": "2027-01-02T10:00:00+09:00"
     },
     {
       "id": "q78",

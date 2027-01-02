@@ -1,6 +1,35 @@
 {
- "updated": "2027-01-01T01:00:00.000Z",
+ "updated": "2027-01-02T01:00:00.000Z",
  "posts": [
+  {
+   "slug": "interior-defect-repair-handover-check",
+   "title": "인테리어 하자 보수, 준공 검수 때 미리 정해 둘 기준",
+   "date": "2027-01-02T10:00:00+09:00",
+   "updated": "",
+   "category": "interior",
+   "keyword": "인테리어 하자 보수",
+   "tags": [
+    "인테리어 하자",
+    "인테리어 계약서",
+    "상가 인테리어",
+    "숙박"
+   ],
+   "description": "인테리어 하자 보수를 두고 다투지 않으려면 준공 검수 때 무엇을 확인하고 기록해야 하는지, 하자와 사용 중 손상을 어떻게 나누는지, 보수 요청은 어떻게 남기는지를 정리했습니다.",
+   "cover": "/assets/img/ba-stay-after.webp",
+   "coverAlt": "천안 숙박시설 객실 시공 후 모습",
+   "og": "/assets/img/og/interior-defect-repair-handover-check.jpg",
+   "draft": false,
+   "minutes": 7,
+   "chars": 3507,
+   "status": "live",
+   "file": "content/posts/interior-defect-repair-handover-check.md",
+   "fq": [
+    "인테리어 하자 보수 기간은 보통 얼마인가요?",
+    "준공 검수 때 발견하지 못한 문제도 나중에 고쳐 주나요?",
+    "잔금은 검수 전에 줘도 되나요?"
+   ],
+   "sum": 3
+  },
   {
    "slug": "narrow-long-store-interior-window-layout",
    "title": "길고 좁은 상가 인테리어, 창과 가구를 나란히 놓는 이유",
